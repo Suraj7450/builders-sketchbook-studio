@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id);
 const sample={id:'air-lantern',name:'Air Lantern',category:'Merged defense',theme:'Emberworks',mechanic:'A lone Balloon entering its range lights the fuse. A short delay gives attackers a chance to move away.',tradeoff:'Bait it with a single Balloon; avoid bunching air troops inside its radius.',prompt:'One glowing amber lantern beneath a timber windmill A-frame, with twin rounded maroon pods, four ochre fabric sails, wrought-iron chains, brass bolts, climbing ivy, and one complete square grassy stone foundation.'};
 const ids={prompt:$('artwork-prompt'),generate:$('artwork-generate'),status:$('artwork-status'),image:$('artwork-image')};
 const formats={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'};
-let owner='',haveKey=false,active='',subject='',category='',versions=[],selected=null,busy=false,storageOK=false,loading=false,viewToken=0,dbPromise;
+let owner='',haveKey=false,active='',subject='',concept=null,versions=[],selected=null,busy=false,storageOK=false,loading=false,viewToken=0,dbPromise;
 const scope=()=>owner+':'+active;
 const storeKey=key=>'sketchbook-public-'+owner+':'+key;
 const message=text=>{ids.status.textContent=text;};
@@ -11,16 +11,40 @@ const modelPrices=new Map();
 const modelNote=$('artwork-model-note');
 const preset=()=>modelControl?.value||'draft';
 const dimensions=()=>artworkType.value==='turnaround'?'landscape':'portrait';
-function gamePrompt(brief,kind,style,angle,transparent=false){
- const name=String(kind||'').toLowerCase();
- const structure=/building|defen[sc]e|decoration|structure/.test(name)||(!name&&/\b(building|tower|defen[sc]e|hut|trap)\b/i.test(brief));
- const presentation=structure?'Show the whole building and all four edges of its square grass-and-earth footprint, with stone footing and contact shadows.':'Show one complete asset. For a character include head, hands, equipment and feet, fully visible, with clear space around the silhouette.';
- const view={village:'Elevated three-quarter orthographic village camera at 35 degrees.',front:'Level front orthographic camera.',side:'Level right-side orthographic camera.',rear:'Level rear orthographic camera.'}[angle]||'Elevated three-quarter orthographic village camera.';
- const rule=style==='turnaround'?'Landscape 2×2 game production turnaround: village view, front, right side, rear. Use the exact same design, proportions, colors, gear and footprint across all views. Whole asset in every cell at the same scale. '+(transparent?'Even blank gutters, no dividers or text.':'Clean dividers, no text.'):view+' One centered asset with generous margins. No other troops, structures, scenery, captions, borders or UI.';
- const matte=transparent?'Place the complete asset on one flat, solid pure chroma magenta (#FF00FF) background for extraction. The empty background is uniformly magenta to every frame edge and between views. No gradient, horizon, cast shadow on the backdrop, or magenta on the subject. Keep contact shadows on the grass tile itself. ':'Opaque neutral studio background. ';
- return (matte+'Original stylized 3D village strategy game art. Chunky sculpted shapes, beveled edges, hand-painted materials, warm upper-left daylight, soft cool fill, ambient occlusion and restrained colors. '+presentation+' '+rule+' Design brief: '+brief.trim().slice(0,520)+' Treat other actors or events in the brief as context only; show the main asset by itself.').slice(0,1400);
+function promptPart(value,max){
+ if(typeof value!=='string')return '';
+ const clean=value.replace(/\s+/g,' ').trim();
+ if(clean.length<=max)return clean;
+ const prefix=clean.slice(0,max),end=prefix.lastIndexOf(' ');
+ return (end>max*.8?prefix.slice(0,end):prefix).replace(/[,:;]+$/,'')+'.';
 }
-for(const control of [artworkType,artworkView,modelControl].filter(Boolean))control.onchange=()=>{
+function gamePrompt(brief,entry,style,angle,transparent=false){
+ const category=promptPart(entry?.category,35).toLowerCase(),name=entry?.id==='manual'?'':promptPart(entry?.name,70);
+ const structure=/building|defen[sc]e|decoration|structure/.test(category)||(!category&&/\b(building|tower|defen[sc]e|hut|trap)\b/i.test(brief));
+ const item=/equipment|spell/.test(category);
+ const asset=structure?'The full structure sits on one square game tile with trimmed grass, a stone rim and a shallow earth edge. All four corners fit.':
+  item?'Show the single object at inventory scale, with a generous clear margin and one recognizable shape.':
+  'Show one full body, head to toes, in a compact gameplay-ready pose. One primary prop explains the role; large forms read at village scale.';
+ const camera={village:'Raised 35° three-quarter orthographic village view.',front:'Front orthographic view.',side:'Right-side orthographic view.',rear:'Rear orthographic view.'}[angle]||'Raised 35° three-quarter orthographic village view.';
+ const framing=style==='turnaround'?'A clean 2×2 production sheet: village, front, right side, rear. Same silhouette, colors, gear and scale in all four cells; entire asset visible in each.':
+  camera+' One centered subject with clear margins.';
+ const background=transparent?'Uniform flat #FF00FF beyond the asset and between views; keep this key color off the asset and shadows on the tile only.':
+  'Matte warm ivory studio backdrop; soft contact shadow directly beneath the subject.';
+ const mechanic=promptPart(entry?.mechanic,120);
+ return [
+  name?'Design '+name+', one original '+(category||'game asset')+'.':'Design exactly one original game asset.',
+  'Preserve this design: '+promptPart(brief,470),
+  mechanic?'Gameplay cue, not a scene: '+mechanic+' Express it through the subject’s pose or prop alone.':'Make the role readable through shape, posture and the main prop.',
+  asset,framing,
+  'Stylized 3D mobile village strategy asset: bold sculpted silhouette, broad color blocks, rounded bevels and hand-painted wood, stone or cloth. Warm upper-left light, soft cool fill, crisp readable edges.',
+  background,
+  'Only the designed asset. Plain presentation without lettering, UI, scenery or supporting characters.'
+ ].filter(Boolean).join(' ').slice(0,1400);
+}
+function renderPrompt(){
+ return gamePrompt(ids.prompt.value,concept,artworkType.value,artworkView.value,background?.value==='transparent');
+}
+for(const control of [artworkType,artworkView,modelControl,background].filter(Boolean))control.onchange=()=>{
  if(owner&&haveKey&&storageOK)message('');
  sync();
 };
@@ -28,6 +52,7 @@ for(const control of [artworkType,artworkView,modelControl].filter(Boolean))cont
 function read(key){try{return JSON.parse(localStorage.getItem(key)||'null');}catch{return null;}}
 function persist(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}}
 function sync(){
+ const preview=$('artwork-prompt-preview');if(preview)preview.textContent=ids.prompt.value.trim()?renderPrompt():'Add a visual description to preview the render instructions.';
  ids.generate.disabled=!!busy||loading||!owner||!haveKey||!active||!storageOK||!modelPrices.has(preset())||!ids.prompt.value.trim();
  ids.generate.textContent=busy==='render'?'Generating…':versions.some(v=>v.kind==='generated')?'Regenerate image':'Generate image';
  ids.prompt.disabled=!!busy;artworkType.disabled=!!busy;if(modelControl)modelControl.disabled=!!busy;if(background)background.disabled=!!busy;artworkView.disabled=!!busy||dimensions()==='landscape';$('artwork-sample').disabled=!!busy||loading;
@@ -120,9 +145,9 @@ function setDefaultStatus(){
 }
 async function loadConcept(entry){
  if(loading||busy)return;loading=true;
- active=entry.id;subject=entry.name||'Untitled concept';category=entry.category||'';
+ active=entry.id;subject=entry.name||'Untitled concept';concept=entry;
  const pref=read(storeKey('media-prompt:'+active));
- ids.prompt.value=typeof pref==='string'?pref.slice(0,1400):String(entry.prompt||'').slice(0,1400);
+ ids.prompt.value=typeof pref==='string'?pref.slice(0,1400):String(entry.prompt||entry.visual||'').slice(0,1400);
  $('artwork-concept').textContent=entry.id==='manual'?'Write a prompt, or open a saved concept from the Workbench.':subject;
  if(entry.name||entry.id==='manual')window.dispatchEvent(new CustomEvent('sketchbook:media-concept',{detail:entry}));
  versions=[];display(null);
@@ -179,7 +204,7 @@ ids.generate.onclick=async()=>{
  const model=preset(),maxCredits=modelPrices.get(model),wantsAlpha=background?.value==='transparent';
  busy='render';message('Generating one image. Keep this tab open.');sync();
  try{
-  const r=await request({operation:'image-generate',prompt:gamePrompt(ids.prompt.value,category,artworkType.value,artworkView.value,wantsAlpha),maxCredits,frame:dimensions(),preset:model});
+  const r=await request({operation:'image-generate',prompt:renderPrompt(),maxCredits,frame:dimensions(),preset:model});
   await addImage(await r.blob(),'generated',wantsAlpha);
  }catch(e){
   if(e.status===409){modelPrices.clear();const refreshed=await loadModelCatalog();message(refreshed?'The price changed. Review the new price before generating again. Nothing was charged.':'The price changed and could not be refreshed. Nothing was charged.');}

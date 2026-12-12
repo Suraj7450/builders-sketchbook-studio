@@ -79,3 +79,5 @@ body{background:radial-gradient(ellipse at 48% 0,#39352266,transparent 42rem),li
 @media(max-width:365px){.troop-facts dt{font-size:.65rem}.troop-facts dd{font-size:.79rem}.studio-tracks a{padding:8px}}
 
 .privacy-content{max-width:800px;margin:0 auto 28px}.privacy-content p{max-width:70ch}.privacy-content p:first-child{margin-top:0}.privacy-content p:last-child{margin-bottom:0}
+
+.artwork-guide{margin:9px 0;color:var(--quiet);font-size:.83rem}.artwork-guide summary{cursor:pointer;width:fit-content;color:var(--gold)}.artwork-guide p{margin:.45rem 0;overflow-wrap:anywhere}
