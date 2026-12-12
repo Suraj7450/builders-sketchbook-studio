@@ -15,7 +15,7 @@ function button(label,fn){const b=node('button',label);b.type='button';b.onclick
 function copy(s){navigator.clipboard?.writeText(s).then(()=>message('Copied.'),()=>message('Couldn’t copy here. Select the text or download the pack.'))??message('Copy is unavailable. Download the pack instead.');}
 function show(x){current=x;$('empty').hidden=true;$('pack').hidden=false;$('result-kind').textContent=(x.baseName?'REDESIGN · '+x.baseName:x.category.toUpperCase())+' · '+x.theme+(x.reused?' · REUSED TEMPLATE':' · FAN CONCEPT');$('result-name').textContent=x.name;$('save').disabled=drafts.some(d=>d.id===x.id);const sections=$('sections');sections.replaceChildren();
 x.sections.forEach(([title,value],j)=>{const d=node('details');d.open=j<2;d.append(node('summary',title));if(title==='Editable AI prompt'){const text=node('textarea');text.rows=8;text.value=value;text.setAttribute('aria-label','Edit generated prompt');text.oninput=()=>{x.sections[j][1]=text.value;$('save').disabled=false;};d.append(text,button('Copy prompt',()=>copy(text.value)));}else{const p=node('p',value);p.className='content';d.append(p,button('Copy '+title.toLowerCase(),()=>copy(value)));}sections.append(d);});}
-function showDrafts(){let box=$('draft-list');box.replaceChildren();if(!drafts.length){box.append(node('p','No drafts yet. Generate a concept, then choose Save to drafts.'));return;}for(const d of drafts){const card=node('article');card.className='draft-card';card.append(node('h3',d.name),node('p',d.category+' · '+d.theme),button('Open draft',()=>{go('create');show(d);}),button('Download',()=>download(d)));box.append(card);}}
+function showDrafts(){let box=$('draft-list');box.replaceChildren();if(!drafts.length){box.append(node('p','No drafts yet. Generate a concept, then choose Save to drafts.'));return;}for(const d of drafts){const card=node('article');card.className='draft-card';card.append(node('h3',d.name),node('p',d.category+' · '+d.theme),button('Open draft',()=>{go('create');show(d);}),button('Open in Media Studio',()=>openMedia(d)),button('Download',()=>download(d)));box.append(card);}}
 function glyph(icon){const e=document.createElementNS('http://www.w3.org/2000/svg','svg');e.setAttribute('aria-hidden','true');const u=document.createElementNS(e.namespaceURI,'use');u.setAttribute('href','#i-'+icon);e.append(u);return e;}
 const iconMap={'Building':'castle','Merged defense':'castle','Troop':'shield','Spell':'flask','Hero':'crown','Hero equipment':'bolt','Game mode':'mountain','Event':'spark','Hero skin':'crown','Decoration':'spark'};
 const searchKey=v=>v.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,' ').trim();
@@ -245,7 +245,16 @@ $('settings').onsubmit=async e=>{
  finally{pending=false;syncKey();}
 };
 $('save').onclick=()=>{if(!current)return;const next=[current,...drafts.filter(d=>d.id!==current.id)];if(write('sketchbook-drafts-v1',next)){drafts=next;$('count').textContent=drafts.length;$('save').disabled=true;message('Saved in this browser.');}};
-$('open-media').onclick=()=>{if(!current)return; try {sessionStorage.setItem('sketchbook-media-concept-v1',JSON.stringify({name:current.name,category:current.category,theme:current.theme,mechanic:current.mechanic,tradeoff:current.tradeoff,prompt:current.sections.find(([title])=>title==='Storyboard & image prompt')?.[1]||''}));} catch {message('This browser could not pass your concept. Copy its prompt into Media Studio instead.');return;} location.assign(new URL('media.html',location.href));};
+function openMedia(concept){
+ if(!concept||!account?.signedIn)return;
+ const id=/^[a-z0-9-]{8,72}$/i.test(concept.id||'')?concept.id:crypto.randomUUID();
+ const entry={id,name:concept.name,category:concept.category,theme:concept.theme,mechanic:concept.mechanic,tradeoff:concept.tradeoff,
+  prompt:concept.sections?.find(([title])=>title==='Editable AI prompt')?.[1]||concept.sections?.find(([title])=>title==='Storyboard & image prompt')?.[1]?.split(/Image prompt:\s*/i).pop()||''};
+ try{localStorage.setItem(accountStorage('media-concept:'+id),JSON.stringify(entry));}
+ catch{message('Could not open Media Studio. Check this browser’s storage settings and try again.');return;}
+ const url=new URL('media.html',location.href);url.searchParams.set('concept',id);location.assign(url);
+}
+$('open-media').onclick=()=>openMedia(current);
 $('download').onclick=()=>{if(current)download(current);};
 $('copy-all').onclick=()=>{if(current)copy(packText(current));};
 $('count').textContent=drafts.length;

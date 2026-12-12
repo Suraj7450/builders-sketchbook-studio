@@ -66,16 +66,13 @@ const state=()=>({name:clean($('media-name').value,72)||'Untitled concept',type:
 function filename(s){return s.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'fan-concept';}
 function save(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);}
 function redraw(){sheet(canvas,state(),Number($('media-angle').value));}
-try {
- const incoming=JSON.parse(sessionStorage.getItem('sketchbook-media-concept-v1')||'null');
- if(incoming&&typeof incoming.name==='string'){
-  $('media-name').value=clean(incoming.name,72);$('media-effect').value=clean(incoming.mechanic,210);$('media-counter').value=clean(incoming.tradeoff,210);
-  $('media-type').value=({'Merged defense':'tower','Building':'building','Hero':'troop','Hero skin':'troop','Troop':'troop','Troop skin':'troop','Spell':'spell','Hero equipment':'spell'})[incoming.category]||'tower';
-  if(Object.hasOwn(PALETTES,incoming.theme))$('media-palette').value=incoming.theme;
-  $('media-imported').textContent='Loaded from your workbench.';$('media-imported').hidden=false;
-  sessionStorage.removeItem('sketchbook-media-concept-v1');
- }
-}catch{}
+window.addEventListener('sketchbook:media-concept',({detail:incoming})=>{
+ if(!incoming||typeof incoming.name!=='string')return;
+ $('media-name').value=clean(incoming.name,72);$('media-effect').value=clean(incoming.mechanic,210);$('media-counter').value=clean(incoming.tradeoff,210);
+ $('media-type').value=({'Merged defense':'tower','Building':'building','Hero':'troop','Hero skin':'troop','Troop':'troop','Troop skin':'troop','Spell':'spell','Hero equipment':'spell'})[incoming.category]||'tower';
+ if(Object.hasOwn(PALETTES,incoming.theme))$('media-palette').value=incoming.theme;
+ $('media-imported').textContent='Loaded from your workbench.';$('media-imported').hidden=false;redraw();
+});
 for(const id of controls)$(id).addEventListener('input',redraw);
 redraw();
 $('media-png').onclick=()=>{redraw();canvas.toBlob(blob=>{if(blob){save(blob,filename(state().name)+'.png');status.textContent='PNG ready.';}else status.textContent='This browser could not export the PNG.';},'image/png');};

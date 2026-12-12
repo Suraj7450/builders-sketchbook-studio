@@ -11,7 +11,29 @@
 <link rel="icon" href="badge.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="media.css"></head>
 <body>
 <header class="top"><div class="shell top-inner"><div class="brand"><img src="badge.png" alt="" width="44" height="44"><span>Builder’s Sketchbook<small>CREATOR STUDIO</small></span></div><nav aria-label="Studio"><a class="action media-nav" href="index.html">← Workbench</a><a class="action media-nav" href="media.html" aria-current="page">Media Studio</a></nav></div></header>
-<main class="shell"><div class="intro subhero"><p class="eyebrow"><span></span> THE RENDER WORKSHOP</p><h1>Media <em>Studio.</em></h1><p>Make a concept sheet, a vertical motion preview, or a simple 3D blockout.</p></div>
+<main class="shell"><div class="intro subhero"><p class="eyebrow"><span></span> THE RENDER WORKSHOP</p><h1>Media <em>Studio.</em></h1><p>Generate artwork from a concept and keep the versions you like.</p></div>
+<section class="panel artwork-panel" aria-labelledby="artwork-heading">
+<div class="artwork-heading"><div><p class="eyebrow">IMAGE STUDIO</p><h2 id="artwork-heading">Concept artwork</h2></div><button id="artwork-sample" type="button" hidden>Try Air Lantern</button></div>
+<div class="artwork-layout">
+<div class="artwork-form">
+<p id="artwork-concept" class="note">Open a saved concept from the Workbench, or write your own prompt.</p>
+<label for="artwork-prompt">Art prompt</label>
+<textarea id="artwork-prompt" rows="6" maxlength="1400" placeholder="Describe the design, composition, and art direction."></textarea>
+<div class="media-actions"><button id="artwork-quote" type="button" disabled>Check credit cost</button><button id="artwork-generate" type="button" class="primary" disabled>Generate image</button><a href="/#settings" id="artwork-config" class="action secondary" hidden>Set up Pollinations</a></div>
+<p id="artwork-price" class="note"></p>
+<p id="artwork-status" class="note" role="status">Checking your account…</p>
+</div>
+<div class="artwork-result">
+<p id="artwork-empty" class="note">Your artwork will appear here.</p>
+<figure id="artwork-preview" hidden><img id="artwork-image" alt="Unofficial concept artwork"><figcaption>Unofficial fan concept</figcaption></figure>
+<div class="media-actions"><button id="artwork-download" type="button" hidden>Download image</button>
+<button id="artwork-upload-label" type="button" hidden>Import an image</button><input type="file" id="artwork-upload" accept="image/png,image/jpeg,image/webp" hidden></div>
+<div id="artwork-versions" class="artwork-versions" aria-label="Artwork versions"></div>
+<p class="note artwork-storage">Versions are saved in this browser, not synced across devices.</p>
+</div>
+</div>
+</section>
+<details class="local-tools"><summary>Local design sheet, turntable &amp; 3D blockout</summary>
 <div class="media-layout">
 <section class="panel media-settings" aria-labelledby="media-title"><p class="eyebrow">SET THE SCENE</p><h2 id="media-title">Your concept</h2><p id="media-imported" class="note" hidden></p>
 <label for="media-name">Title</label><input id="media-name" value="Workshop Watchtower" maxlength="72">
@@ -25,6 +47,6 @@
 <div class="media-actions"><button type="button" id="media-png" class="primary">Download PNG</button><button type="button" id="media-motion">Make 5-second clip</button><button type="button" id="media-obj">Download 3D OBJ</button></div>
 <p class="note">Template artwork and 3D shapes are rendered on your device. The clip is a silent vertical turntable, not AI video.</p>
 <p id="media-status" class="status" role="status"></p><video id="media-video" controls playsinline hidden></video><a id="media-video-download" class="action" hidden download>Download clip</a>
-</section></div>
+</section></div></details>
 
-<footer><span>Unofficial fan studio. Not affiliated with or endorsed by Supercell.</span><a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener noreferrer">Fan content policy</a></footer></main><script type="module" src="media.mjs"></script></body></html>
+<footer><span>Unofficial fan studio. Not affiliated with or endorsed by Supercell.</span><a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener noreferrer">Fan content policy</a></footer></main><script type="module" src="media.mjs"></script><script type="module" src="media-artwork.mjs"></script></body></html>
