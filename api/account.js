@@ -35,7 +35,7 @@ module.exports=async(req,res)=>{
   if(req.method==='GET'&&!op){
    let u;
    try{u=await x.requireUser(req,c);}catch(e){if(e.status===401)return x.json(res,200,{signedIn:false});throw e;}
-   const keys=await x.sb(c,x.vaultPath(u.id)+'&select=provider,updated_at',{admin:true});
+   const keys=await x.sb(c,x.vaultPath(u.id)+'&select=provider,updated_at',{token:u.token});
    if(keys.status!==200||!Array.isArray(keys.data))throw x.err(502,'Could not load saved keys.');
    return x.json(res,200,{signedIn:true,user:{id:u.id,display:u.display},keys:keys.data,gatewayAvailable:!!c.gateway});
   }
