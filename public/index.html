@@ -103,14 +103,21 @@
 <option value="openrouter">OpenRouter · Free models</option>
 <option value="pollinations">Pollinations · Quest credits only</option>
 <option value="gemini">Google Gemini · Free tier</option>
-<option value="freellmapi">FreeLLMAPI · Your gateway</option>
+<option value="freellmapi">FreeLLMAPI · On this device</option>
 </select>
-<label for="ai-key">API key <span>encrypted on the server</span></label>
+<div class="local-gateway-setup" id="local-gateway-setup" hidden>
+<label for="local-gateway-url">Local gateway URL</label>
+<input id="local-gateway-url" type="url" maxlength="100" value="http://127.0.0.1:31415/v1" autocomplete="off" spellcheck="false">
+<p class="note">Use port 31415 for the desktop app or 3001 for a local server. On a self-hosted install, set <code>DASHBOARD_ORIGINS=https://builders-sketchbook.vercel.app</code> and restart it. If Chrome asks, allow local network access for Sketchbook.</p>
+<button type="button" id="check-local-gateway" disabled>Check connection</button>
+<p class="note" role="status" id="local-gateway-status"></p>
+</div>
+<label for="ai-key">API key <span id="key-storage-mode">encrypted on the server</span></label>
 <div class="key-row"><input id="ai-key" type="password" maxlength="256" autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="ai-provider-note"><button type="button" id="save-ai-key" disabled>Save key</button></div>
 <div class="key-tools"><span id="saved-key-status" role="status"></span><button type="button" id="remove-ai-key" hidden>Remove saved key</button></div>
 <p class="note" id="ai-provider-note"></p>
 <label id="free-confirm-row" class="free-confirm" hidden><input id="free-confirm" type="checkbox"><span id="free-confirm-copy"></span></label>
-<p class="note">Your saved key is used only for the provider you choose. It is never shown again.</p>
+<p class="note">Cloud-provider keys are encrypted on the server. Local FreeLLMAPI keys stay in this tab.</p>
 </details>
 <button class="primary generate" id="generate-pack" type="submit" disabled><svg><use href="#i-spark"/></svg><span id="generate-label">Generate content pack</span></button>
 <p id="ai-generation-status" class="note" role="status" aria-live="polite"></p>

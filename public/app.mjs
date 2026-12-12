@@ -1,3 +1,4 @@
+import {localBase,checkLocalGateway,generateLocalPack} from './local-gateway.mjs';
 import {catalog,categories,packText,officialLink} from './engine.mjs';
 import {gameCatalog,officialArtCount,fanKit} from './game-catalog.mjs';
 const $=id=>document.getElementById(id);
@@ -84,27 +85,34 @@ $('category').onchange=()=>{if(base&&$('category').value!==base.conceptCategory)
 function download(x){const u=URL.createObjectURL(new Blob([packText(x)],{type:'text/plain;charset=utf-8'}));const a=node('a');a.href=u;a.download=x.name.replace(/[^a-z0-9]+/gi,'-')+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);message('Pack downloaded.');}
 for(let cat of categories){const o=node('option',cat);$('category').append(o);}
 for(let b of document.querySelectorAll('[data-page]'))b.onclick=()=>go(b.dataset.page);
-let pending=false,keyBusy=false;
+let pending=false,keyBusy=false,localChecking=false;
 const providers={
  openrouter:{label:'OpenRouter',url:'https://openrouter.ai/keys',hint:'Uses only the zero-price Free Models Router.',pattern:/^sk-or-[-A-Za-z0-9_.]{10,}$/},
  pollinations:{label:'Pollinations',url:'https://enter.pollinations.ai/',hint:'Save a capped sk_ key restricted to Quest balance only. Paid balance is blocked.',pattern:/^sk_[-A-Za-z0-9_.]{12,}$/},
  gemini:{label:'Google Gemini',url:'https://aistudio.google.com/api-keys',hint:'Uses Gemini 3.5 Flash-Lite. The Studio cannot read your Google billing tier.',pattern:/^AIza[-A-Za-z0-9_]{20,}$/,confirm:'I verified this Google AI Studio project is on the Free tier with billing disabled.'},
- freellmapi:{label:'FreeLLMAPI',url:'https://github.com/emmgmm/FreeLLMAPI',hint:'Available only when this public Studio has a trusted free-only gateway configured.',pattern:/^freellmapi-[-A-Za-z0-9_.]{10,}$/,confirm:'I am using the Studio’s configured free-only gateway and accept its free quota limits.'}
+ freellmapi:{label:'FreeLLMAPI',url:'https://github.com/emmgmm/FreeLLMAPI/blob/main/docs/en/install/01-install.md',hint:'Runs in your browser on the same computer as your gateway. Sketchbook does not save this key.',pattern:/^freellmapi-[-A-Za-z0-9_.]{10,}$/,confirm:'My local gateway is configured to use only free models.'}
 };
 const provider=()=>$('ai-provider').value;
 const hasKey=()=>!!account?.keys?.some(k=>k.provider===provider());
 function syncKey(){
- const config=providers[provider()],blocked=!account?.signedIn||(provider()==='freellmapi'&&!account.gatewayAvailable),saved=hasKey();
- $('ai-key').disabled=blocked||keyBusy;
- $('save-ai-key').disabled=blocked||keyBusy||!config.pattern.test($('ai-key').value.trim());
+ const config=providers[provider()],local=provider()==='freellmapi',blocked=!account?.signedIn;
+ const validKey=config.pattern.test($('ai-key').value.trim());
+ const saved=!local&&hasKey();
+ const localReady=local&&validKey&&!!localBase($('local-gateway-url').value);
+ $('local-gateway-setup').hidden=!local;
+ $('local-gateway-url').disabled=!local||localChecking||pending;
+ $('check-local-gateway').disabled=!localReady||blocked||localChecking||pending;
+ $('key-storage-mode').textContent=local?'this tab only':'encrypted on the server';
+ $('ai-key').disabled=blocked||keyBusy||localChecking||(pending&&local);
+ $('save-ai-key').hidden=local;$('save-ai-key').disabled=local||blocked||keyBusy||!validKey;
  $('remove-ai-key').hidden=!saved;$('remove-ai-key').disabled=keyBusy;
- $('generate-pack').disabled=pending||keyBusy||blocked||!saved||!!(config.confirm&&!$('free-confirm').checked);
+ $('generate-pack').disabled=pending||keyBusy||blocked||localChecking||!(local?localReady:saved)||!!(config.confirm&&!$('free-confirm').checked);
  $('generate-label').textContent=pending?'Generating with AI…':'Generate content pack';
  $('generate-pack').setAttribute('aria-busy',String(pending));
- $('saved-key-status').textContent=blocked?(!account?.signedIn?'Sign in to save a key.':'No trusted gateway configured.'):saved?'Key saved securely.':'No saved key for this provider.';
+ $('saved-key-status').textContent=blocked?'Sign in to continue.':local?'Enter a unified FreeLLMAPI key.':saved?'Key saved securely.':'No saved key for this provider.';
 }
 function providerChanged(){
- $('ai-key').value='';$('free-confirm').checked=false;
+ $('ai-key').value='';$('free-confirm').checked=false;$('local-gateway-status').textContent='';
  const p=providers[provider()];$('free-confirm-row').hidden=!p.confirm;$('free-confirm-copy').textContent=p.confirm||'';
  const link=node('a','Provider setup');link.href=p.url;link.target='_blank';link.rel='noopener noreferrer';
  $('ai-provider-note').replaceChildren(document.createTextNode(p.hint+' '),link);
@@ -132,7 +140,17 @@ async function checkAccount(){
  account=await api('/api/account');
  updateAccountView();
 }
-$('ai-key').oninput=()=>{$('free-confirm').checked=false;syncKey();};
+$('ai-key').oninput=()=>{$('free-confirm').checked=false;$('local-gateway-status').textContent='';syncKey();};
+$('local-gateway-url').oninput=()=>{$('free-confirm').checked=false;$('local-gateway-status').textContent='';syncKey();};
+$('check-local-gateway').onclick=async()=>{
+ if($('check-local-gateway').disabled)return;
+ const status=$('local-gateway-status');localChecking=true;status.textContent='Checking the model list…';syncKey();
+ try{
+  const models=await checkLocalGateway($('local-gateway-url').value,$('ai-key').value.trim());
+  status.textContent=models?'Gateway connected. '+models+' models listed; no generation was sent.':'Gateway connected, but no models are available yet.';
+ }catch(error){status.textContent=error.message;}
+ finally{localChecking=false;syncKey();}
+};
 $('free-confirm').onchange=syncKey;
 $('ai-provider').onchange=providerChanged;
 window.addEventListener('pagehide',()=>{$('ai-key').value='';});
@@ -212,7 +230,7 @@ $('settings').onsubmit=async e=>{
  const record=base?{title:base.name,note:base.note||base.stat,url:base.url}:catalog[0];
  const request={provider:selected,category:$('category').value,theme:$('theme').value,brief:$('brief').value,baseName:base?.name,reference:record,freeConfirmed:$('free-confirm').checked};
  try{
-  const {pack}=await api('/api/concept','POST',request);
+  const pack=selected==='freellmapi'?await generateLocalPack($('local-gateway-url').value,$('ai-key').value.trim(),request):(await api('/api/concept','POST',request)).pack;
   if(!Array.isArray(pack?.sections))throw new Error('The provider did not return a concept.');
   if($('create').hidden)go('create');
   show({...pack,id:crypto.randomUUID()});
