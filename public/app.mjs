@@ -119,11 +119,11 @@ async function api(url,method='GET',body){
 }
 function updateAccountView(){
  $('account-status').textContent=account?.signedIn?'Signed in as '+account.user.display:'Sign in to save keys and generate new concepts.';
- $('nav-account-label').textContent=account?.signedIn?'Account':'Sign in';
- $('account-sign-in').hidden=!!account?.signedIn;
+ $('nav-login').hidden=!!account?.signedIn;
+ $('nav-account').hidden=!account?.signedIn;
  $('account-google').hidden=!!account?.signedIn||account?.googleSignIn!==true;
  $('workbench-sign-in').hidden=!!account?.signedIn;
- $('account-sign-out').hidden=!account?.signedIn;
+ if($('login-dialog').open&&!account?.signedIn)updateLoginMode();
  drafts=read('sketchbook-drafts-v1');$('count').textContent=drafts.length;
  if(!$('drafts').hidden)showDrafts();
  syncKey();
@@ -136,10 +136,49 @@ $('ai-key').oninput=()=>{$('free-confirm').checked=false;syncKey();};
 $('free-confirm').onchange=syncKey;
 $('ai-provider').onchange=providerChanged;
 window.addEventListener('pagehide',()=>{$('ai-key').value='';});
-$('workbench-sign-in').onclick=()=>{
- const menu=$('nav-account');menu.open=true;
- menu.querySelector('summary').focus();
- menu.scrollIntoView({block:'nearest'});
+const loginDialog=$('login-dialog');
+let signUpMode=false,emailPending=false;
+function loginNotice(message){
+ $('login-status').textContent=message;$('login-status').hidden=!message;
+}
+function updateLoginMode(){
+ const locked=signUpMode&&!account?.emailSignup;
+ $('login-title').textContent=signUpMode?'Create your account':'Sign in to Sketchbook';
+ $('mode-sign-in').setAttribute('aria-pressed',String(!signUpMode));
+ $('mode-sign-up').setAttribute('aria-pressed',String(signUpMode));
+ $('login-password').autocomplete=signUpMode?'new-password':'current-password';
+ $('login-password').minLength=signUpMode?10:1;
+ $('email-auth-submit').textContent=emailPending?'Please wait…':signUpMode?'Create email account':'Sign in with email';
+ for(const id of ['login-email','login-password','email-auth-submit'])$(id).disabled=emailPending||locked;
+ $('mode-sign-in').disabled=$('mode-sign-up').disabled=emailPending;
+ $('email-auth-hint').hidden=!signUpMode;
+ $('email-auth-hint').textContent=locked?'Email registration is not available yet. You can create an account with a provider above.':'Use at least 10 characters. Open the confirmation link in this browser.';
+}
+function openLogin(){
+ if(loginDialog.open)return;
+ signUpMode=false;loginNotice('');updateLoginMode();loginDialog.showModal();
+}
+$('nav-login').onclick=$('workbench-sign-in').onclick=openLogin;
+$('close-login').onclick=()=>loginDialog.close();
+loginDialog.addEventListener('close',()=>{$('login-password').value='';loginNotice('');});
+for(const [id,signup] of [['mode-sign-in',false],['mode-sign-up',true]])$(id).onclick=()=>{
+ if(emailPending||signUpMode===signup)return;
+ signUpMode=signup;$('login-password').value='';loginNotice('');updateLoginMode();
+};
+$('email-auth-form').onsubmit=async e=>{
+ e.preventDefault();
+ if(emailPending||(signUpMode&&!account?.emailSignup))return;
+ const email=$('login-email').value,password=$('login-password').value,op=signUpMode?'email-signup':'email-login';
+ emailPending=true;loginNotice('');updateLoginMode();
+ try{
+  const result=await api('/api/account?op='+op,'POST',{email,password});
+  if(result.confirmEmail){
+   loginNotice('If this address can register, a confirmation link will arrive. Open it in this browser to finish.');
+  }else if(result.signedIn){
+   await checkAccount();loginDialog.close();$('login-email').value='';$('nav-account').querySelector('summary').focus();
+  }
+ }catch(ex){loginNotice(ex.message);}
+ finally{$('login-password').value='';emailPending=false;updateLoginMode();}
 };
 $('nav-account').addEventListener('keydown',e=>{if(e.key==='Escape'&&$('nav-account').open){$('nav-account').open=false;$('nav-account').querySelector('summary').focus();}});
 document.addEventListener('click',e=>{const menu=$('nav-account');if(menu.open&&!menu.contains(e.target)&&!$('workbench-sign-in').contains(e.target))menu.open=false;});
@@ -164,7 +203,7 @@ $('remove-ai-key').onclick=async()=>{
  finally{keyBusy=false;syncKey();}
 };
 providerChanged();
-checkAccount().then(()=>{const result=new URLSearchParams(location.search).get('signin');if(result==='failed')$('account-status').textContent='Sign-in did not complete. Try again.';if(result==='unavailable')$('account-status').textContent='Google sign-in is not available yet. Continue with GitHub.';}).catch(error=>{$('account-status').textContent=error.message;});
+checkAccount().then(()=>{const result=new URLSearchParams(location.search).get('signin');if(result==='failed'){openLogin();loginNotice('Sign-in did not complete. Try again.');}if(result==='unavailable'){openLogin();loginNotice('Google sign-in is not available yet. Choose another option.');}}).catch(error=>{$('account-status').textContent=error.message;});
 $('settings').onsubmit=async e=>{
  e.preventDefault();
  if($('generate-pack').disabled)return;
