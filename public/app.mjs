@@ -5,17 +5,16 @@ let account=null;
 const accountStorage=(key)=>account?.user?'sketchbook-public-'+account.user.id+':'+key:null;
 const read=(key)=>{const scoped=accountStorage(key);try{return scoped?JSON.parse(localStorage.getItem(scoped))||[]:[];}catch{return [];}};
 const write=(key,value)=>{const scoped=accountStorage(key);if(!scoped){message('Sign in to save this to your account on this device.');return false;}try{localStorage.setItem(scoped,JSON.stringify(value));return true;}catch{message('This browser could not save it. Download a copy instead.');return false;}};
-let drafts=read('sketchbook-drafts-v1'),refs=read('sketchbook-refs-v1'),current=null,base=null;
+let drafts=read('sketchbook-drafts-v1'),current=null,base=null;
 const gamePageSize=24;let gameLimit=gamePageSize;
 function node(tag,t){const e=document.createElement(tag);if(t!==undefined)e.textContent=t;return e;}
 function message(s){$('status').textContent=s;}
-function go(page){for(const id of ['create','library','drafts'])$(id).hidden=id!==page;for(const b of document.querySelectorAll('nav button')){if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}message('');if(page==='library'){showRefs();showGame();}if(page==='drafts')showDrafts();}
+function go(page){for(const id of ['create','library','drafts'])$(id).hidden=id!==page;for(const b of document.querySelectorAll('nav button')){if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}message('');if(page==='library')showGame();if(page==='drafts')showDrafts();}
 function button(label,fn){const b=node('button',label);b.type='button';b.onclick=fn;return b;}
 function copy(s){navigator.clipboard?.writeText(s).then(()=>message('Copied.'),()=>message('Couldn’t copy here. Select the text or download the pack.'))??message('Copy is unavailable. Download the pack instead.');}
 function show(x){current=x;$('empty').hidden=true;$('pack').hidden=false;$('result-kind').textContent=(x.baseName?'REDESIGN · '+x.baseName:x.category.toUpperCase())+' · '+x.theme+(x.reused?' · REUSED TEMPLATE':' · FAN CONCEPT');$('result-name').textContent=x.name;$('save').disabled=drafts.some(d=>d.id===x.id);const sections=$('sections');sections.replaceChildren();
 x.sections.forEach(([title,value],j)=>{const d=node('details');d.open=j<2;d.append(node('summary',title));if(title==='Editable AI prompt'){const text=node('textarea');text.rows=8;text.value=value;text.setAttribute('aria-label','Edit generated prompt');text.oninput=()=>{x.sections[j][1]=text.value;$('save').disabled=false;};d.append(text,button('Copy prompt',()=>copy(text.value)));}else{const p=node('p',value);p.className='content';d.append(p,button('Copy '+title.toLowerCase(),()=>copy(value)));}sections.append(d);});}
 function showDrafts(){let box=$('draft-list');box.replaceChildren();if(!drafts.length){box.append(node('p','No drafts yet. Generate a concept, then choose Save to drafts.'));return;}for(const d of drafts){const card=node('article');card.className='draft-card';card.append(node('h3',d.name),node('p',d.category+' · '+d.theme),button('Open draft',()=>{go('create');show(d);}),button('Download',()=>download(d)));box.append(card);}}
-function showRefs(){let q=$('filter').value.trim().toLowerCase(), matches=[...catalog,...refs].filter(r=>(r.title+' '+r.note).toLowerCase().includes(q));let holder=$('references');holder.replaceChildren();if(!matches.length)holder.append(node('p','No matching references.'));for(let r of matches){let card=node('article');let a=node('a','Read official source');a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';card.append(node('h3',r.title),node('p',r.note),a);holder.append(card);}}
 function glyph(icon){const e=document.createElementNS('http://www.w3.org/2000/svg','svg');e.setAttribute('aria-hidden','true');const u=document.createElementNS(e.namespaceURI,'use');u.setAttribute('href','#i-'+icon);e.append(u);return e;}
 const iconMap={'Building':'castle','Merged defense':'castle','Troop':'shield','Spell':'flask','Hero':'crown','Hero equipment':'bolt','Game mode':'mountain','Event':'spark','Hero skin':'crown','Decoration':'spark'};
 const searchKey=v=>v.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,' ').trim();
@@ -119,9 +118,8 @@ function updateAccountView(){
  $('account-status').textContent=account?.signedIn?'Signed in as '+account.user.display:'Sign in to save keys and generate new concepts.';
  $('account-sign-in').hidden=!!account?.signedIn;
  $('account-sign-out').hidden=!account?.signedIn;
- drafts=read('sketchbook-drafts-v1');refs=read('sketchbook-refs-v1');$('count').textContent=drafts.length;
+ drafts=read('sketchbook-drafts-v1');$('count').textContent=drafts.length;
  if(!$('drafts').hidden)showDrafts();
- if(!$('library').hidden)showRefs();
  syncKey();
 }
 async function checkAccount(){
@@ -159,7 +157,7 @@ $('settings').onsubmit=async e=>{
  if($('generate-pack').disabled)return;
  const note=$('ai-generation-status'),selected=provider();
  pending=true;syncKey();note.textContent='Generating a new concept pack with '+providers[selected].label+'…';
- const record=base?{title:base.name,note:base.note||base.stat,url:base.url}:refs[refs.length-1]||catalog[0];
+ const record=base?{title:base.name,note:base.note||base.stat,url:base.url}:catalog[0];
  const request={provider:selected,category:$('category').value,theme:$('theme').value,brief:$('brief').value,baseName:base?.name,reference:record,freeConfirmed:$('free-confirm').checked};
  try{
   const {pack}=await api('/api/concept','POST',request);
@@ -175,8 +173,6 @@ $('save').onclick=()=>{if(!current)return;const next=[current,...drafts.filter(d
 $('open-media').onclick=()=>{if(!current)return; try {sessionStorage.setItem('sketchbook-media-concept-v1',JSON.stringify({name:current.name,category:current.category,theme:current.theme,mechanic:current.mechanic,tradeoff:current.tradeoff,prompt:current.sections.find(([title])=>title==='Storyboard & image prompt')?.[1]||''}));} catch {message('This browser could not pass your concept. Copy its prompt into Media Studio instead.');return;} location.assign(new URL('media.html',location.href));};
 $('download').onclick=()=>{if(current)download(current);};
 $('copy-all').onclick=()=>{if(current)copy(packText(current));};
-$('filter').oninput=showRefs;
-$('add-reference').onsubmit=e=>{e.preventDefault();let url=$('ref-link').value.trim();if(!officialLink(url)){message('Use an HTTPS link on an official Supercell domain.');return;}let x={title:$('ref-title').value.trim(),url,note:$('ref-note').value.trim()};if(!x.title||!x.note)return;const next=[...refs.filter(r=>r.url!==url),x];if(write('sketchbook-refs-v1',next)){refs=next;e.target.reset();showRefs();message('Reference saved. It will be included in your next AI prompt.');}};
 $('count').textContent=drafts.length;
 
 if (location.hash === "#library") go("library");
