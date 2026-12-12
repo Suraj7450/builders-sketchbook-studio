@@ -17,7 +17,8 @@
 <div class="artwork-layout">
 <div class="artwork-form">
 <p id="artwork-concept" class="note">Open a saved concept from the Workbench, or write your own prompt.</p>
-<label for="artwork-prompt">Art prompt</label>
+<div class="field-row"><div><label for="artwork-format">Artwork type</label><select id="artwork-format"><option value="launch">Single asset</option><option value="turnaround">Four-angle sheet</option></select></div><div><label for="artwork-view">Camera</label><select id="artwork-view"><option value="village">Village view</option><option value="front">Front</option><option value="side">Side</option><option value="rear">Rear</option></select></div></div>
+<label for="artwork-prompt">Asset brief</label>
 <textarea id="artwork-prompt" rows="6" maxlength="1400" placeholder="Describe the design, composition, and art direction."></textarea>
 <div class="media-actions"><button id="artwork-quote" type="button" disabled>Check credit cost</button><button id="artwork-generate" type="button" class="primary" disabled>Generate image</button><a href="/#settings" id="artwork-config" class="action secondary" hidden>Set up Pollinations</a></div>
 <p id="artwork-price" class="note"></p>
@@ -26,12 +27,21 @@
 <div class="artwork-result">
 <p id="artwork-empty" class="note">Your artwork will appear here.</p>
 <figure id="artwork-preview" hidden><img id="artwork-image" alt="Unofficial concept artwork"><figcaption>Unofficial fan concept</figcaption></figure>
-<div class="media-actions"><button id="artwork-download" type="button" hidden>Download image</button>
+<div class="media-actions"><button id="artwork-download" type="button" hidden>Download PNG</button>
 <button id="artwork-upload-label" type="button" hidden>Import an image</button><input type="file" id="artwork-upload" accept="image/png,image/jpeg,image/webp" hidden></div>
 <div id="artwork-versions" class="artwork-versions" aria-label="Artwork versions"></div>
 <p class="note artwork-storage">Versions are saved in this browser, not synced across devices.</p>
 </div>
 </div>
+</section>
+<section class="panel game-frames" aria-labelledby="game-frames-heading">
+<div class="artwork-heading"><div><p class="eyebrow">REVEAL PACK</p><h2 id="game-frames-heading">Game frames</h2></div><button type="button" id="game-frame-download" class="primary" disabled>Export frame PNG</button></div>
+<div class="game-frame-layout"><div>
+<label for="game-frame-type">Frame</label><select id="game-frame-type"><option value="launch">Launch reveal</option><option value="tutorial">Tutorial</option><option value="lab">Lab sheet</option><option value="stats">Balance stats</option></select>
+<label for="game-frame-values">Proposed stats <span>editable</span></label><textarea id="game-frame-values" rows="4" maxlength="240" placeholder="One statistic per line"></textarea>
+<p class="note">Use a single asset for the reveal. Add the four-angle artwork to the Lab sheet.</p>
+<p class="note" role="status" id="game-frame-status"></p>
+</div><canvas id="game-frame-preview" width="1080" height="1350" aria-label="Game frame preview"></canvas></div>
 </section>
 <details class="local-tools"><summary>Local design sheet, turntable &amp; 3D blockout</summary>
 <div class="media-layout">
@@ -49,4 +59,4 @@
 <p id="media-status" class="status" role="status"></p><video id="media-video" controls playsinline hidden></video><a id="media-video-download" class="action" hidden download>Download clip</a>
 </section></div></details>
 
-<footer><span>Unofficial fan studio. Not affiliated with or endorsed by Supercell.</span><a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener noreferrer">Fan content policy</a></footer></main><script type="module" src="media.mjs"></script><script type="module" src="media-artwork.mjs"></script></body></html>
+<footer><span>Unofficial fan studio. Not affiliated with or endorsed by Supercell.</span><a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener noreferrer">Fan content policy</a></footer></main><script type="module" src="media.mjs"></script><script type="module" src="media-frames.mjs"></script><script type="module" src="media-artwork.mjs"></script></body></html>

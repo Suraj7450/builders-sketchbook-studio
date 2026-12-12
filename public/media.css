@@ -19,3 +19,8 @@
 .artwork-storage{font-size:.75rem}
 .local-tools>summary{cursor:pointer;padding:10px 0;color:var(--quiet);font-weight:700}
 @media(max-width:720px){.artwork-layout{grid-template-columns:1fr}.artwork-heading{flex-wrap:wrap}}
+.game-frames{margin:18px 0}
+.game-frame-layout{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:20px;margin-top:12px;align-items:start}
+#game-frame-preview{display:block;width:min(100%,540px);height:auto;max-width:100%;border-radius:9px;justify-self:center}
+.game-frame-layout textarea{line-height:1.5}
+@media(max-width:720px){.game-frame-layout{grid-template-columns:1fr}}

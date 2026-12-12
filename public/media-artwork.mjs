@@ -1,18 +1,33 @@
 const $=id=>document.getElementById(id);
-const sample={id:'air-lantern',name:'Air Lantern',category:'Merged defense',theme:'Emberworks',mechanic:'A lone Balloon entering its range lights the fuse. A short delay gives attackers a chance to move away.',tradeoff:'Bait it with a single Balloon; avoid bunching air troops inside its radius.',prompt:'Vertical isometric fantasy strategy key art: a glowing amber lantern suspended from a sturdy timber windmill frame, with two round air-bomb pods flanking the lantern. A single purple balloon crosses a subtle trigger ring and lights its fuse. Rich grass, stone footings, hand-painted game art, original design, warm late-afternoon light, clear silhouette, no logos.'};
+const sample={id:'air-lantern',name:'Air Lantern',category:'Merged defense',theme:'Emberworks',mechanic:'A lone Balloon entering its range lights the fuse. A short delay gives attackers a chance to move away.',tradeoff:'Bait it with a single Balloon; avoid bunching air troops inside its radius.',prompt:'One glowing amber lantern beneath a timber windmill A-frame, with twin rounded maroon pods, four ochre fabric sails, wrought-iron chains, brass bolts, climbing ivy, and one complete square grassy stone foundation.'};
 const ids={prompt:$('artwork-prompt'),quote:$('artwork-quote'),generate:$('artwork-generate'),status:$('artwork-status'),price:$('artwork-price'),image:$('artwork-image')};
 const formats={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'};
-let owner='',haveKey=false,active='',subject='',versions=[],selected=null,quote=null,busy=false,storageOK=false,loading=false,viewToken=0,dbPromise;
+let owner='',haveKey=false,active='',subject='',category='',versions=[],selected=null,quote=null,busy=false,storageOK=false,loading=false,viewToken=0,dbPromise;
 const scope=()=>owner+':'+active;
 const storeKey=key=>'sketchbook-public-'+owner+':'+key;
 const message=text=>{ids.status.textContent=text;};
+const artworkType=$('artwork-format'),artworkView=$('artwork-view');
+const dimensions=()=>artworkType.value==='turnaround'?'landscape':'portrait';
+function gamePrompt(brief,kind,style,angle){
+ const name=String(kind||'').toLowerCase();
+ const structure=/building|defen[sc]e|decoration|structure/.test(name)||(!name&&/\b(building|tower|defen[sc]e|hut|trap)\b/i.test(brief));
+ const presentation=structure?'Show the whole building and all four edges of its square grass-and-earth footprint, with stone footing and contact shadows.':'Show one complete asset. For a character include head, hands, equipment and feet, with a contact shadow on a simple opaque backdrop.';
+ const view={village:'Elevated three-quarter orthographic village camera at 35 degrees.',front:'Level front orthographic camera.',side:'Level right-side orthographic camera.',rear:'Level rear orthographic camera.'}[angle]||'Elevated three-quarter orthographic village camera.';
+ const rule=style==='turnaround'?'Landscape 2×2 game production turnaround: village view, front, right side, rear. Use the exact same design, proportions, colors, gear and footprint across all views. Whole asset in every cell at the same scale. Clean dividers, no text.':view+' One centered asset with generous margins. No other troops, structures, scenery, captions, borders or UI.';
+ return ('Original stylized 3D village strategy game art. Chunky sculpted shapes, beveled edges, hand-painted materials, warm upper-left daylight, soft cool fill, ambient occlusion and restrained colors. Opaque background, no transparent cutout. '+presentation+' '+rule+' Design brief: '+brief.trim().slice(0,520)+' Treat other actors or events in the brief as context only; show the main asset by itself.').slice(0,1400);
+}
+for(const control of [artworkType,artworkView])control.onchange=()=>{
+ if(control===artworkType){quote=null;ids.price.textContent='';if(owner&&haveKey)message('Check the credit cost for this artwork type.');}
+ sync();
+};
+
 function read(key){try{return JSON.parse(localStorage.getItem(key)||'null');}catch{return null;}}
 function persist(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}}
 function sync(){
  ids.quote.disabled=busy||!owner||!haveKey||!active||!storageOK;
  ids.generate.disabled=ids.quote.disabled||!quote||!ids.prompt.value.trim();
  ids.generate.textContent=busy==='render'?'Generating…':versions.some(v=>v.kind==='generated')?'Regenerate image':'Generate image';
- ids.prompt.disabled=!!busy;$('artwork-sample').disabled=!!busy||loading;
+ ids.prompt.disabled=!!busy;artworkType.disabled=!!busy;artworkView.disabled=!!busy||dimensions()==='landscape';$('artwork-sample').disabled=!!busy||loading;
  $('artwork-upload-label').disabled=!!busy||!active||!storageOK;
  $('artwork-upload-label').hidden=!owner||!active;
  $('artwork-config').hidden=!!owner&&haveKey;
@@ -60,7 +75,7 @@ async function display(v){
  const wrap=$('artwork-versions');wrap.replaceChildren();
  versions.forEach((row,i)=>{
   const b=document.createElement('button');b.type='button';b.textContent='Version '+(i+1);
-  b.setAttribute('aria-pressed',String(v?.id===row.id));b.title=row.kind==='imported'?'Imported artwork':'Generated artwork';
+  b.setAttribute('aria-pressed',String(v?.id===row.id));b.title=row.kind==='imported'?'Imported artwork':row.style==='turnaround'?'Four-angle sheet':'Single-asset artwork';
   b.onclick=()=>{display(row);message(b.textContent+' selected.');};wrap.append(b);
  });
 }
@@ -72,11 +87,11 @@ function setDefaultStatus(){
 }
 async function loadConcept(entry){
  if(loading||busy)return;loading=true;
- active=entry.id;subject=entry.name||'Untitled concept';quote=null;ids.price.textContent='';
+ active=entry.id;subject=entry.name||'Untitled concept';category=entry.category||'';quote=null;ids.price.textContent='';
  const pref=read(storeKey('media-prompt:'+active));
  ids.prompt.value=typeof pref==='string'?pref.slice(0,1400):String(entry.prompt||'').slice(0,1400);
  $('artwork-concept').textContent=entry.id==='manual'?'Write a prompt, or open a saved concept from the Workbench.':subject;
- if(entry.name)window.dispatchEvent(new CustomEvent('sketchbook:media-concept',{detail:entry}));
+ if(entry.name||entry.id==='manual')window.dispatchEvent(new CustomEvent('sketchbook:media-concept',{detail:entry}));
  versions=[];display(null);
  if(owner){const url=new URL(location.href);url.searchParams.set('concept',active);history.replaceState(null,'',url);storageOK=false;sync();
   try{versions=await listVersions(scope());storageOK=true;display(versions.at(-1)||null);}catch{}
@@ -89,7 +104,7 @@ ids.quote.onclick=async()=>{
  if(ids.quote.disabled)return;
  busy='quote';quote=null;ids.price.textContent='';message('Checking model price and key budget…');sync();
  try{
-  const q=await (await request({operation:'image-quote'})).json();
+  const q=await (await request({operation:'image-quote',frame:dimensions()})).json();
   if(q?.model!=='FLUX Schnell'||!Number.isFinite(q.credits)||q.credits<=0)throw Error('Could not verify the image price.');
   quote=q;ids.price.textContent=q.credits+' Quest Pollen per image · '+q.model;message('Ready. No paid balance will be used.');
  }catch(e){message(e.message);}finally{busy=false;sync();}
@@ -98,7 +113,7 @@ async function addImage(blob,kind){
  if(!formats[blob.type]||!blob.size||blob.size>3*1024*1024)throw Error('Choose a PNG, JPG, or WebP under 3 MB.');
  const bmp=await createImageBitmap(blob);const pixels=bmp.width*bmp.height;bmp.close();
  if(pixels>16000000)throw Error('Choose an image under 16 megapixels.');
- const row={id:crypto.randomUUID(),scope:scope(),kind,blob,created:Date.now()};
+ const row={id:crypto.randomUUID(),scope:scope(),kind,blob,style:kind==='generated'?artworkType.value:'imported',created:Date.now()};
  try{await saveVersion(row);}catch{display(row);throw Error('The image is ready, but could not be saved. Download it before closing this page.');}
  versions.push(row);display(row);message('Version '+versions.length+' saved in this browser.');
 }
@@ -107,7 +122,7 @@ ids.generate.onclick=async()=>{
  const cost=quote.credits;
  busy='render';quote=null;message('Generating one image. Keep this tab open.');sync();
  try{
-  const r=await request({operation:'image-generate',prompt:ids.prompt.value.trim(),maxCredits:cost});
+  const r=await request({operation:'image-generate',prompt:gamePrompt(ids.prompt.value,category,artworkType.value,artworkView.value),maxCredits:cost,frame:dimensions()});
   await addImage(await r.blob(),'generated');
   quote={credits:cost};
  }catch(e){message(e.message);ids.price.textContent='';}finally{busy=false;sync();}
@@ -118,11 +133,16 @@ $('artwork-upload').onchange=async e=>{
  busy='import';sync();try{await addImage(file,'imported');}catch(err){message(err.message||'Could not read the image.');}
  finally{busy=false;sync();}
 };
-$('artwork-download').onclick=()=>{
+$('artwork-download').onclick=async()=>{
  if(!selected)return;
- const href=URL.createObjectURL(selected.blob),a=document.createElement('a');
- a.href=href;a.download=(subject.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'concept')+'-artwork.'+formats[selected.blob.type];
- a.click();setTimeout(()=>URL.revokeObjectURL(href),30000);
+ try{
+  const source=selected, image=await createImageBitmap(source.blob);
+  const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;canvas.getContext('2d').drawImage(image,0,0);image.close();
+  const png=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('PNG conversion failed.')),'image/png'));
+  const href=URL.createObjectURL(png),a=document.createElement('a');
+  a.href=href;a.download=(subject.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'concept')+(source.style==='turnaround'?'-four-angle':'-artwork')+'.png';
+  a.click();setTimeout(()=>URL.revokeObjectURL(href),30000);
+ }catch{message('Could not export this image as PNG.');}
 };
 (async()=>{
  try{
