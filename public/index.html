@@ -2,8 +2,20 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><meta name="description" content="Private workshop for original Clash of Clans fan concepts.">
-<title>Builder’s Sketchbook Studio</title><link rel="icon" href="badge.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="media.css">
+<title>Builder’s Sketchbook</title>
+<meta name="description" content="Create original Clash of Clans fan concepts for troops, spells, buildings and more. Build out mechanics, counterplay and ideas for your next video. Unofficial fan project.">
+<link rel="canonical" href="https://builders-sketchbook.vercel.app/">
+<meta property="og:title" content="Builder’s Sketchbook">
+<meta property="og:description" content="Create original Clash of Clans fan concepts for troops, spells, buildings and more. Build out mechanics, counterplay and ideas for your next video. Unofficial fan project.">
+<meta property="og:site_name" content="Builder’s Sketchbook">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://builders-sketchbook.vercel.app/">
+<meta property="og:image" content="https://builders-sketchbook.vercel.app/sketchbook-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Illustrated fantasy village from Builder’s Sketchbook">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="badge.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="media.css">
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -31,26 +43,25 @@
 </div></header>
 <main class="shell">
 <section id="create">
-<div class="intro hero"><div class="hero-content">
-<p class="eyebrow"><span></span> THE BUILDER’S WORKSHOP</p>
-<h1>Sketch your<br>next <em>what if.</em></h1>
-<p>Dream up a new troop, rework a defense, or take a village idea in a direction nobody expects.</p>
-<div class="hero-actions"><a class="action primary" href="#settings">Start a concept <svg><use href="#i-arrow"/></svg></a><button type="button" class="action secondary" data-page="library"><svg><use href="#i-castle"/></svg> Browse game items</button></div>
-</div><p class="hero-caption" aria-hidden="true">THE BUILDER’S VALLEY</p></div>
-<div class="section-rule"><span>THE WORKBENCH</span><span>IDEA <b>→</b> CONCEPT <b>→</b> CONTENT PACK</span></div>
+<div class="intro hero home-hero"><div class="hero-content">
+<p class="eyebrow"><span></span> UNOFFICIAL FAN CONCEPT STUDIO</p>
+<h1>Design your next<br><em>village idea.</em></h1>
+<p>Invent a troop, spell, or defense, or start with an existing game item. Turn it into a concept with mechanics, counterplay, and a script for your next Short.</p>
+<div class="hero-actions"><a class="action primary" href="#settings">Create a concept <svg aria-hidden="true"><use href="#i-arrow"/></svg></a><button type="button" class="action secondary" data-page="library"><svg aria-hidden="true"><use href="#i-castle"/></svg> Browse game items</button></div>
+</div></div>
 <div class="workspace">
 <form id="settings" class="panel workpanel" aria-labelledby="settings-title">
-<div class="panel-title"><span class="crest amber"><svg><use href="#i-hammer"/></svg></span><div><p class="eyebrow">CONCEPT FORGE</p><h2 id="settings-title">Generate a concept</h2></div></div>
+<div class="panel-title"><span class="crest amber"><svg><use href="#i-hammer"/></svg></span><div><p class="eyebrow">WORKBENCH</p><h2 id="settings-title">Build a concept</h2></div></div>
 <div id="selected-base" class="base-note" hidden><div><small>REDESIGNING</small><strong id="base-name"></strong></div><button type="button" id="clear-base">Clear</button></div>
 <div class="field-row"><div><label for="category">Category</label><select id="category"><option value="auto">Auto · choose a category</option></select></div>
 <div><label for="theme">Theme <span>optional</span></label><select id="theme"><option value="auto">Auto · choose a theme</option><option>Emberworks</option><option>Frostforge</option><option>Moonvale</option><option>Verdant Reach</option></select></div></div>
-<label for="brief">Creative brief <span>optional</span></label><textarea id="brief" rows="3" maxlength="350" placeholder="A storm-season defense for air attacks…"></textarea>
+<label for="brief">Creative brief <span>optional</span></label><textarea id="brief" rows="3" maxlength="350" placeholder="Example: A lantern that draws in air troops"></textarea>
 <section class="account-bar" aria-label="Sketchbook account">
  <p id="account-status" role="status">Checking your account…</p>
- <a class="action secondary" id="account-sign-in" href="/api/account?op=login" hidden>Sign in or create account with GitHub</a>
+ <a class="action secondary" id="account-sign-in" href="/api/account?op=login" hidden>Continue with GitHub</a>
  <button type="button" id="account-sign-out" hidden>Sign out</button>
 </section>
-<details class="ai-setup" id="ai-setup" open>
+<details class="ai-setup" id="ai-setup">
 <summary>AI provider and API key</summary>
 <label for="ai-provider">Provider</label>
 <select id="ai-provider">
@@ -71,7 +82,7 @@
 </form>
 <section class="panel output" aria-label="Concept output">
 <div id="empty" class="empty"><div class="blueprint"><svg viewBox="0 0 160 128" fill="none" aria-hidden="true"><path d="M80 14v100M28 64h104M80 21l63 44-63 44-63-44Z" stroke="currentColor" stroke-dasharray="3 5"/><path d="m80 38 35 23v29l-35 20-35-20V61l35-23Z M45 61l35 21 35-21M80 82v28M57 68V51l23-14 23 14v17M57 51l23 14 23-14M80 65v16" stroke="currentColor" stroke-width="2"/><path d="M37 49v-9h9m68 0h9v9M37 92v9h9m68 0h9v-9" stroke="currentColor" stroke-width="2"/></svg></div>
-<p class="eyebrow">THE SKETCHBOARD</p><h2>A blank page, for now</h2><p>Your concept, short-form script, art prompts, and channel copy will appear here.</p></div>
+<p class="eyebrow">SKETCHBOARD</p><h2>Your concept pack</h2><p>Generate a concept to see its mechanics, counterplay, video script, and art prompts here.</p></div>
 <div id="pack" hidden><div class="result-head"><div><p class="eyebrow" id="result-kind"></p><h2 id="result-name" tabindex="-1"></h2></div><button type="button" id="save">Save to drafts</button></div><div id="sections"></div><div class="tools"><button type="button" id="open-media">Open in Media Studio</button><button type="button" id="download">Download pack</button><button type="button" id="copy-all">Copy pack</button></div></div>
 </section></div></section>
 <section id="library" hidden>
