@@ -10,6 +10,7 @@
 .artwork-form textarea{line-height:1.5}
 .artwork-result{min-width:0;background:#14231f;border:1px solid var(--line);border-radius:12px;padding:14px}
 .artwork-result figure{margin:0;text-align:center}
+.artwork-showcase{background:#eae2d2;border:1px solid #d9cdb8;border-radius:10px;padding:clamp(8px,2vw,20px)}
 .artwork-result figure img{display:block;max-width:100%;width:auto;max-height:520px;height:auto;border-radius:8px;margin:auto}
 .artwork-result figcaption{font-size:.76rem;color:var(--quiet);margin-top:6px}
 .artwork-versions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}

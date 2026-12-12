@@ -6,18 +6,21 @@ let owner='',haveKey=false,active='',subject='',category='',versions=[],selected
 const scope=()=>owner+':'+active;
 const storeKey=key=>'sketchbook-public-'+owner+':'+key;
 const message=text=>{ids.status.textContent=text;};
-const artworkType=$('artwork-format'),artworkView=$('artwork-view');
+const artworkType=$('artwork-format'),artworkView=$('artwork-view'),modelControl=$('artwork-model'),background=$('artwork-bg');
+const modelNames={detail:'FLUX.2 Klein 4B',draft:'FLUX Schnell'};
+const preset=()=>modelControl?.value||'draft';
 const dimensions=()=>artworkType.value==='turnaround'?'landscape':'portrait';
-function gamePrompt(brief,kind,style,angle){
+function gamePrompt(brief,kind,style,angle,transparent=false){
  const name=String(kind||'').toLowerCase();
  const structure=/building|defen[sc]e|decoration|structure/.test(name)||(!name&&/\b(building|tower|defen[sc]e|hut|trap)\b/i.test(brief));
- const presentation=structure?'Show the whole building and all four edges of its square grass-and-earth footprint, with stone footing and contact shadows.':'Show one complete asset. For a character include head, hands, equipment and feet, with a contact shadow on a simple opaque backdrop.';
+ const presentation=structure?'Show the whole building and all four edges of its square grass-and-earth footprint, with stone footing and contact shadows.':'Show one complete asset. For a character include head, hands, equipment and feet, fully visible, with clear space around the silhouette.';
  const view={village:'Elevated three-quarter orthographic village camera at 35 degrees.',front:'Level front orthographic camera.',side:'Level right-side orthographic camera.',rear:'Level rear orthographic camera.'}[angle]||'Elevated three-quarter orthographic village camera.';
- const rule=style==='turnaround'?'Landscape 2×2 game production turnaround: village view, front, right side, rear. Use the exact same design, proportions, colors, gear and footprint across all views. Whole asset in every cell at the same scale. Clean dividers, no text.':view+' One centered asset with generous margins. No other troops, structures, scenery, captions, borders or UI.';
- return ('Original stylized 3D village strategy game art. Chunky sculpted shapes, beveled edges, hand-painted materials, warm upper-left daylight, soft cool fill, ambient occlusion and restrained colors. Opaque background, no transparent cutout. '+presentation+' '+rule+' Design brief: '+brief.trim().slice(0,520)+' Treat other actors or events in the brief as context only; show the main asset by itself.').slice(0,1400);
+ const rule=style==='turnaround'?'Landscape 2×2 game production turnaround: village view, front, right side, rear. Use the exact same design, proportions, colors, gear and footprint across all views. Whole asset in every cell at the same scale. '+(transparent?'Even blank gutters, no dividers or text.':'Clean dividers, no text.'):view+' One centered asset with generous margins. No other troops, structures, scenery, captions, borders or UI.';
+ const matte=transparent?'Place the complete asset on one flat, solid pure chroma magenta (#FF00FF) background for extraction. The empty background is uniformly magenta to every frame edge and between views. No gradient, horizon, cast shadow on the backdrop, or magenta on the subject. Keep contact shadows on the grass tile itself. ':'Opaque neutral studio background. ';
+ return (matte+'Original stylized 3D village strategy game art. Chunky sculpted shapes, beveled edges, hand-painted materials, warm upper-left daylight, soft cool fill, ambient occlusion and restrained colors. '+presentation+' '+rule+' Design brief: '+brief.trim().slice(0,520)+' Treat other actors or events in the brief as context only; show the main asset by itself.').slice(0,1400);
 }
-for(const control of [artworkType,artworkView])control.onchange=()=>{
- if(control===artworkType){quote=null;ids.price.textContent='';if(owner&&haveKey)message('Check the credit cost for this artwork type.');}
+for(const control of [artworkType,artworkView,modelControl].filter(Boolean))control.onchange=()=>{
+ if(control!==artworkView){quote=null;ids.price.textContent='';if(owner&&haveKey)message('Check the credit cost for your selection.');}
  sync();
 };
 
@@ -27,7 +30,7 @@ function sync(){
  ids.quote.disabled=busy||!owner||!haveKey||!active||!storageOK;
  ids.generate.disabled=ids.quote.disabled||!quote||!ids.prompt.value.trim();
  ids.generate.textContent=busy==='render'?'Generating…':versions.some(v=>v.kind==='generated')?'Regenerate image':'Generate image';
- ids.prompt.disabled=!!busy;artworkType.disabled=!!busy;artworkView.disabled=!!busy||dimensions()==='landscape';$('artwork-sample').disabled=!!busy||loading;
+ ids.prompt.disabled=!!busy;artworkType.disabled=!!busy;if(modelControl)modelControl.disabled=!!busy;if(background)background.disabled=!!busy;artworkView.disabled=!!busy||dimensions()==='landscape';$('artwork-sample').disabled=!!busy||loading;
  $('artwork-upload-label').disabled=!!busy||!active||!storageOK;
  $('artwork-upload-label').hidden=!owner||!active;
  $('artwork-config').hidden=!!owner&&haveKey;
@@ -104,27 +107,60 @@ ids.quote.onclick=async()=>{
  if(ids.quote.disabled)return;
  busy='quote';quote=null;ids.price.textContent='';message('Checking model price and key budget…');sync();
  try{
-  const q=await (await request({operation:'image-quote',frame:dimensions()})).json();
-  if(q?.model!=='FLUX Schnell'||!Number.isFinite(q.credits)||q.credits<=0)throw Error('Could not verify the image price.');
+  const q=await (await request({operation:'image-quote',frame:dimensions(),preset:preset()})).json();
+  if(q?.preset!==preset()||q.model!==modelNames[preset()]||!Number.isFinite(q.credits)||q.credits<=0)throw Error('Could not verify the image price.');
   quote=q;ids.price.textContent=q.credits+' Quest Pollen per image · '+q.model;message('Ready. No paid balance will be used.');
  }catch(e){message(e.message);}finally{busy=false;sync();}
 };
-async function addImage(blob,kind){
+// Only clear keyed pixels reachable from the outside, not colors inside the asset.
+function stripMatte(data,w,h){
+ const total=w*h,visited=new Uint8Array(total),queue=new Int32Array(total);
+ const keyed=(i,strong=false)=>{const k=i*4,r=data[k],g=data[k+1],b=data[k+2];
+  return r>(strong?165:105)&&b>(strong?140:90)&&Math.min(r,b)-g>(strong?68:36);
+ };
+ let count=0,at=0,edge=0,strongEdge=0;
+ const add=i=>{if(!visited[i]&&keyed(i)){visited[i]=1;queue[count++]=i;}};
+ const border=i=>{edge++;if(keyed(i,true)){strongEdge++;add(i);}};
+ for(let x=0;x<w;x++){border(x);if(h>1)border((h-1)*w+x);}
+ for(let y=1;y<h-1;y++){border(y*w);if(w>1)border(y*w+w-1);}
+ if(strongEdge<edge*.6)return false;
+ while(at<count){
+  const i=queue[at++],x=i%w;
+  if(x>0)add(i-1);if(x<w-1)add(i+1);if(i>=w)add(i-w);if(i<total-w)add(i+w);
+ }
+ if(count<total*.03||count>total*.97)return false;
+ for(let n=0;n<count;n++){const k=queue[n]*4;data[k]=data[k+1]=data[k+2]=data[k+3]=0;}
+ return true;
+}
+async function transparentPng(blob){
+ const bitmap=await createImageBitmap(blob),w=bitmap.width,h=bitmap.height;
+ try{
+  if(w*h>4000000)throw Error('Artwork is too large for background removal.');
+  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0);
+  const pixels=ctx.getImageData(0,0,w,h);
+  if(!stripMatte(pixels.data,w,h))return null;
+  ctx.putImageData(pixels,0,0);
+  return await new Promise((resolve,reject)=>canvas.toBlob(result=>result?resolve(result):reject(Error('PNG conversion failed.')),'image/png'));
+ }finally{bitmap.close();}
+}
+async function addImage(blob,kind,wantsAlpha=false){
  if(!formats[blob.type]||!blob.size||blob.size>3*1024*1024)throw Error('Choose a PNG, JPG, or WebP under 3 MB.');
  const bmp=await createImageBitmap(blob);const pixels=bmp.width*bmp.height;bmp.close();
  if(pixels>16000000)throw Error('Choose an image under 16 megapixels.');
- const row={id:crypto.randomUUID(),scope:scope(),kind,blob,style:kind==='generated'?artworkType.value:'imported',created:Date.now()};
+ const alpha=wantsAlpha?await transparentPng(blob).catch(()=>null):null;
+ const row={id:crypto.randomUUID(),scope:scope(),kind,blob:alpha||blob,style:kind==='generated'?artworkType.value:'imported',created:Date.now()};
  try{await saveVersion(row);}catch{display(row);throw Error('The image is ready, but could not be saved. Download it before closing this page.');}
- versions.push(row);display(row);message('Version '+versions.length+' saved in this browser.');
+ versions.push(row);display(row);message(wantsAlpha&&!alpha?'The model did not return a clean backdrop to remove. The original was saved.':alpha?'Transparent PNG saved as version '+versions.length+'.':'Version '+versions.length+' saved in this browser.');
 }
 ids.generate.onclick=async()=>{
  if(ids.generate.disabled)return;
- const cost=quote.credits;
+ const approvedQuote=quote,wantsAlpha=background?.value==='transparent';
  busy='render';quote=null;message('Generating one image. Keep this tab open.');sync();
  try{
-  const r=await request({operation:'image-generate',prompt:gamePrompt(ids.prompt.value,category,artworkType.value,artworkView.value),maxCredits:cost,frame:dimensions()});
-  await addImage(await r.blob(),'generated');
-  quote={credits:cost};
+  const r=await request({operation:'image-generate',prompt:gamePrompt(ids.prompt.value,category,artworkType.value,artworkView.value,wantsAlpha),maxCredits:approvedQuote.credits,frame:dimensions(),preset:approvedQuote.preset});
+  await addImage(await r.blob(),'generated',wantsAlpha);
+  quote=approvedQuote;
  }catch(e){message(e.message);ids.price.textContent='';}finally{busy=false;sync();}
 };
 $('artwork-upload-label').onclick=()=>$('artwork-upload').click();
