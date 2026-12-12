@@ -16,6 +16,7 @@
 <meta property="og:image:alt" content="Illustrated fantasy village from Builder’s Sketchbook">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="badge.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="media.css">
+<link rel="stylesheet" href="studio.css?v=1">
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -79,12 +80,31 @@
 </dialog>
 <main class="shell">
 <section id="create">
-<div class="intro hero home-hero"><div class="hero-content">
-<p class="eyebrow"><span></span> UNOFFICIAL FAN CONCEPT STUDIO</p>
-<h1>Design your next<br><em>village idea.</em></h1>
-<p>Invent a troop, spell, or defense, or start with an existing game item. Turn it into a concept with mechanics, counterplay, and a script for your next Short.</p>
-<div class="hero-actions"><a class="action primary" href="#settings">Create a concept <svg aria-hidden="true"><use href="#i-arrow"/></svg></a><button type="button" class="action secondary" data-page="library"><svg aria-hidden="true"><use href="#i-castle"/></svg> Browse game items</button></div>
-</div></div>
+<div class="intro hero home-hero studio-hero">
+<div class="hero-content">
+<p class="eyebrow"><span></span> CLASH OF CLANS · UNOFFICIAL FAN STUDIO</p>
+<h1>Build a concept.<br><em>Show it off.</em></h1>
+<p>Start with a troop, spell, or defense. Give it one new mechanic, work out the counterplay, then reveal it like a new village unit.</p>
+<div class="hero-actions"><a class="action primary" href="#settings">Build a concept <svg aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="action secondary" href="#troop-hall">Explore the troop hall</a></div>
+</div>
+<figure class="hero-reveal">
+<div class="reveal-label"><span>FEATURED CONCEPT</span><span>01 / DEFENSE</span></div>
+<div class="reveal-stage"><img src="air-lantern-showcase.webp" width="720" height="900" alt="Original Air Lantern concept: a complete timber lantern defense on its grass tile" fetchpriority="high"></div>
+<figcaption><div><strong>Air Lantern</strong><span>Unofficial fan concept</span></div><a class="reveal-link" href="media.html?concept=air-lantern" aria-label="Open Air Lantern in Media Studio">View in Studio <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></figcaption>
+</figure>
+</div>
+<section class="panel troop-hall" id="troop-hall" aria-labelledby="troop-hall-title">
+<div class="troop-top"><div><p class="eyebrow">GAME REFERENCES</p><h2 id="troop-hall-title">Troop Hall</h2></div><a class="studio-text-link" href="https://fankit.supercell.com/d/vkEdmkUCngKw/game-assets?q=troop" rel="noopener noreferrer" target="_blank">Latest official Fan Kit ↗</a></div>
+<div class="troop-showcase">
+<div class="troop-stage" id="troop-stage"><img id="troop-art" src="coc-render-home-village-troop-barbarian.png" alt="Barbarian full-body render from the Supercell Fan Kit" width="800" height="800" loading="lazy"></div>
+<div class="troop-info"><p class="eyebrow">HOME VILLAGE · OFFICIAL REFERENCE</p><h3 id="troop-name">Barbarian</h3><p id="troop-summary">A close-range fighter with a bold silhouette that reads at village scale.</p>
+<dl class="troop-facts"><div><dt>Attack</dt><dd id="troop-attack">Melee</dd></div><div><dt>Targets</dt><dd id="troop-target">Ground</dd></div><div><dt>Housing space</dt><dd id="troop-space">1</dd></div></dl>
+<div class="troop-picker" role="group" aria-label="Choose a troop reference">
+<button type="button" data-troop="barbarian" aria-pressed="true">Barbarian</button><button type="button" data-troop="archer" aria-pressed="false">Archer</button><button type="button" data-troop="goblin" aria-pressed="false">Goblin</button><button type="button" data-troop="wizard" aria-pressed="false">Wizard</button>
+</div>
+<button type="button" data-page="library" class="troop-library">Browse the Game Library <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+</div></div><p class="troop-credit">Original in-game renders © Supercell, shown unmodified for reference. This studio is unofficial and not endorsed by Supercell.</p>
+</section>
 <div class="workspace">
 <form id="settings" class="panel workpanel" aria-labelledby="settings-title">
 <div class="panel-title"><span class="crest amber"><svg><use href="#i-hammer"/></svg></span><div><p class="eyebrow">WORKBENCH</p><h2 id="settings-title">Build a concept</h2></div></div>
@@ -147,7 +167,7 @@
 <div id="pack" hidden><div class="result-head"><div><p class="eyebrow" id="result-kind"></p><h2 id="result-name" tabindex="-1"></h2></div><button type="button" id="save">Save to drafts</button></div><div id="sections"></div><div class="tools"><button type="button" id="open-media">Open in Media Studio</button><button type="button" id="download">Download pack</button><button type="button" id="copy-all">Copy pack</button></div></div>
 </section></div></section>
 <section id="library" hidden>
-<div class="intro subhero"><p class="eyebrow"><span></span> VILLAGE COLLECTION</p><h1>Game <em>Library.</em></h1><p>Pick a game item as a starting point. Its real role stays separate from your fan redesign.</p></div>
+<div class="intro subhero"><p class="eyebrow"><span></span> VILLAGE COLLECTION</p><h1>Game <em>Library.</em></h1><p>Browse official game references, then take the gameplay idea in a new direction.</p></div>
 <section class="panel library-panel" aria-labelledby="catalog-heading">
 <div class="panel-title"><span class="crest green"><svg aria-hidden="true"><use href="#i-castle"/></svg></span><div><p class="eyebrow">GAME REFERENCES</p><h2 id="catalog-heading">Browse game items</h2><p class="note" id="catalog-coverage"></p></div></div>
 <details class="game-update-panel" id="game-updates-details">
@@ -174,7 +194,7 @@
 <p class="note">Checked against Supercell sources on December 12, 2026. This is a reference catalog, not a complete archive of cosmetics or limited events. Unattached artwork can be searched in the <a href="https://fankit.supercell.com/d/vkEdmkUCngKw/game-assets" target="_blank" rel="noopener noreferrer">official Fan Kit</a>. In-game artwork is shown for reference only.</p>
 </section>
 </section>
-<section id="drafts" hidden><div class="intro subhero"><p class="eyebrow"><span></span> IDEA ARCHIVE</p><h1>Your <em>drafts.</em></h1><p>Saved in this browser. Download a pack to keep a copy elsewhere.</p></div><section class="panel"><div id="draft-list"></div></section></section>
+<section id="drafts" hidden><div class="intro subhero"><p class="eyebrow"><span></span> IDEA ARCHIVE</p><h1>Your <em>drafts.</em></h1><p>Pick up a concept where you left it. Drafts stay in this browser.</p></div><section class="panel"><div id="draft-list"></div></section></section>
 <p role="status" class="status" id="status"></p>
 <footer><span>Unofficial fan studio. Not affiliated with or endorsed by Supercell. <a href="privacy.html">Privacy &amp; API keys</a></span><a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener noreferrer">Fan content policy</a></footer>
-</main><script type="module" src="app.mjs"></script></body></html>
+</main><script type="module" src="app.mjs"></script><script type="module" src="troop-showcase.mjs"></script></body></html>

@@ -7,7 +7,8 @@ const scope=()=>owner+':'+active;
 const storeKey=key=>'sketchbook-public-'+owner+':'+key;
 const message=text=>{ids.status.textContent=text;};
 const artworkType=$('artwork-format'),artworkView=$('artwork-view'),modelControl=$('artwork-model'),background=$('artwork-bg');
-const modelNames={detail:'FLUX.2 Klein 4B',draft:'FLUX Schnell'};
+const modelNames=new Map([['detail','FLUX.2 Klein 4B'],['draft','FLUX Schnell']]);
+const modelNote=$('artwork-model-note');
 const preset=()=>modelControl?.value||'draft';
 const dimensions=()=>artworkType.value==='turnaround'?'landscape':'portrait';
 function gamePrompt(brief,kind,style,angle,transparent=false){
@@ -27,7 +28,7 @@ for(const control of [artworkType,artworkView,modelControl].filter(Boolean))cont
 function read(key){try{return JSON.parse(localStorage.getItem(key)||'null');}catch{return null;}}
 function persist(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}}
 function sync(){
- ids.quote.disabled=busy||!owner||!haveKey||!active||!storageOK;
+ ids.quote.disabled=busy||!owner||!haveKey||!active||!storageOK||!modelNames.has(preset());
  ids.generate.disabled=ids.quote.disabled||!quote||!ids.prompt.value.trim();
  ids.generate.textContent=busy==='render'?'Generating…':versions.some(v=>v.kind==='generated')?'Regenerate image':'Generate image';
  ids.prompt.disabled=!!busy;artworkType.disabled=!!busy;if(modelControl)modelControl.disabled=!!busy;if(background)background.disabled=!!busy;artworkView.disabled=!!busy||dimensions()==='landscape';$('artwork-sample').disabled=!!busy||loading;
@@ -40,6 +41,37 @@ async function request(body){
  const r=await fetch('/api/concept',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',credentials:'same-origin',redirect:'error'});
  if(!r.ok){let e;try{e=await r.json();}catch{}throw Error(e?.error||'Image request failed. No automatic retry was sent.');}
  return r;
+}
+async function loadModelCatalog(){
+ if(!modelControl)return;
+ try{
+  const {models,maxCredits}=await (await request({operation:'image-models'})).json();
+  if(!Array.isArray(models)||!Number.isFinite(maxCredits))throw Error();
+  // Do not replace model options under an in-flight quote or render.
+  if(busy)return;
+  const chosen=preset(),available=document.createElement('optgroup'),reference=document.createElement('optgroup');
+  available.label='Available for generation';reference.label='Quest catalog · not enabled here';
+  modelNames.clear();
+  for(const m of models){
+   if(!m||typeof m.name!=='string')continue;
+   const enabled=m.enabled===true&&typeof m.preset==='string';
+   const option=document.createElement('option');
+   option.value=enabled?m.preset:'';
+   option.textContent=m.name+(Number.isFinite(m.credits)?' · '+m.credits+' Pollen':'')+(!enabled&&m.reason?' · '+m.reason:'');
+   option.disabled=!enabled;
+   if(enabled){available.append(option);modelNames.set(m.preset,m.name);}
+   else reference.append(option);
+  }
+  modelControl.replaceChildren(available,reference);
+  if(modelNames.has(chosen))modelControl.value=chosen;
+  else if(modelNames.has('detail'))modelControl.value='detail';
+  else if(modelNames.size)modelControl.value=modelNames.keys().next().value;
+  if(modelControl.value!==chosen){quote=null;ids.price.textContent='';}
+  if(modelNote)modelNote.textContent=models.length+' Quest-eligible models listed. '+modelNames.size+' available here; '+maxCredits+' max Pollen per image.';
+  sync();
+ }catch{
+  if(modelNote)modelNote.textContent='Live model catalog unavailable. Shown defaults still need a fresh quote.';
+ }
 }
 function openDb(){
  if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{
@@ -108,7 +140,7 @@ ids.quote.onclick=async()=>{
  busy='quote';quote=null;ids.price.textContent='';message('Checking model price and key budget…');sync();
  try{
   const q=await (await request({operation:'image-quote',frame:dimensions(),preset:preset()})).json();
-  if(q?.preset!==preset()||q.model!==modelNames[preset()]||!Number.isFinite(q.credits)||q.credits<=0)throw Error('Could not verify the image price.');
+  if(q?.preset!==preset()||q.model!==modelNames.get(preset())||!Number.isFinite(q.credits)||q.credits<0)throw Error('Could not verify the image price.');
   quote=q;ids.price.textContent=q.credits+' Quest Pollen per image · '+q.model;message('Ready. No paid balance will be used.');
  }catch(e){message(e.message);}finally{busy=false;sync();}
 };
@@ -192,6 +224,7 @@ $('artwork-download').onclick=async()=>{
   const saved=owner&&wanted&&/^[a-z0-9-]{8,72}$/i.test(wanted)?read(storeKey('media-concept:'+wanted)):null;
   const entry=wanted===sample.id?sample:saved?.id===wanted&&saved?.name?saved:{id:'manual'};
   await loadConcept(entry);
+  void loadModelCatalog();
   if(wanted&&!['manual',sample.id].includes(wanted)&&entry.id==='manual')message('That concept isn’t saved in this account on this browser. Reopen it from Drafts.');
  }catch{message('Could not check your account. Reload this page to try again.');sync();}
 })();
