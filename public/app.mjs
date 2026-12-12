@@ -239,7 +239,7 @@ $('settings').onsubmit=async e=>{
   if(!Array.isArray(pack?.sections))throw new Error('The provider did not return a concept.');
   if($('create').hidden)go('create');
   show({...pack,id:crypto.randomUUID()});
-  note.textContent='New concept pack generated.';
+  note.textContent=pack.partial?'Concept generated. The model skipped some extras, so only its completed sections are shown.':'New concept pack generated.';
   if(matchMedia('(max-width: 740px)').matches)$('pack').scrollIntoView({block:'start'});
  }catch(error){note.textContent=error.message==='Failed to fetch'?'Could not reach the Studio. No retry was sent.':error.message;}
  finally{pending=false;syncKey();}
