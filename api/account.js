@@ -1,15 +1,24 @@
 'use strict';
 const crypto=require('node:crypto');
 const x=require('../lib/platform');
+async function googleEnabled(c){
+ try{
+  const r=await x.sb(c,'/auth/v1/settings');
+  return r.status===200&&r.data?.external?.google===true;
+ }catch{return false;}
+}
 module.exports=async(req,res)=>{
  try{
   const c=x.config();
   const query=new URL(req.url,c.origin).searchParams;
   const op=query.get('op');
   if(req.method==='GET'&&op==='login'){
+   const provider=query.get('provider')??'github';
+   if(!['github','google'].includes(provider))return x.json(res,400,{error:'Unsupported sign-in provider.'});
+   if(provider==='google'&&!await googleEnabled(c))return x.jump(res,'/?signin=unavailable#settings');
    const verifier=crypto.randomBytes(32).toString('base64url');
    const challenge=crypto.createHash('sha256').update(verifier).digest('base64url');
-   const params=new URLSearchParams({provider:'github',redirect_to:c.origin+'/api/account?op=callback',code_challenge:challenge,code_challenge_method:'s256'});
+   const params=new URLSearchParams({provider,redirect_to:c.origin+'/api/account?op=callback',code_challenge:challenge,code_challenge_method:'s256'});
    res.setHeader('Set-Cookie',x.cookie('verifier',verifier,600));
    return x.jump(res,c.base+'/auth/v1/authorize?'+params);
   }
@@ -34,7 +43,7 @@ module.exports=async(req,res)=>{
   }
   if(req.method==='GET'&&!op){
    let u;
-   try{u=await x.requireUser(req,c);}catch(e){if(e.status===401)return x.json(res,200,{signedIn:false});throw e;}
+   try{u=await x.requireUser(req,c);}catch(e){if(e.status===401)return x.json(res,200,{signedIn:false,googleSignIn:await googleEnabled(c)});throw e;}
    const keys=await x.sb(c,x.vaultPath(u.id)+'&select=provider,updated_at',{token:u.token});
    if(keys.status!==200||!Array.isArray(keys.data))throw x.err(502,'Could not load saved keys.');
    return x.json(res,200,{signedIn:true,user:{id:u.id,display:u.display},keys:keys.data,gatewayAvailable:!!c.gateway});
