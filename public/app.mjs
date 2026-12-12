@@ -1,4 +1,4 @@
-import {localBase,checkLocalGateway,generateLocalPack} from './local-gateway.mjs';
+import {localBase,localRoute,checkLocalGateway,generateLocalPack} from './local-gateway.mjs';
 import {catalog,categories,packText,officialLink} from './engine.mjs';
 import {gameCatalog,officialArtCount,fanKit} from './game-catalog.mjs';
 const $=id=>document.getElementById(id);
@@ -98,9 +98,9 @@ function syncKey(){
  const config=providers[provider()],local=provider()==='freellmapi',blocked=!account?.signedIn;
  const validKey=config.pattern.test($('ai-key').value.trim());
  const saved=!local&&hasKey();
- const localReady=local&&validKey&&!!localBase($('local-gateway-url').value);
+ const localReady=local&&validKey&&!!localBase($('local-gateway-url').value)&&!!localRoute($('local-gateway-chain').value);
  $('local-gateway-setup').hidden=!local;
- $('local-gateway-url').disabled=!local||localChecking||pending;
+ $('local-gateway-url').disabled=$('local-gateway-chain').disabled=!local||localChecking||pending;
  $('check-local-gateway').disabled=!localReady||blocked||localChecking||pending;
  $('key-storage-mode').textContent=local?'this tab only':'encrypted on the server';
  $('ai-key').disabled=blocked||keyBusy||localChecking||(pending&&local);
@@ -141,13 +141,13 @@ async function checkAccount(){
  updateAccountView();
 }
 $('ai-key').oninput=()=>{$('free-confirm').checked=false;$('local-gateway-status').textContent='';syncKey();};
-$('local-gateway-url').oninput=()=>{$('free-confirm').checked=false;$('local-gateway-status').textContent='';syncKey();};
+$('local-gateway-url').oninput=$('local-gateway-chain').oninput=()=>{$('free-confirm').checked=false;$('local-gateway-status').textContent='';syncKey();};
 $('check-local-gateway').onclick=async()=>{
  if($('check-local-gateway').disabled)return;
  const status=$('local-gateway-status');localChecking=true;status.textContent='Checking the model list…';syncKey();
  try{
-  const models=await checkLocalGateway($('local-gateway-url').value,$('ai-key').value.trim());
-  status.textContent=models?'Gateway connected. '+models+' models listed; no generation was sent.':'Gateway connected, but no models are available yet.';
+  const route=await checkLocalGateway($('local-gateway-url').value,$('ai-key').value.trim(),$('local-gateway-chain').value);
+  status.textContent='Gateway connected. '+route+' is available; no generation was sent.';
  }catch(error){status.textContent=error.message;}
  finally{localChecking=false;syncKey();}
 };
@@ -230,7 +230,7 @@ $('settings').onsubmit=async e=>{
  const record=base?{title:base.name,note:base.note||base.stat,url:base.url}:catalog[0];
  const request={provider:selected,category:$('category').value,theme:$('theme').value,brief:$('brief').value,baseName:base?.name,reference:record,freeConfirmed:$('free-confirm').checked};
  try{
-  const pack=selected==='freellmapi'?await generateLocalPack($('local-gateway-url').value,$('ai-key').value.trim(),request):(await api('/api/concept','POST',request)).pack;
+  const pack=selected==='freellmapi'?await generateLocalPack($('local-gateway-url').value,$('ai-key').value.trim(),{...request,chain:$('local-gateway-chain').value}):(await api('/api/concept','POST',request)).pack;
   if(!Array.isArray(pack?.sections))throw new Error('The provider did not return a concept.');
   if($('create').hidden)go('create');
   show({...pack,id:crypto.randomUUID()});

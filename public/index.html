@@ -108,6 +108,9 @@
 <div class="local-gateway-setup" id="local-gateway-setup" hidden>
 <label for="local-gateway-url">Local gateway URL</label>
 <input id="local-gateway-url" type="url" maxlength="100" value="http://127.0.0.1:31415/v1" autocomplete="off" spellcheck="false">
+<label for="local-gateway-chain">Free-only chain</label>
+<input id="local-gateway-chain" type="text" maxlength="25" value="auto:sketchbook-free" autocomplete="off" spellcheck="false" aria-describedby="gateway-chain-note">
+<p class="note" id="gateway-chain-note">In FreeLLMAPI, create a named chain starting with “sketchbook-” and add only free models. Sketchbook won’t use the default chain.</p>
 <p class="note">Use port 31415 for the desktop app or 3001 for a local server. On a self-hosted install, set <code>DASHBOARD_ORIGINS=https://builders-sketchbook.vercel.app</code> and restart it. If Chrome asks, allow local network access for Sketchbook.</p>
 <button type="button" id="check-local-gateway" disabled>Check connection</button>
 <p class="note" role="status" id="local-gateway-status"></p>
