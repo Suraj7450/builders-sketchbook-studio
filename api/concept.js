@@ -1,11 +1,28 @@
 'use strict';
 const x=require('../lib/platform');
-const {generate}=require('../lib/concept-provider');
+const {generate,imageQuote,renderImage}=require('../lib/concept-provider');
 module.exports=async(req,res)=>{
  try{
   if(req.method!=='POST')return x.json(res,405,{error:'Use POST.'});
   const c=x.config();x.csrf(req,c);
   const u=await x.requireUser(req,c),b=x.parseBody(req);
+  if(b.operation==='image-quote'||b.operation==='image-generate'){
+   const rendering=b.operation==='image-generate';
+   if(rendering&&(typeof b.prompt!=='string'||!b.prompt.trim()||b.prompt.length>1400||!Number.isFinite(b.maxCredits)))
+    throw x.err(400,'Check the price and enter a valid art prompt before generating.');
+   const key=await x.findKey(c,u,'pollinations');
+   const quote=await imageQuote(fetch,key);
+   if(!rendering)return x.json(res,200,quote);
+   if(quote.credits!==b.maxCredits)throw x.err(409,'The price changed. Check the price again before generating.');
+   await x.consume(c,u);
+   const {bytes,type}=await renderImage(fetch,key,b.prompt,quote);
+   res.statusCode=200;
+   res.setHeader('Content-Type',type);
+   res.setHeader('Content-Length',String(bytes.length));
+   res.setHeader('Cache-Control','private, no-store');
+   res.setHeader('X-Content-Type-Options','nosniff');
+   return res.end(bytes);
+  }
   if(!x.providers.includes(b.provider))throw x.err(400,'Choose a supported provider.');
   if(['gemini','freellmapi'].includes(b.provider)&&b.freeConfirmed!==true)throw x.err(400,'Confirm the free-tier settings before generating.');
   if(b.provider==='freellmapi'&&!c.gateway)throw x.err(409,'The public site has no managed FreeLLMAPI gateway yet.');
