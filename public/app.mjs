@@ -1,0 +1,158 @@
+import {catalog,gameItems,categories,packText,officialLink} from './engine.mjs';
+const $=id=>document.getElementById(id);
+let account=null;
+const accountStorage=(key)=>account?.user?'sketchbook-public-'+account.user.id+':'+key:null;
+const read=(key)=>{const scoped=accountStorage(key);try{return scoped?JSON.parse(localStorage.getItem(scoped))||[]:[];}catch{return [];}};
+const write=(key,value)=>{const scoped=accountStorage(key);if(!scoped){message('Sign in to save this to your account on this device.');return false;}try{localStorage.setItem(scoped,JSON.stringify(value));return true;}catch{message('This browser could not save it. Download a copy instead.');return false;}};
+let drafts=read('sketchbook-drafts-v1'),refs=read('sketchbook-refs-v1'),current=null,base=null;
+let gameCategory='All';
+function node(tag,t){const e=document.createElement(tag);if(t!==undefined)e.textContent=t;return e;}
+function message(s){$('status').textContent=s;}
+function go(page){for(const id of ['create','library','drafts'])$(id).hidden=id!==page;for(const b of document.querySelectorAll('nav button')){if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}message('');if(page==='library'){showRefs();showGame();}if(page==='drafts')showDrafts();}
+function button(label,fn){const b=node('button',label);b.type='button';b.onclick=fn;return b;}
+function copy(s){navigator.clipboard?.writeText(s).then(()=>message('Copied.'),()=>message('Couldn’t copy here. Select the text or download the pack.'))??message('Copy is unavailable. Download the pack instead.');}
+function show(x){current=x;$('empty').hidden=true;$('pack').hidden=false;$('result-kind').textContent=(x.baseName?'REDESIGN · '+x.baseName:x.category.toUpperCase())+' · '+x.theme+(x.reused?' · REUSED TEMPLATE':' · FAN CONCEPT');$('result-name').textContent=x.name;$('save').disabled=drafts.some(d=>d.id===x.id);const sections=$('sections');sections.replaceChildren();
+x.sections.forEach(([title,value],j)=>{const d=node('details');d.open=j<2;d.append(node('summary',title));if(title==='Editable AI prompt'){const text=node('textarea');text.rows=8;text.value=value;text.setAttribute('aria-label','Edit generated prompt');text.oninput=()=>{x.sections[j][1]=text.value;$('save').disabled=false;};d.append(text,button('Copy prompt',()=>copy(text.value)));}else{const p=node('p',value);p.className='content';d.append(p,button('Copy '+title.toLowerCase(),()=>copy(value)));}sections.append(d);});}
+function showDrafts(){let box=$('draft-list');box.replaceChildren();if(!drafts.length){box.append(node('p','No drafts yet. Generate a concept, then choose Save to drafts.'));return;}for(const d of drafts){const card=node('article');card.className='draft-card';card.append(node('h3',d.name),node('p',d.category+' · '+d.theme),button('Open draft',()=>{go('create');show(d);}),button('Download',()=>download(d)));box.append(card);}}
+function showRefs(){let q=$('filter').value.trim().toLowerCase(), matches=[...catalog,...refs].filter(r=>(r.title+' '+r.note).toLowerCase().includes(q));let holder=$('references');holder.replaceChildren();if(!matches.length)holder.append(node('p','No matching references.'));for(let r of matches){let card=node('article');let a=node('a','Read official source');a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';card.append(node('h3',r.title),node('p',r.note),a);holder.append(card);}}
+function glyph(icon){const e=document.createElementNS('http://www.w3.org/2000/svg','svg');e.setAttribute('aria-hidden','true');const u=document.createElementNS(e.namespaceURI,'use');u.setAttribute('href','#i-'+icon);e.append(u);return e;}
+const groups={'Building':'Buildings','Merged defense':'Merged defenses','Troop':'Troops','Spell':'Spells','Hero':'Heroes','Hero equipment':'Equipment','Game mode':'Modes','Event':'Events','Hero skin':'Skins'};
+// These official Fan Kit files are displayed as read-only game references.
+const referenceItemIds=new Set([
+ 'ricochet','multi-archer','firecracker','air-defense','lab','blacksmith','dragon','root','sneaky-archer',
+ 'freeze','rage','queen','warden','queen-arrow','shield','craft','winter-warden','dragons-squad'
+]);
+const iconMap={'Building':'castle','Merged defense':'castle','Troop':'shield','Spell':'flask','Hero':'crown','Hero equipment':'bolt','Game mode':'mountain','Event':'spark','Hero skin':'crown'};
+function setBase(item){base=item;$('selected-base').hidden=!item;$('base-name').textContent=item?.name||'';if(item)$('category').value=item.category;}
+function showGame(){
+ const q=$('game-filter').value.trim().toLowerCase(), results=gameItems.filter(item=>(gameCategory==='All'||item.category===gameCategory)&&[item.name,item.category,item.village,item.stat,item.note].join(' ').toLowerCase().includes(q));
+ for(const control of $('game-types').children)control.setAttribute('aria-pressed',String(control.dataset.group===gameCategory));
+ const grid=$('game-items');grid.replaceChildren();
+ if(!results.length){grid.append(node('p','No matching game items. Try a different search or category.'));return;}
+ for(const item of results){
+  const card=node('article'),art=node('div'),content=node('div'),type=node('p',item.category+' · '+item.village),meta=node('div',item.stat),actions=node('div'),source=node('a','Official source');
+  card.className='game-tile';art.className='tile-art';content.className='tile-content';type.className='eyebrow';meta.className='tile-meta';actions.className='tile-actions';
+  art.dataset.tone=['Spell','Hero equipment','Hero skin'].includes(item.category)?'violet':['Hero','Event'].includes(item.category)?'amber':'green';
+  art.setAttribute('aria-hidden','true');
+  if(referenceItemIds.has(item.id)){
+   art.classList.add('tile-official');
+   art.dataset.item=item.id;
+   const image=node('img');
+   image.alt=''; // The adjacent heading identifies the item.
+   image.loading='lazy';
+   image.decoding='async';
+   image.src=new URL(`coc-ref-${item.id}.png`,import.meta.url).href;
+   image.addEventListener('error',()=>{art.replaceChildren(node('span','Image unavailable'));},{once:true});
+   art.append(image);
+  }else art.append(glyph(iconMap[item.category]));
+  source.href=item.url;source.target='_blank';source.rel='noopener noreferrer';source.setAttribute('aria-label','Official source for '+item.name);
+  const pick=button('Use as base',()=>{setBase(item);go('create');$('settings').scrollIntoView({block:'start'});$('brief').focus({preventScroll:true});});
+  pick.setAttribute('aria-label','Use '+item.name+' as base');
+  actions.append(pick,source);content.append(type,node('h3',item.name),node('p',item.note),meta,actions);card.append(art,content);grid.append(card);
+ }
+}
+for(const [key,label] of [['All','All items'],...Object.entries(groups)]){const pick=button(label,()=>{gameCategory=key;showGame();});pick.dataset.group=key;$('game-types').append(pick);}
+$('game-filter').oninput=showGame;
+$('clear-base').onclick=()=>{setBase(null);$('category').value='auto';$('category').focus();};
+$('category').onchange=()=>{if(base&&$('category').value!==base.category)setBase(null);};
+function download(x){const u=URL.createObjectURL(new Blob([packText(x)],{type:'text/plain;charset=utf-8'}));const a=node('a');a.href=u;a.download=x.name.replace(/[^a-z0-9]+/gi,'-')+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);message('Pack downloaded.');}
+for(let cat of categories){const o=node('option',cat);$('category').append(o);}
+for(let b of document.querySelectorAll('[data-page]'))b.onclick=()=>go(b.dataset.page);
+let pending=false,keyBusy=false;
+const providers={
+ openrouter:{label:'OpenRouter',url:'https://openrouter.ai/keys',hint:'Uses only the zero-price Free Models Router.',pattern:/^sk-or-[-A-Za-z0-9_.]{10,}$/},
+ pollinations:{label:'Pollinations',url:'https://enter.pollinations.ai/',hint:'Save a capped sk_ key restricted to Quest balance only. Paid balance is blocked.',pattern:/^sk_[-A-Za-z0-9_.]{12,}$/},
+ gemini:{label:'Google Gemini',url:'https://aistudio.google.com/api-keys',hint:'Uses Gemini 3.5 Flash-Lite. The Studio cannot read your Google billing tier.',pattern:/^AIza[-A-Za-z0-9_]{20,}$/,confirm:'I verified this Google AI Studio project is on the Free tier with billing disabled.'},
+ freellmapi:{label:'FreeLLMAPI',url:'https://github.com/emmgmm/FreeLLMAPI',hint:'Available only when this public Studio has a trusted free-only gateway configured.',pattern:/^freellmapi-[-A-Za-z0-9_.]{10,}$/,confirm:'I am using the Studio’s configured free-only gateway and accept its free quota limits.'}
+};
+const provider=()=>$('ai-provider').value;
+const hasKey=()=>!!account?.keys?.some(k=>k.provider===provider());
+function syncKey(){
+ const config=providers[provider()],blocked=!account?.signedIn||(provider()==='freellmapi'&&!account.gatewayAvailable),saved=hasKey();
+ $('ai-key').disabled=blocked||keyBusy;
+ $('save-ai-key').disabled=blocked||keyBusy||!config.pattern.test($('ai-key').value.trim());
+ $('remove-ai-key').hidden=!saved;$('remove-ai-key').disabled=keyBusy;
+ $('generate-pack').disabled=pending||keyBusy||blocked||!saved||!!(config.confirm&&!$('free-confirm').checked);
+ $('generate-label').textContent=pending?'Generating with AI…':'Generate content pack';
+ $('generate-pack').setAttribute('aria-busy',String(pending));
+ $('saved-key-status').textContent=blocked?(!account?.signedIn?'Sign in to save a key.':'No trusted gateway configured.'):saved?'Key saved securely.':'No saved key for this provider.';
+}
+function providerChanged(){
+ $('ai-key').value='';$('free-confirm').checked=false;
+ const p=providers[provider()];$('free-confirm-row').hidden=!p.confirm;$('free-confirm-copy').textContent=p.confirm||'';
+ const link=node('a','Provider setup');link.href=p.url;link.target='_blank';link.rel='noopener noreferrer';
+ $('ai-provider-note').replaceChildren(document.createTextNode(p.hint+' '),link);
+ syncKey();
+}
+async function api(url,method='GET',body){
+ const options={method,cache:'no-store'};
+ if(body!==undefined){options.headers={'Content-Type':'application/json'};options.body=JSON.stringify(body);}
+ const r=await fetch(url,options);let data;try{data=await r.json();}catch{throw new Error('The account service is unavailable.');}
+ if(!r.ok)throw new Error(data.error||'Could not complete this request.');
+ return data;
+}
+function updateAccountView(){
+ $('account-status').textContent=account?.signedIn?'Signed in as '+account.user.display:'Sign in to save keys and generate new concepts.';
+ $('account-sign-in').hidden=!!account?.signedIn;
+ $('account-sign-out').hidden=!account?.signedIn;
+ drafts=read('sketchbook-drafts-v1');refs=read('sketchbook-refs-v1');$('count').textContent=drafts.length;
+ if(!$('drafts').hidden)showDrafts();
+ if(!$('library').hidden)showRefs();
+ syncKey();
+}
+async function checkAccount(){
+ account=await api('/api/account');
+ updateAccountView();
+}
+$('ai-key').oninput=()=>{$('free-confirm').checked=false;syncKey();};
+$('free-confirm').onchange=syncKey;
+$('ai-provider').onchange=providerChanged;
+window.addEventListener('pagehide',()=>{$('ai-key').value='';});
+$('account-sign-out').onclick=async()=>{
+ try{await api('/api/account?op=logout','POST',{});location.assign('/');}
+ catch(e){$('account-status').textContent=e.message;}
+};
+$('save-ai-key').onclick=async()=>{
+ if($('save-ai-key').disabled)return;
+ keyBusy=true;syncKey();
+ try{
+  await api('/api/keys','POST',{provider:provider(),key:$('ai-key').value.trim()});
+  $('ai-key').value='';await checkAccount();$('ai-generation-status').textContent='Key saved. You can remove it at any time.';
+ }catch(e){$('ai-generation-status').textContent=e.message;}
+ finally {keyBusy=false;syncKey();}
+};
+$('remove-ai-key').onclick=async()=>{
+ if($('remove-ai-key').disabled||!confirm('Remove this saved key from Sketchbook? This does not revoke it at the provider.'))return;
+ keyBusy=true;syncKey();
+ try{await api('/api/keys','DELETE',{provider:provider()});await checkAccount();$('ai-generation-status').textContent='Saved key removed.';}
+ catch(e){$('ai-generation-status').textContent=e.message;}
+ finally{keyBusy=false;syncKey();}
+};
+providerChanged();
+checkAccount().then(()=>{if(new URLSearchParams(location.search).get('signin')==='failed')$('account-status').textContent='Sign-in did not complete. Try again.';}).catch(error=>{$('account-status').textContent=error.message;});
+$('settings').onsubmit=async e=>{
+ e.preventDefault();
+ if($('generate-pack').disabled)return;
+ const note=$('ai-generation-status'),selected=provider();
+ pending=true;syncKey();note.textContent='Generating a new concept pack with '+providers[selected].label+'…';
+ const record=base?{title:base.name,note:base.note,url:base.url}:refs[refs.length-1]||catalog[0];
+ const request={provider:selected,category:$('category').value,theme:$('theme').value,brief:$('brief').value,baseName:base?.name,reference:record,freeConfirmed:$('free-confirm').checked};
+ try{
+  const {pack}=await api('/api/concept','POST',request);
+  if(!Array.isArray(pack?.sections))throw new Error('The provider did not return a concept.');
+  if($('create').hidden)go('create');
+  show({...pack,id:crypto.randomUUID()});
+  note.textContent='New concept pack generated.';
+  if(matchMedia('(max-width: 740px)').matches)$('pack').scrollIntoView({block:'start'});
+ }catch(error){note.textContent=error.message==='Failed to fetch'?'Could not reach the Studio. No retry was sent.':error.message;}
+ finally{pending=false;syncKey();}
+};
+$('save').onclick=()=>{if(!current)return;const next=[current,...drafts.filter(d=>d.id!==current.id)];if(write('sketchbook-drafts-v1',next)){drafts=next;$('count').textContent=drafts.length;$('save').disabled=true;message('Saved in this browser.');}};
+$('open-media').onclick=()=>{if(!current)return; try {sessionStorage.setItem('sketchbook-media-concept-v1',JSON.stringify({name:current.name,category:current.category,theme:current.theme,mechanic:current.mechanic,tradeoff:current.tradeoff,prompt:current.sections.find(([title])=>title==='Storyboard & image prompt')?.[1]||''}));} catch {message('This browser could not pass your concept. Copy its prompt into Media Studio instead.');return;} location.assign(new URL('media.html',location.href));};
+$('download').onclick=()=>{if(current)download(current);};
+$('copy-all').onclick=()=>{if(current)copy(packText(current));};
+$('filter').oninput=showRefs;
+$('add-reference').onsubmit=e=>{e.preventDefault();let url=$('ref-link').value.trim();if(!officialLink(url)){message('Use an HTTPS link on an official Supercell domain.');return;}let x={title:$('ref-title').value.trim(),url,note:$('ref-note').value.trim()};if(!x.title||!x.note)return;const next=[...refs.filter(r=>r.url!==url),x];if(write('sketchbook-refs-v1',next)){refs=next;e.target.reset();showRefs();message('Reference saved. It will be included in your next AI prompt.');}};
+$('count').textContent=drafts.length;
+
+if (location.hash === "#library") go("library");

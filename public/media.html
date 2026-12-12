@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Media Studio · Builder’s Sketchbook</title><link rel="icon" href="badge.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="media.css"></head>
+<body>
+<header class="top"><div class="shell top-inner"><div class="brand"><img src="badge.png" alt="" width="44" height="44"><span>Builder’s Sketchbook<small>CREATOR STUDIO</small></span></div><nav aria-label="Studio"><a class="action media-nav" href="index.html">← Workbench</a><a class="action media-nav" href="media.html" aria-current="page">Media Studio</a></nav></div></header>
+<main class="shell"><div class="intro subhero"><p class="eyebrow"><span></span> THE RENDER WORKSHOP</p><h1>Media <em>Studio.</em></h1><p>Make a concept sheet, a vertical motion preview, or a simple 3D blockout.</p></div>
+<div class="media-layout">
+<section class="panel media-settings" aria-labelledby="media-title"><p class="eyebrow">SET THE SCENE</p><h2 id="media-title">Your concept</h2><p id="media-imported" class="note" hidden></p>
+<label for="media-name">Title</label><input id="media-name" value="Workshop Watchtower" maxlength="72">
+<div class="field-row"><div><label for="media-type">Shape</label><select id="media-type"><option value="tower">Tower</option><option value="building">Workshop</option><option value="troop">Troop</option><option value="spell">Spell</option></select></div><div><label for="media-palette">Palette</label><select id="media-palette"><option value="Emberworks">Emberworks</option><option value="Frostforge">Frostforge</option><option value="Moonvale">Moonvale</option><option value="Verdant Reach">Verdant Reach</option></select></div></div>
+<label for="media-effect">Mechanic <span>optional</span></label><textarea id="media-effect" rows="2" maxlength="210" placeholder="What makes this concept work?"></textarea>
+<label for="media-counter">Limit or counterplay <span>optional</span></label><textarea id="media-counter" rows="2" maxlength="210" placeholder="What keeps it balanced?"></textarea>
+<label for="media-angle">3D rotation</label><input id="media-angle" type="range" min="0" max="360" value="36">
+</section>
+<section class="panel media-output" aria-labelledby="media-preview"><div class="media-output-heading"><div><p class="eyebrow">LOCAL RENDER</p><h2 id="media-preview">Concept preview</h2></div><span class="media-pill">No credits</span></div>
+<div class="media-preview"><canvas id="media-canvas" width="720" height="900" aria-label="Rendered concept sheet"></canvas></div>
+<div class="media-actions"><button type="button" id="media-png" class="primary">Download PNG</button><button type="button" id="media-motion">Make 5-second clip</button><button type="button" id="media-obj">Download 3D OBJ</button></div>
+<p class="note">Template artwork and 3D shapes are rendered on your device. The clip is a silent vertical turntable, not AI video.</p>
+<p id="media-status" class="status" role="status"></p><video id="media-video" controls playsinline hidden></video><a id="media-video-download" class="action" hidden download>Download clip</a>
+</section></div>
+
+<footer><span>Unofficial fan studio. Not affiliated with or endorsed by Supercell.</span><a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener noreferrer">Fan content policy</a></footer></main><script type="module" src="media.mjs"></script></body></html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="description" content="Private workshop for original Clash of Clans fan concepts.">
+<title>Builder’s Sketchbook Studio</title><link rel="icon" href="badge.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="media.css">
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="i-hammer" viewBox="0 0 24 24"><path d="m15 12-8 9-4-4 9-8m-2-3 3-3a4 4 0 0 1 6 0l2 2-2 2 2 2-4 4-7-7Z"/></symbol>
+<symbol id="i-castle" viewBox="0 0 24 24"><path d="M3 21V7h3v3h4V4h4v6h4V7h3v14H3Zm7 0v-4a2 2 0 1 1 4 0v4"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0 0 4h14M8 7h8m-8 4h6"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8L12 2Z"/></symbol>
+<symbol id="i-scroll" viewBox="0 0 24 24"><path d="M7 3h13a2 2 0 1 1 0 4H7m0-4a2 2 0 0 0-2 2v12m9 4H4a2 2 0 0 1 0-4h11v2a2 2 0 1 0 4 0V7M8 10h7m-7 3h5"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-12h-7l1-8Z"/></symbol>
+<symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6m-5 0v7l-6 9a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2l-6-9V3M7 15h10"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v5c0 5-3 8-8 10-5-2-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-crown" viewBox="0 0 24 24"><path d="m3 7 4 4 5-6 5 6 4-4-2 11H5L3 7Z"/></symbol>
+<symbol id="i-mountain" viewBox="0 0 24 24"><path d="m2 19 7-11 4 6 3-4 6 9H2Zm5-8 2 2 2-2"/></symbol>
+</svg>
+<header class="top"><div class="shell top-inner">
+<div class="brand"><img src="badge.png" alt="" width="44" height="44"><span>Builder’s Sketchbook<small>CREATOR STUDIO</small></span></div>
+<nav aria-label="Studio">
+<button type="button" data-page="create" aria-current="page"><svg><use href="#i-hammer"/></svg>Create</button>
+<button type="button" data-page="library"><svg><use href="#i-castle"/></svg>Game Library</button>
+<button type="button" data-page="drafts"><svg><use href="#i-book"/></svg>Drafts <span id="count">0</span></button>
+<a class="action media-nav" href="media.html"><svg><use href="#i-spark"/></svg>Media Studio</a>
+</nav>
+</div></header>
+<main class="shell">
+<section id="create">
+<div class="intro hero"><div class="hero-content">
+<p class="eyebrow"><span></span> THE BUILDER’S WORKSHOP</p>
+<h1>Sketch your<br>next <em>what if.</em></h1>
+<p>Dream up a new troop, rework a defense, or take a village idea in a direction nobody expects.</p>
+<div class="hero-actions"><a class="action primary" href="#settings">Start a concept <svg><use href="#i-arrow"/></svg></a><button type="button" class="action secondary" data-page="library"><svg><use href="#i-castle"/></svg> Browse game items</button></div>
+</div><p class="hero-caption" aria-hidden="true">THE BUILDER’S VALLEY</p></div>
+<div class="section-rule"><span>THE WORKBENCH</span><span>IDEA <b>→</b> CONCEPT <b>→</b> CONTENT PACK</span></div>
+<div class="workspace">
+<form id="settings" class="panel workpanel" aria-labelledby="settings-title">
+<div class="panel-title"><span class="crest amber"><svg><use href="#i-hammer"/></svg></span><div><p class="eyebrow">CONCEPT FORGE</p><h2 id="settings-title">Generate a concept</h2></div></div>
+<div id="selected-base" class="base-note" hidden><div><small>REDESIGNING</small><strong id="base-name"></strong></div><button type="button" id="clear-base">Clear</button></div>
+<div class="field-row"><div><label for="category">Category</label><select id="category"><option value="auto">Auto · choose a category</option></select></div>
+<div><label for="theme">Theme <span>optional</span></label><select id="theme"><option value="auto">Auto · choose a theme</option><option>Emberworks</option><option>Frostforge</option><option>Moonvale</option><option>Verdant Reach</option></select></div></div>
+<label for="brief">Creative brief <span>optional</span></label><textarea id="brief" rows="3" maxlength="350" placeholder="A storm-season defense for air attacks…"></textarea>
+<section class="account-bar" aria-label="Sketchbook account">
+ <p id="account-status" role="status">Checking your account…</p>
+ <a class="action secondary" id="account-sign-in" href="/api/account?op=login" hidden>Sign in or create account with GitHub</a>
+ <button type="button" id="account-sign-out" hidden>Sign out</button>
+</section>
+<details class="ai-setup" id="ai-setup" open>
+<summary>AI provider and API key</summary>
+<label for="ai-provider">Provider</label>
+<select id="ai-provider">
+<option value="openrouter">OpenRouter · Free models</option>
+<option value="pollinations">Pollinations · Quest credits only</option>
+<option value="gemini">Google Gemini · Free tier</option>
+<option value="freellmapi">FreeLLMAPI · Your gateway</option>
+</select>
+<label for="ai-key">API key <span>encrypted on the server</span></label>
+<div class="key-row"><input id="ai-key" type="password" maxlength="256" autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="ai-provider-note"><button type="button" id="save-ai-key" disabled>Save key</button></div>
+<div class="key-tools"><span id="saved-key-status" role="status"></span><button type="button" id="remove-ai-key" hidden>Remove saved key</button></div>
+<p class="note" id="ai-provider-note"></p>
+<label id="free-confirm-row" class="free-confirm" hidden><input id="free-confirm" type="checkbox"><span id="free-confirm-copy"></span></label>
+<p class="note">Your saved key is used only for the provider you choose. It is never shown again.</p>
+</details>
+<button class="primary generate" id="generate-pack" type="submit" disabled><svg><use href="#i-spark"/></svg><span id="generate-label">Generate content pack</span></button>
+<p id="ai-generation-status" class="note" role="status" aria-live="polite"></p>
+</form>
+<section class="panel output" aria-label="Concept output">
+<div id="empty" class="empty"><div class="blueprint"><svg viewBox="0 0 160 128" fill="none" aria-hidden="true"><path d="M80 14v100M28 64h104M80 21l63 44-63 44-63-44Z" stroke="currentColor" stroke-dasharray="3 5"/><path d="m80 38 35 23v29l-35 20-35-20V61l35-23Z M45 61l35 21 35-21M80 82v28M57 68V51l23-14 23 14v17M57 51l23 14 23-14M80 65v16" stroke="currentColor" stroke-width="2"/><path d="M37 49v-9h9m68 0h9v9M37 92v9h9m68 0h9v-9" stroke="currentColor" stroke-width="2"/></svg></div>
+<p class="eyebrow">THE SKETCHBOARD</p><h2>A blank page, for now</h2><p>Your concept, short-form script, art prompts, and channel copy will appear here.</p></div>
+<div id="pack" hidden><div class="result-head"><div><p class="eyebrow" id="result-kind"></p><h2 id="result-name" tabindex="-1"></h2></div><button type="button" id="save">Save to drafts</button></div><div id="sections"></div><div class="tools"><button type="button" id="open-media">Open in Media Studio</button><button type="button" id="download">Download pack</button><button type="button" id="copy-all">Copy pack</button></div></div>
+</section></div></section>
+<section id="library" hidden>
+<div class="intro subhero"><p class="eyebrow"><span></span> VILLAGE COLLECTION</p><h1>Game <em>Library.</em></h1><p>Pick a game item as a starting point. Its real role stays separate from your fan redesign.</p></div>
+<section class="panel library-panel"><div class="result-head"><div class="panel-title"><span class="crest green"><svg><use href="#i-castle"/></svg></span><div><p class="eyebrow">REFERENCE CATALOG</p><h2>Browse game items</h2></div></div><label class="search"><span class="sr-only">Search game items</span><input id="game-filter" type="search" placeholder="Search items…"></label></div>
+<div class="filters" id="game-types" aria-label="Filter game items"></div><div id="game-items" class="game-grid"></div><p class="note">Selected items from official Supercell sources, checked 12 December 2026. Item images from the <a href="https://fankit.supercell.com/d/vkEdmkUCngKw/game-assets" target="_blank" rel="noopener noreferrer">official Supercell Fan Kit</a> © Supercell. Shown for reference only. Builder’s Sketchbook is unofficial and not endorsed by Supercell. <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener noreferrer">Fan Content Policy</a>.</p></section>
+<section class="panel refs-panel"><div class="result-head"><h2>Source notebook</h2><label class="search"><span class="sr-only">Find reference</span><input id="filter" type="search" placeholder="Search source notes"></label></div><p class="quiet">Save references in this browser to reuse them in your prompts.</p><div id="references" class="cards"></div><details><summary>Add a verified reference</summary><form id="add-reference"><label for="ref-title">Title</label><input id="ref-title" required maxlength="90"><label for="ref-link">Official Supercell URL</label><input id="ref-link" type="url" required placeholder="https://supercell.com/…"><label for="ref-note">What the source confirms</label><textarea id="ref-note" required maxlength="400"></textarea><button type="submit">Save reference</button></form></details></section>
+</section>
+<section id="drafts" hidden><div class="intro subhero"><p class="eyebrow"><span></span> IDEA ARCHIVE</p><h1>Your <em>drafts.</em></h1><p>Saved in this browser. Download a pack to keep a copy elsewhere.</p></div><section class="panel"><div id="draft-list"></div></section></section>
+<p role="status" class="status" id="status"></p>
+<footer><span>Unofficial fan studio. Not affiliated with or endorsed by Supercell. <a href="privacy.html">Privacy &amp; API keys</a></span><a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener noreferrer">Fan content policy</a></footer>
+</main><script type="module" src="app.mjs"></script></body></html>
