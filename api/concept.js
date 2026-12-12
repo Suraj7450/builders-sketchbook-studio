@@ -1,11 +1,13 @@
 'use strict';
 const x=require('../lib/platform');
-const {generate,imageQuote,renderImage}=require('../lib/concept-provider');
+const {generate,imageCatalog,imageQuote,renderImage}=require('../lib/concept-provider');
 module.exports=async(req,res)=>{
  try{
   if(req.method!=='POST')return x.json(res,405,{error:'Use POST.'});
   const c=x.config();x.csrf(req,c);
-  const u=await x.requireUser(req,c),b=x.parseBody(req);
+  const b=x.parseBody(req);
+  if(b.operation==='image-models')return x.json(res,200,await imageCatalog(fetch));
+  const u=await x.requireUser(req,c);
   if(b.operation==='image-quote'||b.operation==='image-generate'){
    const rendering=b.operation==='image-generate';
    if(rendering&&(typeof b.prompt!=='string'||!b.prompt.trim()||b.prompt.length>1400||!Number.isFinite(b.maxCredits)))
