@@ -1,11 +1,12 @@
-import {catalog,gameItems,categories,packText,officialLink} from './engine.mjs';
+import {catalog,categories,packText,officialLink} from './engine.mjs';
+import {gameCatalog,officialArtCount} from './game-catalog.mjs';
 const $=id=>document.getElementById(id);
 let account=null;
 const accountStorage=(key)=>account?.user?'sketchbook-public-'+account.user.id+':'+key:null;
 const read=(key)=>{const scoped=accountStorage(key);try{return scoped?JSON.parse(localStorage.getItem(scoped))||[]:[];}catch{return [];}};
 const write=(key,value)=>{const scoped=accountStorage(key);if(!scoped){message('Sign in to save this to your account on this device.');return false;}try{localStorage.setItem(scoped,JSON.stringify(value));return true;}catch{message('This browser could not save it. Download a copy instead.');return false;}};
 let drafts=read('sketchbook-drafts-v1'),refs=read('sketchbook-refs-v1'),current=null,base=null;
-let gameCategory='All';
+const gamePageSize=24;let gameLimit=gamePageSize;
 function node(tag,t){const e=document.createElement(tag);if(t!==undefined)e.textContent=t;return e;}
 function message(s){$('status').textContent=s;}
 function go(page){for(const id of ['create','library','drafts'])$(id).hidden=id!==page;for(const b of document.querySelectorAll('nav button')){if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}message('');if(page==='library'){showRefs();showGame();}if(page==='drafts')showDrafts();}
@@ -16,45 +17,68 @@ x.sections.forEach(([title,value],j)=>{const d=node('details');d.open=j<2;d.appe
 function showDrafts(){let box=$('draft-list');box.replaceChildren();if(!drafts.length){box.append(node('p','No drafts yet. Generate a concept, then choose Save to drafts.'));return;}for(const d of drafts){const card=node('article');card.className='draft-card';card.append(node('h3',d.name),node('p',d.category+' · '+d.theme),button('Open draft',()=>{go('create');show(d);}),button('Download',()=>download(d)));box.append(card);}}
 function showRefs(){let q=$('filter').value.trim().toLowerCase(), matches=[...catalog,...refs].filter(r=>(r.title+' '+r.note).toLowerCase().includes(q));let holder=$('references');holder.replaceChildren();if(!matches.length)holder.append(node('p','No matching references.'));for(let r of matches){let card=node('article');let a=node('a','Read official source');a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';card.append(node('h3',r.title),node('p',r.note),a);holder.append(card);}}
 function glyph(icon){const e=document.createElementNS('http://www.w3.org/2000/svg','svg');e.setAttribute('aria-hidden','true');const u=document.createElementNS(e.namespaceURI,'use');u.setAttribute('href','#i-'+icon);e.append(u);return e;}
-const groups={'Building':'Buildings','Merged defense':'Merged defenses','Troop':'Troops','Spell':'Spells','Hero':'Heroes','Hero equipment':'Equipment','Game mode':'Modes','Event':'Events','Hero skin':'Skins'};
-// These official Fan Kit files are displayed as read-only game references.
-const referenceItemIds=new Set([
- 'ricochet','multi-archer','firecracker','air-defense','lab','blacksmith','dragon','root','sneaky-archer',
- 'freeze','rage','queen','warden','queen-arrow','shield','craft','winter-warden','dragons-squad'
-]);
-const iconMap={'Building':'castle','Merged defense':'castle','Troop':'shield','Spell':'flask','Hero':'crown','Hero equipment':'bolt','Game mode':'mountain','Event':'spark','Hero skin':'crown'};
-function setBase(item){base=item;$('selected-base').hidden=!item;$('base-name').textContent=item?.name||'';if(item)$('category').value=item.category;}
+const iconMap={'Building':'castle','Merged defense':'castle','Troop':'shield','Spell':'flask','Hero':'crown','Hero equipment':'bolt','Game mode':'mountain','Event':'spark','Hero skin':'crown','Decoration':'spark'};
+const searchKey=v=>v.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,' ').trim();
+function setBase(item){base=item;$('selected-base').hidden=!item;$('base-name').textContent=item?.name||'';if(item)$('category').value=item.conceptCategory;}
+function gameLink(label,url,name){const a=node('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',label+' for '+name);return a;}
 function showGame(){
- const q=$('game-filter').value.trim().toLowerCase(), results=gameItems.filter(item=>(gameCategory==='All'||item.category===gameCategory)&&[item.name,item.category,item.village,item.stat,item.note].join(' ').toLowerCase().includes(q));
- for(const control of $('game-types').children)control.setAttribute('aria-pressed',String(control.dataset.group===gameCategory));
+ const words=searchKey($('game-filter').value).split(' ').filter(Boolean);
+ const village=$('game-village').value, group=$('game-category').value, artOnly=$('game-art-only').checked;
+ const results=gameCatalog.filter(item=>(!group||item.category===group)&&(!village||item.village===village)&&(!artOnly||item.art)&&words.every(word=>searchKey([item.name,item.category,item.village,item.stat,item.note].join(' ')).includes(word)));
  const grid=$('game-items');grid.replaceChildren();
- if(!results.length){grid.append(node('p','No matching game items. Try a different search or category.'));return;}
- for(const item of results){
-  const card=node('article'),art=node('div'),content=node('div'),type=node('p',item.category+' · '+item.village),meta=node('div',item.stat),actions=node('div'),source=node('a','Official source');
+ const visible=results.slice(0,gameLimit);
+ $('game-count').textContent=results.length?'Showing '+visible.length+' of '+results.length+' items':'No matching items';
+ $('more-game-items').hidden=results.length<=gameLimit;
+ if(!results.length){grid.append(node('p','Clear the filters or try a different name.'));return;}
+ for(const item of visible){
+  const card=node('article'),art=node('div'),content=node('div'),type=node('p',item.category+' · '+item.village),meta=node('div',item.stat),actions=node('div');
   card.className='game-tile';art.className='tile-art';content.className='tile-content';type.className='eyebrow';meta.className='tile-meta';actions.className='tile-actions';
   art.dataset.tone=['Spell','Hero equipment','Hero skin'].includes(item.category)?'violet':['Hero','Event'].includes(item.category)?'amber':'green';
   art.setAttribute('aria-hidden','true');
-  if(referenceItemIds.has(item.id)){
-   art.classList.add('tile-official');
-   art.dataset.item=item.id;
-   const image=node('img');
-   image.alt=''; // The adjacent heading identifies the item.
-   image.loading='lazy';
-   image.decoding='async';
-   image.src=new URL(`coc-ref-${item.id}.png`,import.meta.url).href;
-   image.addEventListener('error',()=>{art.replaceChildren(node('span','Image unavailable'));},{once:true});
-   art.append(image);
-  }else art.append(glyph(iconMap[item.category]));
-  source.href=item.url;source.target='_blank';source.rel='noopener noreferrer';source.setAttribute('aria-label','Official source for '+item.name);
+  const unavailable=()=>{art.classList.remove('tile-official');art.replaceChildren(glyph(iconMap[item.conceptCategory]||'spark'),node('span','No render attached'));};
+  if(item.art){
+   art.classList.add('tile-official');art.dataset.item=item.id;
+   const image=node('img');image.alt='';image.loading='lazy';image.decoding='async';
+   image.src=new URL(item.art,import.meta.url).href;
+   image.addEventListener('error',unavailable,{once:true});art.append(image);
+  }else unavailable();
   const pick=button('Use as base',()=>{setBase(item);go('create');$('settings').scrollIntoView({block:'start'});$('brief').focus({preventScroll:true});});
   pick.setAttribute('aria-label','Use '+item.name+' as base');
-  actions.append(pick,source);content.append(type,node('h3',item.name),node('p',item.note),meta,actions);card.append(art,content);grid.append(card);
+  actions.append(pick,gameLink('Game source',item.url,item.name),gameLink('Fan Kit',item.fanKitURL,item.name));
+  content.append(type,node('h3',item.name),meta);
+  if(item.note)content.append(node('p',item.note));
+  content.append(actions);card.append(art,content);grid.append(card);
  }
 }
-for(const [key,label] of [['All','All items'],...Object.entries(groups)]){const pick=button(label,()=>{gameCategory=key;showGame();});pick.dataset.group=key;$('game-types').append(pick);}
-$('game-filter').oninput=showGame;
+for(const [id,key] of [['game-category','category'],['game-village','village']]){
+ const values=[...new Set(gameCatalog.map(x=>x[key]))].sort();
+ for(const value of values){const o=node('option',value);o.value=value;$(id).append(o);}
+ $(id).onchange=()=>{gameLimit=gamePageSize;showGame();};
+}
+$('game-filter').oninput=$('game-art-only').onchange=()=>{gameLimit=gamePageSize;showGame();};
+$('more-game-items').onclick=()=>{
+ const previous=gameLimit;gameLimit+=gamePageSize;showGame();
+ $('game-items').children[previous]?.querySelector('button')?.focus();
+};
+$('catalog-coverage').textContent=gameCatalog.length+' entries · '+officialArtCount+' with official art attached';
+let updateFeedLoading=false,updateFeedLoaded=false;
+$('game-updates-details').ontoggle=async ()=>{
+ if(!$('game-updates-details').open||updateFeedLoading||updateFeedLoaded)return;
+ const status=$('game-updates-status');updateFeedLoading=true;status.textContent='Checking official posts…';
+ try{
+  const data=await api('/api/game-updates');
+  for(const item of data.items){
+   if(!officialLink(item.url)||typeof item.title!=='string')continue;
+   const li=node('li'),link=node('a',item.title);link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';li.append(link);$('game-update-list').append(li);
+  }
+  if(!$('game-update-list').children.length)throw new Error('No current posts');
+  status.textContent='Updated '+new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short'}).format(new Date(data.checkedAt))+'.';
+  updateFeedLoaded=true;
+ }catch{status.textContent='Latest posts are unavailable here right now. The official archive link still works.';}
+ finally{updateFeedLoading=false;}
+};
 $('clear-base').onclick=()=>{setBase(null);$('category').value='auto';$('category').focus();};
-$('category').onchange=()=>{if(base&&$('category').value!==base.category)setBase(null);};
+$('category').onchange=()=>{if(base&&$('category').value!==base.conceptCategory)setBase(null);};
 function download(x){const u=URL.createObjectURL(new Blob([packText(x)],{type:'text/plain;charset=utf-8'}));const a=node('a');a.href=u;a.download=x.name.replace(/[^a-z0-9]+/gi,'-')+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);message('Pack downloaded.');}
 for(let cat of categories){const o=node('option',cat);$('category').append(o);}
 for(let b of document.querySelectorAll('[data-page]'))b.onclick=()=>go(b.dataset.page);
@@ -135,7 +159,7 @@ $('settings').onsubmit=async e=>{
  if($('generate-pack').disabled)return;
  const note=$('ai-generation-status'),selected=provider();
  pending=true;syncKey();note.textContent='Generating a new concept pack with '+providers[selected].label+'…';
- const record=base?{title:base.name,note:base.note,url:base.url}:refs[refs.length-1]||catalog[0];
+ const record=base?{title:base.name,note:base.note||base.stat,url:base.url}:refs[refs.length-1]||catalog[0];
  const request={provider:selected,category:$('category').value,theme:$('theme').value,brief:$('brief').value,baseName:base?.name,reference:record,freeConfirmed:$('free-confirm').checked};
  try{
   const {pack}=await api('/api/concept','POST',request);

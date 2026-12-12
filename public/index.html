@@ -87,8 +87,26 @@
 </section></div></section>
 <section id="library" hidden>
 <div class="intro subhero"><p class="eyebrow"><span></span> VILLAGE COLLECTION</p><h1>Game <em>Library.</em></h1><p>Pick a game item as a starting point. Its real role stays separate from your fan redesign.</p></div>
-<section class="panel library-panel"><div class="result-head"><div class="panel-title"><span class="crest green"><svg><use href="#i-castle"/></svg></span><div><p class="eyebrow">REFERENCE CATALOG</p><h2>Browse game items</h2></div></div><label class="search"><span class="sr-only">Search game items</span><input id="game-filter" type="search" placeholder="Search items…"></label></div>
-<div class="filters" id="game-types" aria-label="Filter game items"></div><div id="game-items" class="game-grid"></div><p class="note">Selected items from official Supercell sources, checked 12 December 2026. Item images from the <a href="https://fankit.supercell.com/d/vkEdmkUCngKw/game-assets" target="_blank" rel="noopener noreferrer">official Supercell Fan Kit</a> © Supercell. Shown for reference only. Builder’s Sketchbook is unofficial and not endorsed by Supercell. <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener noreferrer">Fan Content Policy</a>.</p></section>
+<section class="panel library-panel" aria-labelledby="catalog-heading">
+<div class="panel-title"><span class="crest green"><svg aria-hidden="true"><use href="#i-castle"/></svg></span><div><p class="eyebrow">GAME REFERENCES</p><h2 id="catalog-heading">Browse game items</h2><p class="note" id="catalog-coverage"></p></div></div>
+<details class="game-update-panel" id="game-updates-details">
+<summary>Latest from Supercell</summary>
+<div class="game-updates-actions">
+<a href="https://fankit.supercell.com/d/vkEdmkUCngKw/game-assets" target="_blank" rel="noopener noreferrer">Browse newest Fan Kit art</a>
+<a href="https://supercell.com/en/games/clashofclans/blog/" target="_blank" rel="noopener noreferrer">Open official news archive</a>
+</div>
+<ul id="game-update-list"></ul><p class="note" role="status" id="game-updates-status"></p>
+</details>
+<div class="catalog-filters">
+<label>Search <input id="game-filter" type="search" placeholder="Search by name, type or village"></label>
+<label>Category <select id="game-category"><option value="">All categories</option></select></label>
+<label>Village <select id="game-village"><option value="">All villages</option></select></label>
+</div>
+<div class="catalog-toolbar"><label class="catalog-art-filter"><input id="game-art-only" type="checkbox"> Only items with artwork</label><p class="note" id="game-count" role="status"></p></div>
+<div id="game-items" class="game-grid"></div>
+<div class="catalog-more"><button id="more-game-items" type="button" hidden>Load more items</button></div>
+<p class="note">Checked against Supercell sources on December 12, 2026. This is a reference catalog, not a complete archive of cosmetics or limited events. Unattached artwork can be searched in the <a href="https://fankit.supercell.com/d/vkEdmkUCngKw/game-assets" target="_blank" rel="noopener noreferrer">official Fan Kit</a>. In-game artwork is shown for reference only.</p>
+</section>
 <section class="panel refs-panel"><div class="result-head"><h2>Source notebook</h2><label class="search"><span class="sr-only">Find reference</span><input id="filter" type="search" placeholder="Search source notes"></label></div><p class="quiet">Save references in this browser to reuse them in your prompts.</p><div id="references" class="cards"></div><details><summary>Add a verified reference</summary><form id="add-reference"><label for="ref-title">Title</label><input id="ref-title" required maxlength="90"><label for="ref-link">Official Supercell URL</label><input id="ref-link" type="url" required placeholder="https://supercell.com/…"><label for="ref-note">What the source confirms</label><textarea id="ref-note" required maxlength="400"></textarea><button type="submit">Save reference</button></form></details></section>
 </section>
 <section id="drafts" hidden><div class="intro subhero"><p class="eyebrow"><span></span> IDEA ARCHIVE</p><h1>Your <em>drafts.</em></h1><p>Saved in this browser. Download a pack to keep a copy elsewhere.</p></div><section class="panel"><div id="draft-list"></div></section></section>
