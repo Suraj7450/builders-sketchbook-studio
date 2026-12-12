@@ -87,10 +87,10 @@ for(let cat of categories){const o=node('option',cat);$('category').append(o);}
 for(let b of document.querySelectorAll('[data-page]'))b.onclick=()=>go(b.dataset.page);
 let pending=false,keyBusy=false,localChecking=false;
 const providers={
- openrouter:{label:'OpenRouter',url:'https://openrouter.ai/keys',hint:'Uses only the zero-price Free Models Router.',pattern:/^sk-or-[-A-Za-z0-9_.]{10,}$/},
- pollinations:{label:'Pollinations',url:'https://enter.pollinations.ai/',hint:'Save a capped sk_ key restricted to Quest balance only. Paid balance is blocked.',pattern:/^sk_[-A-Za-z0-9_.]{12,}$/},
- gemini:{label:'Google Gemini',url:'https://aistudio.google.com/api-keys',hint:'Uses Gemini 3.5 Flash-Lite. The Studio cannot read your Google billing tier.',pattern:/^AIza[-A-Za-z0-9_]{20,}$/,confirm:'I verified this Google AI Studio project is on the Free tier with billing disabled.'},
- freellmapi:{label:'FreeLLMAPI',url:'https://github.com/emmgmm/FreeLLMAPI/blob/main/docs/en/install/01-install.md',hint:'Runs in your browser on the same computer as your gateway. Sketchbook does not save this key.',pattern:/^freellmapi-[-A-Za-z0-9_.]{10,}$/,confirm:'My local gateway is configured to use only free models.'}
+ openrouter:{label:'OpenRouter',url:'https://openrouter.ai/keys',hint:'Free models only.',pattern:/^sk-or-[-A-Za-z0-9_.]{10,}$/},
+ pollinations:{label:'Pollinations',url:'https://enter.pollinations.ai/',hint:'Use a capped key restricted to Quest credits.',pattern:/^sk_[-A-Za-z0-9_.]{12,}$/},
+ gemini:{label:'Google Gemini',url:'https://aistudio.google.com/api-keys',hint:'Gemini Flash-Lite.',pattern:/^AIza[-A-Za-z0-9_]{20,}$/,confirm:'My Gemini project is on the free tier with billing off.'},
+ freellmapi:{label:'FreeLLMAPI',hint:'Key stays in this tab.',pattern:/^freellmapi-[-A-Za-z0-9_.]{10,}$/,confirm:'My selected route uses only free models.'}
 };
 const provider=()=>$('ai-provider').value;
 const hasKey=()=>!!account?.keys?.some(k=>k.provider===provider());
@@ -102,20 +102,20 @@ function syncKey(){
  $('local-gateway-setup').hidden=!local;
  $('local-gateway-url').disabled=$('local-gateway-chain').disabled=!local||localChecking||pending;
  $('check-local-gateway').disabled=!localReady||blocked||localChecking||pending;
- $('key-storage-mode').textContent=local?'this tab only':'encrypted on the server';
+ $('ai-key-label').textContent=local?'Unified API key':'API key';
  $('ai-key').disabled=blocked||keyBusy||localChecking||(pending&&local);
  $('save-ai-key').hidden=local;$('save-ai-key').disabled=local||blocked||keyBusy||!validKey;
  $('remove-ai-key').hidden=!saved;$('remove-ai-key').disabled=keyBusy;
  $('generate-pack').disabled=pending||keyBusy||blocked||localChecking||!(local?localReady:saved)||!!(config.confirm&&!$('free-confirm').checked);
  $('generate-label').textContent=pending?'Generating with AI…':'Generate content pack';
  $('generate-pack').setAttribute('aria-busy',String(pending));
- $('saved-key-status').textContent=blocked?'Sign in to continue.':local?'Enter a unified FreeLLMAPI key.':saved?'Key saved securely.':'No saved key for this provider.';
+ $('saved-key-status').textContent=!blocked&&saved?'Key saved and encrypted.':'';
 }
 function providerChanged(){
  $('ai-key').value='';$('free-confirm').checked=false;$('local-gateway-status').textContent='';
  const p=providers[provider()];$('free-confirm-row').hidden=!p.confirm;$('free-confirm-copy').textContent=p.confirm||'';
- const link=node('a','Provider setup');link.href=p.url;link.target='_blank';link.rel='noopener noreferrer';
- $('ai-provider-note').replaceChildren(document.createTextNode(p.hint+' '),link);
+ $('ai-provider-note').textContent=p.hint;
+ if(p.url){const link=node('a','Get a key ↗');link.href=p.url;link.target='_blank';link.rel='noopener noreferrer';$('ai-provider-note').append(' ',link);}
  syncKey();
 }
 async function api(url,method='GET',body){
@@ -147,9 +147,14 @@ $('check-local-gateway').onclick=async()=>{
  const status=$('local-gateway-status');localChecking=true;status.textContent='Checking the model list…';syncKey();
  try{
   const route=await checkLocalGateway($('local-gateway-url').value,$('ai-key').value.trim(),$('local-gateway-chain').value);
-  status.textContent='Gateway connected. '+route+' is available; no generation was sent.';
+  status.textContent='Connected: '+route+'.';
  }catch(error){status.textContent=error.message;}
  finally{localChecking=false;syncKey();}
+};
+$('copy-gateway-command').onclick=async()=>{
+ const label=$('gateway-copy-status');
+ try{await navigator.clipboard.writeText($('gateway-origin-command').textContent);label.textContent='Copied.';}
+ catch{label.textContent='Select and copy the command above.';}
 };
 $('free-confirm').onchange=syncKey;
 $('ai-provider').onchange=providerChanged;

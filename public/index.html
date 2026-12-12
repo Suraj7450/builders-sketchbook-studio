@@ -97,30 +97,46 @@
  <button type="button" class="account-jump" id="workbench-sign-in">Sign in</button>
 </section>
 <details class="ai-setup" id="ai-setup">
-<summary>AI provider and API key</summary>
-<label for="ai-provider">Provider</label>
+<summary>AI provider</summary>
+<div class="provider-fields">
+<div><label for="ai-provider">Provider</label>
 <select id="ai-provider">
-<option value="openrouter">OpenRouter · Free models</option>
-<option value="pollinations">Pollinations · Quest credits only</option>
-<option value="gemini">Google Gemini · Free tier</option>
-<option value="freellmapi">FreeLLMAPI · On this device</option>
-</select>
-<div class="local-gateway-setup" id="local-gateway-setup" hidden>
-<label for="local-gateway-url">Local gateway URL</label>
-<input id="local-gateway-url" type="url" maxlength="100" value="http://127.0.0.1:31415/v1" autocomplete="off" spellcheck="false">
-<label for="local-gateway-chain">Free-only chain</label>
-<input id="local-gateway-chain" type="text" maxlength="25" value="auto:sketchbook-free" autocomplete="off" spellcheck="false" aria-describedby="gateway-chain-note">
-<p class="note" id="gateway-chain-note">In FreeLLMAPI, create a named chain starting with “sketchbook-” and add only free models. Sketchbook won’t use the default chain.</p>
-<p class="note">Use port 31415 for the desktop app or 3001 for a local server. On a self-hosted install, set <code>DASHBOARD_ORIGINS=https://builders-sketchbook.vercel.app</code> and restart it. If Chrome asks, allow local network access for Sketchbook.</p>
-<button type="button" id="check-local-gateway" disabled>Check connection</button>
-<p class="note" role="status" id="local-gateway-status"></p>
+<option value="openrouter">OpenRouter</option>
+<option value="pollinations">Pollinations</option>
+<option value="gemini">Google Gemini</option>
+<option value="freellmapi">FreeLLMAPI</option>
+</select></div>
+<div><label for="ai-key" id="ai-key-label">API key</label>
+<div class="key-row"><input id="ai-key" type="password" maxlength="256" autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="ai-provider-note"><button type="button" id="save-ai-key" disabled>Save</button></div></div>
 </div>
-<label for="ai-key">API key <span id="key-storage-mode">encrypted on the server</span></label>
-<div class="key-row"><input id="ai-key" type="password" maxlength="256" autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="ai-provider-note"><button type="button" id="save-ai-key" disabled>Save key</button></div>
-<div class="key-tools"><span id="saved-key-status" role="status"></span><button type="button" id="remove-ai-key" hidden>Remove saved key</button></div>
-<p class="note" id="ai-provider-note"></p>
+<div class="key-tools"><span id="saved-key-status" role="status"></span><button type="button" id="remove-ai-key" hidden>Remove key</button></div>
+<p class="note provider-note" id="ai-provider-note"></p>
+<div class="local-gateway-setup" id="local-gateway-setup" hidden>
+<div class="gateway-actions"><button type="button" id="check-local-gateway" disabled>Check connection</button><a class="gateway-download" href="https://apps.microsoft.com/detail/9PBN6G8K2B7F" target="_blank" rel="noopener noreferrer">Download for Windows ↗</a></div>
+<p class="note" role="status" id="local-gateway-status"></p>
+<details class="gateway-help" id="gateway-help">
+<summary>First-time setup</summary>
+<ol>
+<li><strong>Install FreeLLMAPI.</strong> Use the Windows download above, or see the <a href="https://github.com/tashfeenahmed/freellmapi/blob/main/docs/en/install/01-install.md" target="_blank" rel="noopener noreferrer">official install guide</a>.</li>
+<li><strong>Allow Sketchbook.</strong> In Windows PowerShell, run the command below. It adds only Sketchbook to the allowlist for your Windows account, without removing other sites. Quit FreeLLMAPI from the tray, then reopen it. If the old setting persists, sign out of Windows and back in.
+<div class="setup-command"><pre><code id="gateway-origin-command">$sites = ($env:DASHBOARD_ORIGINS -split ',') + ([Environment]::GetEnvironmentVariable('DASHBOARD_ORIGINS', 'User') -split ',') + 'https://builders-sketchbook.vercel.app'
+[Environment]::SetEnvironmentVariable('DASHBOARD_ORIGINS', (($sites | ForEach-Object { $_.Trim() } | Where-Object { $_ } | Select-Object -Unique) -join ','), 'User')</code></pre><button type="button" id="copy-gateway-command">Copy command</button><span class="note" id="gateway-copy-status" role="status"></span></div></li>
+<li><strong>Set up the free route.</strong> Add an OpenRouter key in FreeLLMAPI → Keys. In Models → Fallback chains, create <code>sketchbook-free</code> with <strong>Start empty</strong>. Add only <code>google/gemma-4-31b-it:free</code>. Leave the default chain active.</li>
+<li><strong>Connect.</strong> Copy your <em>Unified API key</em> from FreeLLMAPI → Keys, paste it above, and click <strong>Check connection</strong>. Allow local network access for Sketchbook if Chrome asks.</li>
+</ol>
+</details>
+<details class="gateway-help">
+<summary>Advanced connection settings</summary>
+<div class="field-row">
+<div><label for="local-gateway-url">Gateway address</label>
+<input id="local-gateway-url" type="url" maxlength="100" value="http://127.0.0.1:31415/v1" autocomplete="off" spellcheck="false"></div>
+<div><label for="local-gateway-chain">Free-only route</label>
+<input id="local-gateway-chain" type="text" maxlength="25" value="auto:sketchbook-free" autocomplete="off" spellcheck="false"></div>
+</div>
+<p class="note">Self-hosted? Add this site's origin to <code>DASHBOARD_ORIGINS</code> and use your loopback address on port 3001. Only named <code>auto:sketchbook-</code> routes are accepted.</p>
+</details>
+</div>
 <label id="free-confirm-row" class="free-confirm" hidden><input id="free-confirm" type="checkbox"><span id="free-confirm-copy"></span></label>
-<p class="note">Cloud-provider keys are encrypted on the server. Local FreeLLMAPI keys stay in this tab.</p>
 </details>
 <button class="primary generate" id="generate-pack" type="submit" disabled><svg><use href="#i-spark"/></svg><span id="generate-label">Generate content pack</span></button>
 <p id="ai-generation-status" class="note" role="status" aria-live="polite"></p>

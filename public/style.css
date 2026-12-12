@@ -135,3 +135,20 @@
 .local-gateway-setup[hidden],.key-row [hidden]{display:none!important}
 .local-gateway-setup code{overflow-wrap:anywhere}
 .local-gateway-setup .note:empty{display:none}
+
+/* Provider controls stay compact; setup instructions expand only when needed. */
+.provider-fields{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:8px}
+.provider-fields>div,.gateway-help>div{min-width:0}
+.provider-note a,.gateway-help a,.gateway-download{color:#ffe2a2;text-underline-offset:3px}
+.gateway-actions{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
+.gateway-actions button{min-height:40px}
+.gateway-download{font-size:.82rem;min-height:40px;display:inline-flex;align-items:center}
+.gateway-help{border-top:1px solid #435b48;margin-top:7px;padding-top:2px}
+.gateway-help summary{font-size:.82rem;color:var(--quiet);cursor:pointer;min-height:36px;align-content:center}
+.gateway-help ol{margin:0;padding-left:1.2rem;color:var(--quiet);font-size:.83rem}
+.gateway-help li{margin:0 0 9px}
+.gateway-help li strong,.gateway-help code{color:var(--ink)}
+.setup-command{margin-top:6px}
+.setup-command pre{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;padding:8px;border-radius:6px;background:#101b14;margin:0 0 5px;font-size:.72rem}
+.key-tools:has(#saved-key-status:empty):has(button[hidden]){display:none}
+@media(max-width:520px){.provider-fields,.gateway-help .field-row{grid-template-columns:1fr;gap:0}}
