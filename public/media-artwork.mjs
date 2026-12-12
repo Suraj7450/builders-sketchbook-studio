@@ -1,13 +1,13 @@
 const $=id=>document.getElementById(id);
 const sample={id:'air-lantern',name:'Air Lantern',category:'Merged defense',theme:'Emberworks',mechanic:'A lone Balloon entering its range lights the fuse. A short delay gives attackers a chance to move away.',tradeoff:'Bait it with a single Balloon; avoid bunching air troops inside its radius.',prompt:'One glowing amber lantern beneath a timber windmill A-frame, with twin rounded maroon pods, four ochre fabric sails, wrought-iron chains, brass bolts, climbing ivy, and one complete square grassy stone foundation.'};
-const ids={prompt:$('artwork-prompt'),quote:$('artwork-quote'),generate:$('artwork-generate'),status:$('artwork-status'),price:$('artwork-price'),image:$('artwork-image')};
+const ids={prompt:$('artwork-prompt'),generate:$('artwork-generate'),status:$('artwork-status'),image:$('artwork-image')};
 const formats={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'};
-let owner='',haveKey=false,active='',subject='',category='',versions=[],selected=null,quote=null,busy=false,storageOK=false,loading=false,viewToken=0,dbPromise;
+let owner='',haveKey=false,active='',subject='',category='',versions=[],selected=null,busy=false,storageOK=false,loading=false,viewToken=0,dbPromise;
 const scope=()=>owner+':'+active;
 const storeKey=key=>'sketchbook-public-'+owner+':'+key;
 const message=text=>{ids.status.textContent=text;};
 const artworkType=$('artwork-format'),artworkView=$('artwork-view'),modelControl=$('artwork-model'),background=$('artwork-bg');
-const modelNames=new Map([['detail','FLUX.2 Klein 4B'],['draft','FLUX Schnell']]);
+const modelPrices=new Map();
 const modelNote=$('artwork-model-note');
 const preset=()=>modelControl?.value||'draft';
 const dimensions=()=>artworkType.value==='turnaround'?'landscape':'portrait';
@@ -21,15 +21,14 @@ function gamePrompt(brief,kind,style,angle,transparent=false){
  return (matte+'Original stylized 3D village strategy game art. Chunky sculpted shapes, beveled edges, hand-painted materials, warm upper-left daylight, soft cool fill, ambient occlusion and restrained colors. '+presentation+' '+rule+' Design brief: '+brief.trim().slice(0,520)+' Treat other actors or events in the brief as context only; show the main asset by itself.').slice(0,1400);
 }
 for(const control of [artworkType,artworkView,modelControl].filter(Boolean))control.onchange=()=>{
- if(control!==artworkView){quote=null;ids.price.textContent='';if(owner&&haveKey)message('Check the credit cost for your selection.');}
+ if(owner&&haveKey&&storageOK)message('');
  sync();
 };
 
 function read(key){try{return JSON.parse(localStorage.getItem(key)||'null');}catch{return null;}}
 function persist(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}}
 function sync(){
- ids.quote.disabled=busy||!owner||!haveKey||!active||!storageOK||!modelNames.has(preset());
- ids.generate.disabled=ids.quote.disabled||!quote||!ids.prompt.value.trim();
+ ids.generate.disabled=!!busy||loading||!owner||!haveKey||!active||!storageOK||!modelPrices.has(preset())||!ids.prompt.value.trim();
  ids.generate.textContent=busy==='render'?'Generating…':versions.some(v=>v.kind==='generated')?'Regenerate image':'Generate image';
  ids.prompt.disabled=!!busy;artworkType.disabled=!!busy;if(modelControl)modelControl.disabled=!!busy;if(background)background.disabled=!!busy;artworkView.disabled=!!busy||dimensions()==='landscape';$('artwork-sample').disabled=!!busy||loading;
  $('artwork-upload-label').disabled=!!busy||!active||!storageOK;
@@ -39,7 +38,7 @@ function sync(){
 }
 async function request(body){
  const r=await fetch('/api/concept',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',credentials:'same-origin',redirect:'error'});
- if(!r.ok){let e;try{e=await r.json();}catch{}throw Error(e?.error||'Image request failed. No automatic retry was sent.');}
+ if(!r.ok){let e;try{e=await r.json();}catch{}const err=Error(e?.error||'Image request failed. No automatic retry was sent.');err.status=r.status;throw err;}
  return r;
 }
 async function loadModelCatalog(){
@@ -47,30 +46,29 @@ async function loadModelCatalog(){
  try{
   const {models,maxCredits}=await (await request({operation:'image-models'})).json();
   if(!Array.isArray(models)||!Number.isFinite(maxCredits))throw Error();
-  // Do not replace model options under an in-flight quote or render.
-  if(busy)return;
   const chosen=preset(),available=document.createElement('optgroup'),reference=document.createElement('optgroup');
   available.label='Available for generation';reference.label='Quest catalog · not enabled here';
-  modelNames.clear();
+  modelPrices.clear();
   for(const m of models){
    if(!m||typeof m.name!=='string')continue;
-   const enabled=m.enabled===true&&typeof m.preset==='string';
+   const enabled=m.enabled===true&&typeof m.preset==='string'&&Number.isFinite(m.credits)&&m.credits>=0&&m.credits<=maxCredits;
    const option=document.createElement('option');
    option.value=enabled?m.preset:'';
-   option.textContent=m.name+(Number.isFinite(m.credits)?' · '+m.credits+' Pollen':'')+(!enabled&&m.reason?' · '+m.reason:'');
+   option.textContent=m.name+(Number.isFinite(m.credits)?' · '+m.credits+' Quest Pollen / image':'')+(!enabled&&m.reason?' · '+m.reason:'');
    option.disabled=!enabled;
-   if(enabled){available.append(option);modelNames.set(m.preset,m.name);}
+   if(enabled){available.append(option);modelPrices.set(m.preset,m.credits);}
    else reference.append(option);
   }
   modelControl.replaceChildren(available,reference);
-  if(modelNames.has(chosen))modelControl.value=chosen;
-  else if(modelNames.has('detail'))modelControl.value='detail';
-  else if(modelNames.size)modelControl.value=modelNames.keys().next().value;
-  if(modelControl.value!==chosen){quote=null;ids.price.textContent='';}
-  if(modelNote)modelNote.textContent=models.length+' Quest-eligible models listed. '+modelNames.size+' available here; '+maxCredits+' max Pollen per image.';
-  sync();
+  if(modelPrices.has(chosen))modelControl.value=chosen;
+  else if(modelPrices.has('detail'))modelControl.value='detail';
+  else if(modelPrices.size)modelControl.value=modelPrices.keys().next().value;
+  if(modelNote)modelNote.textContent=models.length+' Quest-eligible models listed. '+modelPrices.size+' available here; '+maxCredits+' max Pollen per image.';
+  sync();return true;
  }catch{
-  if(modelNote)modelNote.textContent='Live model catalog unavailable. Shown defaults still need a fresh quote.';
+  const unavailable=document.createElement('option');unavailable.textContent='Model prices unavailable';unavailable.value='';modelControl.replaceChildren(unavailable);modelPrices.clear();
+  if(modelNote)modelNote.textContent='Could not load model prices. Reload to try again.';
+  sync();return false;
  }
 }
 function openDb(){
@@ -118,11 +116,11 @@ function setDefaultStatus(){
  if(!owner){message('Sign in to generate or keep artwork versions.');return;}
  if(!storageOK){message('This browser could not open your artwork storage.');return;}
  if(!haveKey){message('Save a Quest-only Pollinations key to generate. You can still import artwork.');return;}
- message('Check the credit cost before generating.');
+ message('');
 }
 async function loadConcept(entry){
  if(loading||busy)return;loading=true;
- active=entry.id;subject=entry.name||'Untitled concept';category=entry.category||'';quote=null;ids.price.textContent='';
+ active=entry.id;subject=entry.name||'Untitled concept';category=entry.category||'';
  const pref=read(storeKey('media-prompt:'+active));
  ids.prompt.value=typeof pref==='string'?pref.slice(0,1400):String(entry.prompt||'').slice(0,1400);
  $('artwork-concept').textContent=entry.id==='manual'?'Write a prompt, or open a saved concept from the Workbench.':subject;
@@ -135,15 +133,6 @@ async function loadConcept(entry){
 }
 ids.prompt.addEventListener('input',()=>{if(owner&&active)persist(storeKey('media-prompt:'+active),ids.prompt.value);sync();});
 $('artwork-sample').onclick=()=>loadConcept(sample);
-ids.quote.onclick=async()=>{
- if(ids.quote.disabled)return;
- busy='quote';quote=null;ids.price.textContent='';message('Checking model price and key budget…');sync();
- try{
-  const q=await (await request({operation:'image-quote',frame:dimensions(),preset:preset()})).json();
-  if(q?.preset!==preset()||q.model!==modelNames.get(preset())||!Number.isFinite(q.credits)||q.credits<0)throw Error('Could not verify the image price.');
-  quote=q;ids.price.textContent=q.credits+' Quest Pollen per image · '+q.model;message('Ready. No paid balance will be used.');
- }catch(e){message(e.message);}finally{busy=false;sync();}
-};
 // Only clear keyed pixels reachable from the outside, not colors inside the asset.
 function stripMatte(data,w,h){
  const total=w*h,visited=new Uint8Array(total),queue=new Int32Array(total);
@@ -187,13 +176,15 @@ async function addImage(blob,kind,wantsAlpha=false){
 }
 ids.generate.onclick=async()=>{
  if(ids.generate.disabled)return;
- const approvedQuote=quote,wantsAlpha=background?.value==='transparent';
- busy='render';quote=null;message('Generating one image. Keep this tab open.');sync();
+ const model=preset(),maxCredits=modelPrices.get(model),wantsAlpha=background?.value==='transparent';
+ busy='render';message('Generating one image. Keep this tab open.');sync();
  try{
-  const r=await request({operation:'image-generate',prompt:gamePrompt(ids.prompt.value,category,artworkType.value,artworkView.value,wantsAlpha),maxCredits:approvedQuote.credits,frame:dimensions(),preset:approvedQuote.preset});
+  const r=await request({operation:'image-generate',prompt:gamePrompt(ids.prompt.value,category,artworkType.value,artworkView.value,wantsAlpha),maxCredits,frame:dimensions(),preset:model});
   await addImage(await r.blob(),'generated',wantsAlpha);
-  quote=approvedQuote;
- }catch(e){message(e.message);ids.price.textContent='';}finally{busy=false;sync();}
+ }catch(e){
+  if(e.status===409){modelPrices.clear();const refreshed=await loadModelCatalog();message(refreshed?'The price changed. Review the new price before generating again. Nothing was charged.':'The price changed and could not be refreshed. Nothing was charged.');}
+  else message(e.message);
+ }finally{busy=false;sync();}
 };
 $('artwork-upload-label').onclick=()=>$('artwork-upload').click();
 $('artwork-upload').onchange=async e=>{
