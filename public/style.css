@@ -84,3 +84,19 @@
 .game-update-panel ul:empty{display:none}
 .game-update-panel ul{margin:8px 0;padding-left:20px}
 .game-update-panel a{color:var(--mint)}
+
+/* The account control stays visible even when mobile navigation wraps. */
+.nav-account{position:relative;justify-self:end;z-index:5}
+.nav-account summary{display:flex;align-items:center;gap:7px;padding:8px 11px;min-height:42px;border:1px solid #9c794b;border-radius:10px;background:#3b3020;color:#ffe3a9;cursor:pointer;font-weight:750;white-space:nowrap;list-style:none}
+.nav-account summary::-webkit-details-marker{display:none}
+.nav-account summary svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.nav-account-menu{position:absolute;right:0;top:calc(100% + 7px);min-width:188px;max-width:calc(100vw - 24px);padding:6px;background:#192820;border:1px solid #62745b;border-radius:11px;box-shadow:0 7px 30px #080d09ae}
+.nav-account-menu a,.nav-account-menu button{display:block;width:100%;text-align:left;padding:10px 8px;min-height:42px;color:var(--ink);text-decoration:none;white-space:nowrap;background:transparent;border:0;box-shadow:none;border-radius:6px}
+.nav-account-menu :is(a,button):hover{background:#2b3b2c}
+.nav-account-menu [hidden]{display:none}
+.account-jump{padding:5px 9px;min-height:38px}
+.fan-kit-categories{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 3px}
+.fan-kit-categories a{border:1px solid #52644f;background:#213428;border-radius:7px;padding:6px 9px;text-decoration:none}
+.fan-kit-categories a:hover{border-color:#dbb979}
+@media(max-width:880px){.top-inner{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:8px 0}.top nav{grid-row:2;grid-column:1/-1}.nav-account{grid-column:2;grid-row:1}}
+@media(max-width:540px){.top nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;justify-content:stretch}.top nav :is(button,a){min-width:0;min-height:43px;padding:5px 3px;font-size:clamp(.68rem,2.45vw,.81rem);white-space:normal;text-align:center;justify-content:center}.top nav svg{display:none}}

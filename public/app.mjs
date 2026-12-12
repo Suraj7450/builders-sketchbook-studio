@@ -1,5 +1,5 @@
 import {catalog,categories,packText,officialLink} from './engine.mjs';
-import {gameCatalog,officialArtCount} from './game-catalog.mjs';
+import {gameCatalog,officialArtCount,fanKit} from './game-catalog.mjs';
 const $=id=>document.getElementById(id);
 let account=null;
 const accountStorage=(key)=>account?.user?'sketchbook-public-'+account.user.id+':'+key:null;
@@ -60,6 +60,9 @@ $('more-game-items').onclick=()=>{
  $('game-items').children[previous]?.querySelector('button')?.focus();
 };
 $('catalog-coverage').textContent=gameCatalog.length+' entries · '+officialArtCount+' with official art attached';
+const assetTypes=['Characters','Hero Skins','Hero Pets','Hero Equipment','Super Troops','Spells','Buildings','Defences','Siege Machines','Resources','Magic Items','Decorations','Obstacles','Sceneries','Builder Base','Clan Capital','Home Village','Town Hall/Builder Hall/Capital Hall','Guardian','Squads','Seasonal/Temporary Units','Mega Troops','App Icons','Banners','Clan Shields','Clash-A-Rama!','Emotes','Icons','League Icons','Loading Screens','Memes','Music & SFX'];
+$('fan-kit-categories').append(gameLink('All game assets',fanKit,'Clash of Clans'));
+for(const type of assetTypes)$('fan-kit-categories').append(gameLink(type,fanKit+'?'+new URLSearchParams({'asset-type97':type}),'Clash of Clans'));
 let updateFeedLoading=false,updateFeedLoaded=false;
 $('game-updates-details').ontoggle=async ()=>{
  if(!$('game-updates-details').open||updateFeedLoading||updateFeedLoaded)return;
@@ -116,7 +119,10 @@ async function api(url,method='GET',body){
 }
 function updateAccountView(){
  $('account-status').textContent=account?.signedIn?'Signed in as '+account.user.display:'Sign in to save keys and generate new concepts.';
+ $('nav-account-label').textContent=account?.signedIn?'Account':'Sign in';
  $('account-sign-in').hidden=!!account?.signedIn;
+ $('account-google').hidden=!!account?.signedIn||account?.googleSignIn!==true;
+ $('workbench-sign-in').hidden=!!account?.signedIn;
  $('account-sign-out').hidden=!account?.signedIn;
  drafts=read('sketchbook-drafts-v1');$('count').textContent=drafts.length;
  if(!$('drafts').hidden)showDrafts();
@@ -130,9 +136,16 @@ $('ai-key').oninput=()=>{$('free-confirm').checked=false;syncKey();};
 $('free-confirm').onchange=syncKey;
 $('ai-provider').onchange=providerChanged;
 window.addEventListener('pagehide',()=>{$('ai-key').value='';});
+$('workbench-sign-in').onclick=()=>{
+ const menu=$('nav-account');menu.open=true;
+ menu.querySelector('summary').focus();
+ menu.scrollIntoView({block:'nearest'});
+};
+$('nav-account').addEventListener('keydown',e=>{if(e.key==='Escape'&&$('nav-account').open){$('nav-account').open=false;$('nav-account').querySelector('summary').focus();}});
+document.addEventListener('click',e=>{const menu=$('nav-account');if(menu.open&&!menu.contains(e.target)&&!$('workbench-sign-in').contains(e.target))menu.open=false;});
 $('account-sign-out').onclick=async()=>{
  try{await api('/api/account?op=logout','POST',{});location.assign('/');}
- catch(e){$('account-status').textContent=e.message;}
+ catch(e){$('nav-account-status').hidden=false;$('nav-account-status').textContent=e.message;}
 };
 $('save-ai-key').onclick=async()=>{
  if($('save-ai-key').disabled)return;
@@ -151,7 +164,7 @@ $('remove-ai-key').onclick=async()=>{
  finally{keyBusy=false;syncKey();}
 };
 providerChanged();
-checkAccount().then(()=>{if(new URLSearchParams(location.search).get('signin')==='failed')$('account-status').textContent='Sign-in did not complete. Try again.';}).catch(error=>{$('account-status').textContent=error.message;});
+checkAccount().then(()=>{const result=new URLSearchParams(location.search).get('signin');if(result==='failed')$('account-status').textContent='Sign-in did not complete. Try again.';if(result==='unavailable')$('account-status').textContent='Google sign-in is not available yet. Continue with GitHub.';}).catch(error=>{$('account-status').textContent=error.message;});
 $('settings').onsubmit=async e=>{
  e.preventDefault();
  if($('generate-pack').disabled)return;

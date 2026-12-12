@@ -31,6 +31,7 @@
 <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v5c0 5-3 8-8 10-5-2-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
 <symbol id="i-crown" viewBox="0 0 24 24"><path d="m3 7 4 4 5-6 5 6 4-4-2 11H5L3 7Z"/></symbol>
 <symbol id="i-mountain" viewBox="0 0 24 24"><path d="m2 19 7-11 4 6 3-4 6 9H2Zm5-8 2 2 2-2"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></symbol>
 </svg>
 <header class="top"><div class="shell top-inner">
 <div class="brand"><img src="badge.png" alt="" width="44" height="44"><span>Builder’s Sketchbook<small>CREATOR STUDIO</small></span></div>
@@ -40,6 +41,15 @@
 <button type="button" data-page="drafts"><svg><use href="#i-book"/></svg>Drafts <span id="count">0</span></button>
 <a class="action media-nav" href="media.html"><svg><use href="#i-spark"/></svg>Media Studio</a>
 </nav>
+<details class="nav-account" id="nav-account">
+<summary><svg aria-hidden="true"><use href="#i-user"/></svg><span id="nav-account-label">Sign in</span></summary>
+<div class="nav-account-menu">
+<a id="account-sign-in" href="/api/account?op=login&amp;provider=github">Continue with GitHub</a>
+<a id="account-google" href="/api/account?op=login&amp;provider=google" hidden>Continue with Google</a>
+<button type="button" id="account-sign-out" hidden>Sign out</button>
+<p class="note" id="nav-account-status" role="status" hidden></p>
+</div>
+</details>
 </div></header>
 <main class="shell">
 <section id="create">
@@ -58,8 +68,7 @@
 <label for="brief">Creative brief <span>optional</span></label><textarea id="brief" rows="3" maxlength="350" placeholder="Example: A lantern that draws in air troops"></textarea>
 <section class="account-bar" aria-label="Sketchbook account">
  <p id="account-status" role="status">Checking your account…</p>
- <a class="action secondary" id="account-sign-in" href="/api/account?op=login" hidden>Continue with GitHub</a>
- <button type="button" id="account-sign-out" hidden>Sign out</button>
+ <button type="button" class="account-jump" id="workbench-sign-in">Sign in</button>
 </section>
 <details class="ai-setup" id="ai-setup">
 <summary>AI provider and API key</summary>
@@ -96,6 +105,11 @@
 <a href="https://supercell.com/en/games/clashofclans/blog/" target="_blank" rel="noopener noreferrer">Open official news archive</a>
 </div>
 <ul id="game-update-list"></ul><p class="note" role="status" id="game-updates-status"></p>
+</details>
+<details class="game-update-panel" id="fan-kit-directory">
+<summary>Browse the full official Fan Kit</summary>
+<p class="note">Open any category on Supercell to see its latest published assets and download options.</p>
+<div class="fan-kit-categories" id="fan-kit-categories"></div>
 </details>
 <div class="catalog-filters">
 <label>Search <input id="game-filter" type="search" placeholder="Search by name, type or village"></label>
