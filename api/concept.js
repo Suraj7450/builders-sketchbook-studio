@@ -11,7 +11,7 @@ module.exports=async(req,res)=>{
    if(rendering&&(typeof b.prompt!=='string'||!b.prompt.trim()||b.prompt.length>1400||!Number.isFinite(b.maxCredits)))
     throw x.err(400,'Check the price and enter a valid art prompt before generating.');
    const key=await x.findKey(c,u,'pollinations');
-   const quote=await imageQuote(fetch,key);
+   const quote=await imageQuote(fetch,key,b.frame);
    if(!rendering)return x.json(res,200,quote);
    if(quote.credits!==b.maxCredits)throw x.err(409,'The price changed. Check the price again before generating.');
    await x.consume(c,u);
