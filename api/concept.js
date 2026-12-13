@@ -16,7 +16,6 @@ module.exports=async(req,res)=>{
    const quote=await imageQuote(fetch,key,b.frame,b.preset);
    if(!rendering)return x.json(res,200,quote);
    if(quote.credits!==b.maxCredits)throw x.err(409,'The price changed. Check the price again before generating.');
-   await x.consume(c,u);
    const {bytes,type}=await renderImage(fetch,key,b.prompt,quote);
    res.statusCode=200;
    res.setHeader('Content-Type',type);
@@ -29,7 +28,6 @@ module.exports=async(req,res)=>{
   if(['gemini','freellmapi'].includes(b.provider)&&b.freeConfirmed!==true)throw x.err(400,'Confirm the free-tier settings before generating.');
   if(b.provider==='freellmapi'&&!c.gateway)throw x.err(409,'The public site has no managed FreeLLMAPI gateway yet.');
   const key=await x.findKey(c,u,b.provider);
-  await x.consume(c,u);
   return x.json(res,200,{pack:await generate({...b,key},fetch,c)});
  }catch(e){return x.fail(res,e);}
 };
