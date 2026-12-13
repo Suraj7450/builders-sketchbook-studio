@@ -30,7 +30,7 @@ test('vault encryption is randomized and bound to account and provider',()=>{
  assert.throws(()=>platform.decrypt(c,A,'pollinations',encrypted),/save this provider key again/);
 });
 test('account, vault, and generation enforce verified ownership and never return keys',async()=>{
- const prior=globalThis.fetch, vault=new Map(), seen=[];let limit=true,missingExtras=false;
+ const prior=globalThis.fetch, vault=new Map(), seen=[];let missingExtras=false;
  globalThis.fetch=async(url,opts)=>{
   const path=new URL(url);seen.push([url,opts]);
   if(path.pathname==='/auth/v1/user'){
@@ -39,7 +39,6 @@ test('account, vault, and generation enforce verified ownership and never return
    if(auth==='Bearer '+tokenB)return r({id:B,user_metadata:{user_name:'beta'}});
    return r({},401);
   }
-  if(path.pathname==='/rest/v1/rpc/sketchbook_take_generation')return r(limit);
   if(path.pathname==='/rest/v1/sketchbook_provider_keys'){
    assert.equal(opts.headers.apikey,'sb_publishable_test');
    assert(opts.headers.Authorization==='Bearer '+tokenA||opts.headers.Authorization==='Bearer '+tokenB);
@@ -77,7 +76,7 @@ test('account, vault, and generation enforce verified ownership and never return
   assert.equal(partial.code,200);assert.equal(partial.body.pack.partial,true);
   assert.deepEqual(partial.body.pack.sections.map(row=>row[0]),['Concept']);
   assert.equal(seen.filter(([url])=>url.endsWith('/chat/completions')).length,2);
-  limit=false; assert.equal((await invoke(conceptApi,{method:'POST',token:tokenA,body:{provider:'openrouter'}})).code,429);
+  assert.equal(seen.some(([url])=>url.includes('sketchbook_take_generation')),false);
   assert.equal((await invoke(keysApi,{method:'DELETE',token:tokenB,body:{provider:'openrouter',user_id:A}})).code,200);assert(vault.has(A+'/openrouter'));
   assert.equal((await invoke(keysApi,{method:'DELETE',token:tokenA,body:{provider:'openrouter'}})).code,200);assert(!vault.has(A+'/openrouter'));
  }finally{globalThis.fetch=prior;}
@@ -111,3 +110,25 @@ test('Google sign-in is opt-in and rejects unlisted providers',async()=>{
   assert.match(out.headers['Set-Cookie'],/^__Host-sk_verifier=.+HttpOnly; Secure; SameSite=Lax/);
  }finally{globalThis.fetch=prior;}
 });
+
+test('FreeLLMAPI recovers wrapped, multiline and interrupted packs without retrying',async()=>{
+ const {generateLocalPack}=await import('../public/local-gateway.mjs');
+ const chain='auto:sketchbook-free', secret='freellmapi-example123456';
+ async function run(content){
+  let calls=0;
+  const pack=await generateLocalPack('http://localhost:31415',secret,{chain,freeConfirmed:true},async url=>{
+   calls++;
+   return Response.json(url.endsWith('/models')?{data:[{id:chain}]}:{choices:[{message:{content}}]});
+  });
+  assert.equal(calls,2);
+  return pack;
+ }
+ const core={name:'Runner',mechanic:'Boost',tradeoff:'Short',category:'troop',theme:'moonvale'}; const prefix=JSON.stringify(core).slice(0,-1);
+ const pack=await run([{text:'<think>reason</think> Here:\n'+prefix+',"script":"one\ntwo",} Done'}]);
+ assert.equal(pack.sections[1][1],'one\ntwo');
+ assert.equal((await run(prefix+',"script":"cut')).partial,true);
+ assert.equal((await run({...core,script:['a','b']})).sections[1][1],'a\nb');
+ await assert.rejects(run('unrelated text'),/no usable concept/);
+ await assert.rejects(run({...core,visual:secret}),/usable concept/);
+});
+
