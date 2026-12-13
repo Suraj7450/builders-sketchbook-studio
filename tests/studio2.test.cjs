@@ -33,7 +33,11 @@ test('prompt enhancer and provider compiler adapt cleanly to mode and reference 
  assert.match(auto, /Barbarian/);
 
  const kontext = compileProviderPrompt('Change wraps to frostfur', spec, { provider: 'kontext', hasReference: true, referenceRole: 'character' });
- assert.match(kontext.positive, /Preserve the exact character identity/);
+ assert.match(kontext.positive, /Preserve ONLY the character identity/);
+ assert.match(kontext.positive, /New pose & expression:/);
+
+ const poseRef = compileProviderPrompt('Change character to archer', spec, { provider: 'kontext', hasReference: true, referenceRole: 'pose' });
+ assert.doesNotMatch(poseRef.positive, /New pose & expression:/);
 });
 
 test('server-side buildPack recovers wrapped, think-prefixed, and truncated JSON', () => {
