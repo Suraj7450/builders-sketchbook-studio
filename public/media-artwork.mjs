@@ -20,9 +20,43 @@ function promptPart(value,max){
  const prefix=clean.slice(0,max),end=prefix.lastIndexOf(' ');
  return (end>max*.8?prefix.slice(0,end):prefix).replace(/[,:;]+$/,'')+'.';
 }
+function compactDesign(text,max){
+ const clean=text.replace(/\s+/g,' ').trim()
+ if(clean.length<=max)return clean
+ const parts=clean.split(/(?<=[.!?])\s+/)
+ const unique=[...new Set(parts)].join(' ')
+ if(unique.length<=max)return unique
+ const tail=unique.slice(-Math.floor(max*.35)).replace(/^\S*\s/,'')
+ return promptPart(unique,max-tail.length-5)+' … '+tail
+}
+function artNotes(brief,category,structure,item,style,theme){
+ const has=r=>r.test(brief)
+ const notes=[]
+ const skin=/skin/.test(category)||has(/\bskin\b/i)
+ if(skin)notes.push('Keep the original body proportions and face. Change only costume, surface finish and trim. Keep eyes unobstructed.')
+ if(structure){
+  notes.push(/trap/.test(category)||has(/\btrap\b/i)?'Low profile. Keep the trigger visible from above.':'Separate roof, body and footprint by value. Above the base, make the working part visibly distinct.')
+ }else if(item){
+  notes.push(/spell/.test(category)||has(/potion|spell/i)?'Keep the magical core the dominant shape. Use a clean outer contour and controlled glow.':'Give the functional end the dominant shape. Separate the grip from its fittings.')
+ }else notes.push('Separate limbs with clear gaps. Use a strong line of action and keep the face brighter than the torso.')
+ if(style==='turnaround')notes.push('Keep all four angles aligned to one baseline. Lock seam placement and asymmetry.')
+ if(has(/ember|molten|lava|flame|fiery|burning/i))notes.push('Concentrate orange heat in recessed seams. Keep outer edges solid and readable without a flame halo.')
+ if(has(/frost|snow|ice\b|frozen/i))notes.push('Cool translucent facets, opaque frost on exposed edges. Keep shaded faces blue.')
+ if(has(/glass|crystal|vial|bottle/i))notes.push('Give glass a thick colored edge, one white reflection and a visible inner volume.')
+ if(has(/gold|copper|steel|metal|brass|iron/i))notes.push('Metal gets bright bevel highlights against deep shaded faces.')
+ if(has(/cloth|fabric|wrap|leather|cloak/i))notes.push('Group folds into broad matte planes. Keep trim distinct from fabric.')
+ if(has(/timber|oak|wood/i))notes.push('Use wide planks, visible end grain and dark joins.')
+ if(has(/stone|rock|masonry/i))notes.push('Use large fitted blocks with chipped corners and dark joints.')
+ if(!has(/red|blue|gold|green|black|white|orange|silver|purple|yellow|brown|pink|violet|cyan|teal|amber|palette|color/i)){
+ const colors={Emberworks:'charcoal, copper and ember orange',Frostforge:'deep slate, silver and ice blue',Moonvale:'indigo, pearl and violet','Verdant Reach':'moss green, oak and brass'}
+ if(colors[theme])notes.push('Use '+colors[theme]+' only for unspecified colors.')
+ }
+ notes.push('Keep one focal accent and three large value groups. Check silhouette at village zoom. No extra ornaments.')
+ return notes
+}
 function gamePrompt(brief,entry,style,angle,transparent=false,enhance=false){
  const category=promptPart(entry?.category,35).toLowerCase(),name=entry?.id==='manual'?'':promptPart(entry?.name,70);
- const structure=/building|defen[sc]e|decoration|structure|trap/.test(category)||(!category&&/\b(building|tower|defen[sc]e|hut|trap)\b/i.test(brief));
+ const structure=/building|defen[sc]e|decoration|structure|trap/.test(category)||(!category&&/\b(building|tower|defen[sc]e|hut|trap|forge|barracks|shrine|mill|statue|mine)\b/i.test(brief));
  const item=/equipment|spell/.test(category)||(!category&&!structure&&/\b(spell|potion|equipment)\b/i.test(brief)&&!/\b(troop|hero|character|warrior)\b/i.test(brief));
  const asset=structure?'One square grass tile with stone rim and shallow earth edge. All four corners fit.':
   item?'Show the single object at inventory scale with a generous clear margin.':
@@ -32,10 +66,7 @@ function gamePrompt(brief,entry,style,angle,transparent=false,enhance=false){
   camera+' One centered subject with clear margins.';
  const background=transparent?'Flat #FF00FF outside the asset and between views. No key color on the asset.':
   'Matte warm ivory studio backdrop; soft contact shadow directly beneath the subject.';
- const mechanic=promptPart(entry?.mechanic,120);
- const clarity=structure?'Separate the silhouette into roof, body and footprint; make the working part visibly distinct.':
-  item?'Use the dominant shape to identify the object, with highlights that distinguish its existing materials.':
-  'Separate limbs from the torso and keep the main prop legible at thumbnail size.';
+ const mechanic=promptPart(entry?.mechanic,90);
  const base=[
   name?'Design '+name+', one original '+(category||'game asset')+'.':'Design exactly one original game asset.',
   'Preserve this design: ',
@@ -45,15 +76,20 @@ function gamePrompt(brief,entry,style,angle,transparent=false,enhance=false){
   background,
   'No lettering, UI, scenery or supporting characters.'
  ];
- // Keep the same description budget with enhancement on or off.
- const shortDetail='Production polish: clarify the existing silhouette and gameplay detail.';
- const briefLimit=1400-base.join(' ').length-1-shortDetail.length-1;
- base[1]+=promptPart(brief,Math.max(0,briefLimit));
+ if(brief.length>500){
+  base[2]=mechanic?'Role: '+promptPart(mechanic,54):''
+  base[5]='Clash of Clans 3D unless restyled. Chunky bevels, bold colors, warm upper-left sun, cool fill, contact shadows.'
+ }
+ const notes=artNotes(brief,category,structure,item,style,entry?.theme)
+ if(brief.length>500&&notes.length>3)notes.splice(1,0,notes.splice(style==='turnaround'||/skin/.test(category)?2:1,1)[0])
+ const budget=1400-base.join(' ').length
+ const reserve=Math.min(320,notes.slice(0,3).join(' ').length+23)
+ base[1]+=compactDesign(brief,budget-reserve)
  if(enhance){
-  const emphasis=style==='turnaround'?'Keep all four angles aligned to one baseline.':'Make the pose and silhouette read at icon size.';
-  const detail='Production polish: '+clarity+' '+emphasis+' Keep the stated palette and props; do not invent extras.';
-  if(base.join(' ').length+1+detail.length<=1400)base.splice(-1,0,detail);
-  else base.splice(-1,0,shortDetail);
+  const room=1400-base.join(' ').length-1
+  let extra='Production polish:'
+  for(const note of notes)if(extra.length+1+note.length<=room)extra+=' '+note
+  if(extra.length>18)base.splice(-1,0,extra)
  }
  return base.join(' ');
 }
@@ -72,7 +108,7 @@ function sync(){
   enhanceButton.disabled=!!busy||loading||!ids.prompt.value.trim();
   enhanceButton.setAttribute('aria-pressed',String(enhanced));
  }
- const hint=enhanced?'Enhanced · click again to undo':'Free · keeps your original description';
+ const hint=enhanced?'Enhanced · review below or click to undo':'Free · keeps your original description';
  if(enhanceNote&&enhanceNote.textContent!==hint)enhanceNote.textContent=hint;
  const preview=$('artwork-prompt-preview');if(preview)preview.textContent=ids.prompt.value.trim()?renderPrompt():'Add a visual description to preview the render instructions.';
  ids.generate.disabled=!!busy||loading||!owner||!haveKey||!active||!storageOK||!modelPrices.has(preset())||!ids.prompt.value.trim();
@@ -185,7 +221,7 @@ if(enhanceButton)enhanceButton.onclick=()=>{
  if(enhanceButton.disabled)return;
  enhanced=!enhanced;
  if(owner&&active)persist(storeKey('media-enhance:'+active),enhanced);
- if(enhanced&&instructions)instructions.open=true;
+ if(instructions)instructions.open=enhanced;
  sync();
 };
 $('artwork-sample').onclick=()=>loadConcept(sample);
