@@ -1,3 +1,4 @@
+import {localProfile} from './local-profile.mjs';
 // Builder's Sketchbook 2.0 — Unified Studio Controller
 import {
  CONTENT_TYPES, THEME_PALETTES, LIGHTING_PRESETS, POSE_LIBRARY,
@@ -9,7 +10,7 @@ import { createProjectStore } from './project-store.mjs';
 import { applyAdjustments } from './image-editor.mjs';
 import { PUBLISH_FORMATS, renderPublishCanvas, buildZipBlob } from './publish-studio.mjs';
 import { parseTimedScript, getSupportedVideoMime, drawVideoFrame, exportCanvasGif } from './video-studio.mjs';
-import { checkComfyStatus, buildFluxComfyWorkflow, runComfyWorkflow } from './comfy-bridge.mjs';
+import { checkComfyStatus, localImageWorkflow, runComfyWorkflow } from './comfy-bridge.mjs';
 import { checkLocalGateway, generateLocalPack } from './local-gateway.mjs';
 
 const $ = id => document.getElementById(id);
@@ -86,41 +87,224 @@ for (const btn of document.querySelectorAll('.nav-tab')) {
 }
 
 // ---------- ACCOUNT & SETTINGS ----------
-async function refreshAccount() {
- try {
-  const res = await fetch('/api/account', { cache: 'no-store', credentials: 'same-origin' });
-  const data = await res.json();
-  if (data.signedIn) {
-   state.user = data.user;
-   state.keys = data.keys || [];
-   $('header-user-label').textContent = data.user.display;
-   $('header-auth-btn').textContent = 'Account';
-   $('create-account-badge').textContent = 'Signed in as ' + data.user.display;
-   $('s-account-info').textContent = `Signed in as ${data.user.display}.`;
-   $('s-signout-btn').hidden = false;
-   $('s-saved-keys').textContent = state.keys.length
-    ? 'Saved encrypted keys: ' + state.keys.map(k => k.provider).join(', ')
-    : 'No encrypted provider keys saved yet.';
-  } else {
-   state.user = null;
-   state.keys = [];
-   $('header-user-label').textContent = 'Guest';
-   $('header-auth-btn').textContent = 'Sign in';
-   $('create-account-badge').textContent = 'Guest mode (local projects · sign in for cloud keys)';
-   const failedSignIn = new URLSearchParams(location.search).get('signin') === 'failed';
-   $('s-account-info').textContent = failedSignIn
-    ? 'Sign-in could not complete. If testing locally, add http://localhost:3000/api/account?op=callback to Supabase Redirect URLs.'
-    : 'Not signed in. Sign in with GitHub, Google, or email to use your encrypted API key vault.';
-   $('s-signout-btn').hidden = true;
-   $('s-google-btn').hidden = !data.googleSignIn;
-   $('s-saved-keys').textContent = '';
+
+const keyProviders = {
+ pollinations: ['Pollinations','P','sk_… · Quest only'],
+ openrouter: ['OpenRouter','OR','sk-or-…'],
+ gemini: ['Google Gemini','G','AQ.… or AIza…'],
+ freellmapi: ['FreeLLMAPI','FL','freellmapi-… · Managed gateway']
+};
+const editor = $('key-editor');
+let selection, savingKey = false, accountVersion = 0;
+function renderKeys(managed) {
+ const list = $('s-saved-keys');
+ list.replaceChildren();
+ for (const [provider,[name,mark,hint]] of Object.entries(keyProviders)) {
+  const saved = state.keys.find(k=>k.provider===provider);
+  if(provider==='freellmapi' && !managed && !saved) continue;
+  const row=document.createElement('div');
+  row.className='pref-row';
+  row.innerHTML='<span class="pref-icon" aria-hidden="true"></span><div class="pref-identity"><strong></strong><div class="muted"></div></div><div class="pref-actions"></div>';
+  row.firstChild.textContent=mark;
+  row.querySelector('strong').textContent=name;
+  const status=row.querySelector('.muted');
+  const date=new Date(saved?.updated_at);
+  status.textContent=saved?'Saved'+(saved.updated_at && Number.isFinite(+date)?' · Updated '+date.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):''):'No key saved';
+  status.classList.toggle('pref-saved',!!saved);
+  function action(label,remove=false) {
+   const b=document.createElement('button');
+   b.className='btn btn-sm'+(remove?' pref-remove':'');
+   b.textContent=label;
+   b.setAttribute('aria-label',label+' '+name+' key');
+   b.onclick=()=>{
+    selection={provider,name,remove};
+    $('s-key-status').textContent='';
+    $('key-error').textContent='';
+    $('key-title').textContent=label+' '+name+' key'+(remove?'?':'');
+    $('key-description').textContent=remove?'You’ll need to add a key again to use '+name+' from this account. Saved projects will stay intact.':saved?'Your current key stays active until you save a replacement.':'The key will be encrypted and saved to your account.';
+    $('key-field').hidden=remove;
+    const input=$('s-key-value');
+    input.value='';input.placeholder=hint;input.disabled=remove;
+    $('key-submit').textContent=remove?'Remove key':saved?'Replace key':'Save key';
+    $('key-submit').classList.toggle('pref-danger',remove);
+    editor.showModal();
+    (remove?$('key-cancel'):input).focus();
+   };
+   row.lastChild.append(b);
   }
- } catch {
-  $('create-account-badge').textContent = 'Offline / local mode';
+  if(provider!=='freellmapi'||managed) action(saved?'Replace':'Add');
+  if(saved) action('Remove',true);
+  list.append(row);
  }
- $('nav-proj-count').textContent = String(store.readProjects().length);
+}
+let profile, localReady=Promise.resolve(), localOwner, hasLocalKey=false;
+async function restoreConnections(owner){
+ if(owner===localOwner)return;
+ localOwner=owner;
+ const active=profile=owner?localProfile(owner):null;
+ hasLocalKey=false;
+ for(const type of ['fl','comfy']){
+  $('s-'+type+'-url').value=$('s-'+type+'-url').defaultValue;
+  $('s-'+type+'-status').textContent='';
+  $('s-'+type+'-badge').textContent='';
+  $('forget-'+type).hidden=true;
+  $('save-'+type).disabled=!owner;
+ }
+ $('s-fl-key').value='';
+ $('s-fl-chain').value=$('s-fl-chain').defaultValue;
+ $('edit-local-key').textContent='Replace key';
+ $('edit-local-key').hidden=true;
+ $('local-field').hidden=false;
+ if(!active)return;
+ try{
+  const [fl,comfy]=await Promise.all([active.read('fl'),active.read('comfy')]);
+  if(profile!==active)return;
+  if(fl){
+   $('s-fl-url').value=fl.url;
+   $('s-fl-chain').value=fl.route;
+   $('s-fl-badge').textContent='Key saved';
+   $('forget-fl').hidden=false;
+   $('local-field').hidden=true;
+   $('edit-local-key').hidden=false;
+   hasLocalKey=true;
+  }
+  if(comfy){
+   $('s-comfy-url').value=comfy.url;
+   $('s-comfy-badge').textContent='Address saved';
+   $('forget-comfy').hidden=false;
+  }
+ }catch{for(const t of ['fl','comfy'])$('s-'+t+'-status').textContent='Browser storage unavailable. You can still test manually.';}
+}
+$('edit-local-key').onclick=()=>{
+ const field=$('local-field');
+ field.hidden=!field.hidden;
+ $('s-fl-key').value='';
+ $('edit-local-key').textContent=field.hidden?'Replace key':'Cancel replacement';
+ if(!field.hidden)$('s-fl-key').focus();
+};
+async function gatewayKey(){
+ await initialAccount;
+ await localReady;
+ if(!$('local-field').hidden)return $('s-fl-key').value.trim();
+ return hasLocalKey?profile.key($('s-fl-url').value):'';
+}
+for(const type of ['fl','comfy']){
+ const free=type==='fl', prefix='s-'+type+'-', label=free?'FreeLLMAPI':'ComfyUI';
+ const status=$(prefix+'status'),url=$(prefix+'url'),badge=$(prefix+'badge');
+ const save=$('save-'+type),forget=$('forget-'+type);
+ save.onclick=async()=>{
+  const active=profile;
+  if(!active)return;
+  save.disabled=true;
+  try{
+   if(free){
+    const key=$('s-fl-key').value.trim();
+    if(!$('local-field').hidden&&!key)throw Error('Enter your local FreeLLMAPI key.');
+    await active.saveFree(url.value,$('s-fl-chain').value,key);
+   }else await active.saveComfy(url.value);
+   const saved=await active.read(type);
+   if(active!==profile)return;
+   url.value=saved.url;
+   if(free){
+    $('s-fl-chain').value=saved.route;
+    $('s-fl-key').value='';
+    $('local-field').hidden=true;
+    $('edit-local-key').hidden=false;
+    $('edit-local-key').textContent='Replace key';
+    hasLocalKey=true;
+   }
+   badge.textContent=free?'Key saved':'Address saved';
+   forget.hidden=false;
+   status.textContent='Saved in this browser. Test to verify the connection.';
+  }catch(err){status.textContent=err.message;}
+  finally{save.disabled=!profile;}
+ };
+ forget.onclick=async()=>{
+  if(!confirm('Forget '+label+' settings'+(free?' and its key':'')+' in this browser?'))return;
+  const active=profile;
+  try{
+   await active.forget(type);
+   if(active!==profile)return;
+   if(free){
+    hasLocalKey=false;
+    $('s-fl-key').value='';
+    $('s-fl-chain').value=$('s-fl-chain').defaultValue;
+    $('local-field').hidden=false;
+    $('edit-local-key').hidden=true;
+   }
+   url.value=url.defaultValue;
+   forget.hidden=true;
+   badge.textContent='';
+   status.textContent='Local settings cleared.';
+  }catch{status.textContent='Unable to clear this connection.';}
+ };
+ for(const input of url.closest('details').querySelectorAll('input')){
+  input.oninput=()=>{status.textContent='Unsaved changes';};
+ }
 }
 
+async function refreshAccount() {
+ const version=++accountVersion;
+ let data={};
+ try {
+  const res=await fetch('/api/account',{cache:'no-store',credentials:'same-origin'});
+  if(!res.ok)throw Error();
+  data=await res.json();
+ } catch {data={};}
+ if(version!==accountVersion)return;
+ const signed=!!(data.signedIn && data.user),guest=data.signedIn===false;
+ if(state.user && state.user.id!==data.user?.id) {
+  $('s-fl-key').value='';$('s-fl-status').textContent='';$('s-key-status').textContent='';
+  editor.close();
+ }
+ state.user=signed?data.user:null;
+ localReady=restoreConnections(state.user?.id || (guest?'guest':null));
+ state.keys=signed?data.keys||[]:[];
+ const display=signed?data.user.display||'My account':guest?'Guest':'Account unavailable';
+ $('s-avatar').textContent=signed?display.slice(0,1).toUpperCase():'—';
+ $('header-user-label').textContent=display;
+ $('header-auth-btn').textContent=guest?'Sign in':'Account';
+ $('create-account-badge').textContent=signed?'Signed in as '+display:guest?'Guest mode · Local projects':'Offline / local mode';
+ $('s-account-info').textContent=display;
+ $('s-session').textContent=signed?'Signed in':guest?(new URLSearchParams(location.search).get('signin')==='failed'?'Sign-in failed. Please try again.':'Sign in to manage saved API keys.'):'Could not check your session.';
+ $('s-session').classList.toggle('pref-saved',signed);
+ $('s-retry').hidden=signed||guest;
+ $('s-auth-actions').hidden=!guest;
+ $('s-google-btn').hidden=!guest||!data.googleSignIn;
+ $('s-signout-btn').hidden=!signed;
+ $('s-vault').hidden=!signed;
+ if(signed)renderKeys(data.gatewayAvailable);
+ else $('s-saved-keys').replaceChildren();
+ $('nav-proj-count').textContent=String(store.readProjects().length);
+}
+$('s-retry').onclick=refreshAccount;
+$('key-cancel').onclick=()=>editor.close();
+editor.oncancel=e=>{if(savingKey)e.preventDefault();};
+editor.onclose=()=>{$('s-key-value').value='';selection=null;};
+$('key-form').onsubmit=async e=>{
+ e.preventDefault();
+ if(!selection||savingKey||!state.user)return;
+ const {provider,name,remove}=selection;
+ const key=$('s-key-value').value.trim();
+ if(!remove&&!key){$('key-error').textContent='Enter a key.';return;}
+ savingKey=true;
+ const submit=$('key-submit'), label=submit.textContent;
+ submit.disabled=$('key-cancel').disabled=true;
+ submit.textContent=remove?'Removing…':'Saving…';
+ $('key-error').textContent='';
+ try{
+  const res=await fetch('/api/keys',{method:remove?'DELETE':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(remove?{provider}:{provider,key})});
+  const result=await res.json();
+  if(!res.ok){
+   if(res.status===401){editor.close();await refreshAccount();return;}
+   $('key-error').textContent=result.error||'Could not update the key.';return;
+  }
+  editor.close();
+  $('s-key-status').textContent=name+(remove?' key removed.':' key saved.');
+  await refreshAccount();
+ }catch{$('key-error').textContent='Unable to confirm the change. Check your connection.';}
+ finally{savingKey=false;submit.disabled=$('key-cancel').disabled=false;submit.textContent=label;}
+};
 $('header-auth-btn').addEventListener('click', () => switchView('settings'));
 $('s-open-email').addEventListener('click', () => $('email-dialog').showModal());
 $('email-dialog-close').addEventListener('click', () => $('email-dialog').close());
@@ -135,46 +319,29 @@ $('email-form').addEventListener('submit', async e => {
   });
   const d = await r.json();
   if (!r.ok) throw new Error(d.error || 'Sign-in failed.');
-  $('email-dialog').close();
+  $('email-form').reset(); $('email-dialog').close();
   await refreshAccount();
  } catch (err) {
   $('e-status').textContent = err.message;
  }
 });
 
-$('s-signout-btn').addEventListener('click', async () => {
- await fetch('/api/account?op=logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
- await refreshAccount();
-});
 
-$('s-save-key').addEventListener('click', async () => {
- const provider = $('s-key-provider').value;
- const key = $('s-key-value').value.trim();
- $('s-key-status').textContent = 'Encrypting & saving…';
- try {
-  const r = await fetch('/api/keys', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ provider, key }) });
-  const d = await r.json();
-  if (!r.ok) throw new Error(d.error || 'Could not save key.');
-  $('s-key-value').value = '';
-  $('s-key-status').textContent = 'Saved encrypted key for ' + provider + '.';
+$('s-signout-btn').onclick=async()=>{
+ const btn=$('s-signout-btn');
+ btn.disabled=true;
+ try{
+  const res=await fetch('/api/account?op=logout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+  if(!res.ok)throw Error();
   await refreshAccount();
- } catch (err) {
-  $('s-key-status').textContent = err.message;
- }
-});
-
-$('s-del-key').addEventListener('click', async () => {
- const provider = $('s-key-provider').value;
- const r = await fetch('/api/keys', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ provider }) });
- const d = await r.json();
- $('s-key-status').textContent = r.ok ? 'Removed key for ' + provider + '.' : (d.error || 'Could not remove key.');
- await refreshAccount();
-});
-
+ }catch{$('s-session').textContent='Sign-out failed. Please try again.';}
+ finally{btn.disabled=false;}
+};
 $('s-test-fl').addEventListener('click', async () => {
  $('s-fl-status').textContent = 'Testing local FreeLLMAPI…';
  try {
-  const route = await checkLocalGateway($('s-fl-url').value, $('s-fl-key').value, $('s-fl-chain').value);
+  const credential = await gatewayKey();
+  const route = await checkLocalGateway($('s-fl-url').value, credential, $('s-fl-chain').value);
   $('s-fl-status').textContent = 'Connected! Verified route: ' + route;
  } catch (err) {
   $('s-fl-status').textContent = err.message;
@@ -266,8 +433,10 @@ $('create-form').addEventListener('submit', async e => {
    freeConfirmed: true
   };
   let pack;
-  if (provider === 'freellmapi' && $('s-fl-key').value.trim()) {
-   pack = await generateLocalPack($('s-fl-url').value, $('s-fl-key').value.trim(), { ...payload, chain: $('s-fl-chain').value });
+  const localSecret=provider==='freellmapi'?await gatewayKey():'';
+  if (provider==='freellmapi' && !localSecret && hasLocalKey)throw Error('Enter a replacement key or cancel the change in Settings.');
+  if (localSecret) {
+   pack = await generateLocalPack($('s-fl-url').value, localSecret, { ...payload, chain: $('s-fl-chain').value });
   } else {
    const r = await fetch('/api/concept', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
    const d = await r.json();
@@ -529,7 +698,8 @@ $('m-generate-btn').addEventListener('click', async () => {
  try {
   let blob;
   if (preset === 'comfyui') {
-   const wf = buildFluxComfyWorkflow({ positive: compiled.positive, negative: compiled.negative });
+   await initialAccount; await localReady;
+   const wf = await localImageWorkflow($('s-comfy-url').value,ratio,compiled);
    const out = await runComfyWorkflow($('s-comfy-url').value, wf);
    blob = out.blob;
   } else {
@@ -643,7 +813,7 @@ for (const btn of document.querySelectorAll('[data-vmode]')) {
 
 $('v-check-comfy').addEventListener('click', async () => {
  const res = await checkComfyStatus($('s-comfy-url').value);
- $('v-comfy-status').textContent = res.available ? 'Local ComfyUI ready for Wan 2.1 / LTX-Video!' : res.reason;
+ $('v-comfy-status').textContent = res.available ? 'ComfyUI connected. Video models and workflows have not been verified.' : res.reason;
 });
 
 $('v-use-current').addEventListener('click', () => {
@@ -866,7 +1036,7 @@ async function renderLibrary() {
 populateMediaControls();
 updateArtDirection();
 loadImageCatalog();
-refreshAccount();
+const initialAccount=refreshAccount();
 refreshHistory();
 const initialHash = location.hash.replace('#', '');
 if (VIEWS.includes(initialHash)) switchView(initialHash);

@@ -589,81 +589,62 @@
 
  <!-- 7. SETTINGS VIEW -->
  <section id="view-settings" data-section="settings" hidden>
-  <div class="view-header">
-   <div>
-    <p class="eyebrow">Account, Encrypted Vault &amp; Local Gateways</p>
-    <h1>Settings</h1>
-   </div>
-  </div>
-  <div class="split-2">
-   <div class="panel" style="display:flex;flex-direction:column;gap:14px;">
-    <h2 style="margin:0;font-size:16px;">Account</h2>
-    <p class="muted" id="s-account-info">Checking session…</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;" id="s-auth-actions">
-     <a class="btn" href="/api/account?op=login&amp;provider=github">Continue with GitHub</a>
+  
+  <div class="view-header"><h1>Settings</h1></div>
+  <div class="panel pref-account">
+   <span class="pref-icon" id="s-avatar" aria-hidden="true">··</span>
+   <div class="pref-identity"><strong id="s-account-info">Checking account…</strong><div class="muted" id="s-session" role="status"></div></div>
+   <div id="s-auth-actions" hidden><a class="btn" href="/api/account?op=login&amp;provider=github">Continue with GitHub</a>
      <a class="btn" id="s-google-btn" href="/api/account?op=login&amp;provider=google" hidden>Continue with Google</a>
      <button type="button" class="btn" id="s-open-email">Email sign-in</button>
-     <button type="button" class="btn" id="s-signout-btn" hidden>Sign out</button>
-    </div>
-
-    <hr style="border:none;border-top:1px solid var(--border);margin:4px 0;">
-    <h2 style="margin:0;font-size:16px;">Encrypted API Key Vault</h2>
-    <p class="muted" style="margin:0;">Keys are encrypted server-side with AES-256-GCM and never returned to the browser. Unlimited application-level generations; provider quotas and Quest-only protections remain active.</p>
-    <div class="field-2">
-     <div>
-      <label for="s-key-provider">Provider</label>
-      <select id="s-key-provider">
-       <option value="pollinations">Pollinations (Quest-only sk_…)</option>
-       <option value="openrouter">OpenRouter (sk-or-…)</option>
-       <option value="gemini">Google Gemini (AIza…)</option>
-       <option value="freellmapi">FreeLLMAPI (freellmapi-…)</option>
-      </select>
      </div>
-     <div>
-      <label for="s-key-value">API Key</label>
-      <input type="password" id="s-key-value" placeholder="Paste key to save">
-     </div>
-    </div>
-    <div style="display:flex;gap:8px;">
-     <button type="button" class="btn btn-primary btn-sm" id="s-save-key">Save encrypted key</button>
-     <button type="button" class="btn btn-sm" id="s-del-key">Remove key</button>
-    </div>
-    <p class="status-line" id="s-key-status"></p>
-    <div id="s-saved-keys" class="muted" style="font-size:12px;"></div>
-   </div>
-
-   <div class="panel" style="display:flex;flex-direction:column;gap:14px;">
-    <h2 style="margin:0;font-size:16px;">Local AI Gateways (Free &amp; Unlimited)</h2>
-    <div>
-     <label for="s-fl-url">FreeLLMAPI Local Address</label>
+   <button class="btn btn-sm" id="s-signout-btn" hidden>Sign out</button>
+   <button class="btn btn-sm" id="s-retry" hidden>Retry</button>
+  </div>
+  <div class="panel pref-vault" id="s-vault" hidden>
+   <div class="pref-heading"><h2>API keys</h2><span class="muted">Encrypted storage</span></div>
+   <div id="s-saved-keys"></div>
+   <div id="s-key-status" role="status"></div>
+  </div>
+  <div class="panel pref-tools">
+   <h2>Local connections</h2><p class="muted">Saved on this browser only. Guest settings are shared with other guests here.</p>
+   <details><summary>FreeLLMAPI <small class="connection-badge" id="s-fl-badge"></small></summary>
+    <div class="pref-fields"><p class="muted">Saved keys are encrypted in this browser. Only save on a trusted device.</p><div><label for="s-fl-url">FreeLLMAPI Local Address</label>
      <input type="url" id="s-fl-url" value="http://127.0.0.1:31415/v1">
     </div>
     <div class="field-2">
      <div><label for="s-fl-chain">Model chain</label><input type="text" id="s-fl-chain" value="auto:sketchbook-free"></div>
-     <div><label for="s-fl-key">Local key</label><input type="password" id="s-fl-key" placeholder="freellmapi-..."></div>
+     <div id="local-field"><label for="s-fl-key">Local key</label><input type="password" id="s-fl-key" autocomplete="new-password" placeholder="freellmapi-..."></div>
     </div>
-    <button type="button" class="btn btn-sm" id="s-test-fl">Test FreeLLMAPI</button>
-    <p class="status-line" id="s-fl-status"></p>
+    <div class="connection-actions"><button class="btn btn-sm btn-primary" disabled id="save-fl">Save connection</button><button class="btn btn-sm" hidden id="edit-local-key">Replace key</button><button type="button" class="btn btn-sm" id="s-test-fl">Test FreeLLMAPI</button>
+    <button hidden class="btn btn-sm pref-remove" id="forget-fl">Forget</button></div><p role="status" class="status-line" id="s-fl-status"></p>
 
-    <hr style="border:none;border-top:1px solid var(--border);margin:4px 0;">
-    <div>
-     <label for="s-comfy-url">Local ComfyUI Address</label>
+    </div>
+   </details>
+   <details><summary>ComfyUI <small class="connection-badge" id="s-comfy-badge"></small></summary><div class="pref-fields"><div><label for="s-comfy-url">Local ComfyUI Address</label>
      <input type="url" id="s-comfy-url" value="http://127.0.0.1:8188">
     </div>
-    <button type="button" class="btn btn-sm" id="s-test-comfy">Test ComfyUI</button>
-    <p class="status-line" id="s-comfy-status"></p>
+    <div class="connection-actions"><button class="btn btn-sm btn-primary" disabled id="save-comfy">Save connection</button><button type="button" class="btn btn-sm" id="s-test-comfy">Test ComfyUI</button>
+    <button hidden class="btn btn-sm pref-remove" id="forget-comfy">Forget</button></div><p role="status" class="status-line" id="s-comfy-status"></p>
 
-    <hr style="border:none;border-top:1px solid var(--border);margin:4px 0;">
-    <h2 style="margin:0;font-size:16px;">Open Source &amp; Credits</h2>
-    <p class="muted" style="margin:0;font-size:12px;">
+    </div></details>
+  </div>
+  <details class="pref-credits"><summary>Open source credits</summary><p class="muted" style="margin:0;font-size:12px;">
      Powered by <a href="https://threejs.org/" target="_blank" rel="noopener">Three.js</a> (MIT),
      <a href="https://github.com/mattdesl/gifenc" target="_blank" rel="noopener">gifenc</a> (MIT),
      <a href="https://huggingface.co/black-forest-labs/FLUX.1-schnell" target="_blank" rel="noopener">FLUX.1 Schnell</a> (Apache 2.0),
      <a href="https://github.com/Wan-Video/Wan2.1" target="_blank" rel="noopener">Wan 2.1</a> (Apache 2.0),
      and <a href="https://www.comfy.org/" target="_blank" rel="noopener">ComfyUI</a> (GPL-3.0).
-    </p>
-   </div>
-  </div>
+    </p></details>
+  <dialog class="studio-dialog" id="key-editor" aria-labelledby="key-title">
+   <form id="key-form" class="pref-fields">
+    <h2 id="key-title"></h2>
+    <p id="key-description" class="muted"></p>
+    <div id="key-field"><label for="s-key-value">New API key</label><input type="password" id="s-key-value" autocomplete="new-password" maxlength="256" spellcheck="false" required></div>
+    <div role="alert" id="key-error"></div>
+    <div class="pref-actions"><button class="btn" type="button" id="key-cancel">Cancel</button><button type="submit" class="btn btn-primary" id="key-submit">Save key</button></div>
+   </form>
+  </dialog>
  </section>
 </main>
 

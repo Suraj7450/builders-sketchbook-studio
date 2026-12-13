@@ -200,3 +200,43 @@ dialog.studio-dialog::backdrop { background: rgba(0, 0, 0, 0.72); backdrop-filte
  .studio-main { padding: 12px; }
  .field-2, .field-3 { grid-template-columns: 1fr; }
 }
+
+/* Account and connections */
+#view-settings{max-width:860px;margin:auto}
+#view-settings .panel{margin-bottom:18px;padding:20px 24px}
+#view-settings h2{margin:0;font-size:17px}
+.pref-account,.pref-row,.pref-heading,.pref-actions,#s-auth-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.pref-heading{justify-content:space-between;padding-bottom:16px}
+.pref-row,.pref-tools details{border-top:1px solid var(--border)}
+.pref-row{padding:17px 0}
+.pref-row:last-child{padding-bottom:0}
+.pref-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--bg-3);color:var(--text-1);font-weight:700}
+#s-avatar{background:var(--accent-soft);color:var(--accent);border-radius:50%;width:46px;height:46px;font-size:20px}
+.pref-identity{flex:1;min-width:120px;overflow-wrap:anywhere}
+.pref-identity strong{font-size:15px}
+#view-settings .muted{font-size:13px}
+#view-settings .pref-saved,#s-key-status{color:var(--ok)}
+.pref-saved:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:7px;vertical-align:2px}
+.pref-actions,#s-auth-actions{gap:8px;justify-content:flex-end}
+#view-settings .pref-remove{background:transparent;border-color:transparent;color:var(--text-2)}
+#view-settings .pref-remove:hover,#key-error{color:#ff9696}
+#view-settings .pref-danger{background:#b93340;color:white}
+#s-key-status:not(:empty){margin-top:16px}
+.pref-tools h2{padding-bottom:14px}
+#view-settings summary{cursor:pointer;padding:14px 0;font-weight:600}
+#view-settings summary::marker{color:var(--accent)}
+.pref-tools details:last-child:not([open]) summary{padding-bottom:0}
+.pref-fields{display:grid;gap:14px;min-width:0}
+.pref-fields p{margin:0}
+.pref-fields button{justify-self:start}
+.pref-fields :empty:is(p,div){display:none}
+.pref-credits{color:var(--text-2)}
+@media(max-width:560px){
+ #view-settings .panel{padding:16px}
+ .pref-row .pref-actions{width:100%;justify-content:start;padding-left:54px}
+ .pref-row .pref-actions .btn{min-height:40px}
+ #s-auth-actions{justify-content:start}
+ .pref-fields .field-2{grid-template-columns:1fr}
+}
+
+.connection-actions{display:flex;gap:8px;flex-wrap:wrap}.connection-badge{color:var(--ok);margin-left:10px;font-weight:500}

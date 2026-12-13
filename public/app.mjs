@@ -142,7 +142,7 @@ let pending=false,keyBusy=false,localChecking=false;
 const providers={
  openrouter:{label:'OpenRouter',url:'https://openrouter.ai/keys',hint:'Free models only.',pattern:/^sk-or-[-A-Za-z0-9_.]{10,}$/},
  pollinations:{label:'Pollinations',url:'https://enter.pollinations.ai/',hint:'Use a capped key restricted to Quest credits.',pattern:/^sk_[-A-Za-z0-9_.]{12,}$/},
- gemini:{label:'Google Gemini',url:'https://aistudio.google.com/api-keys',hint:'Gemini Flash-Lite.',pattern:/^AIza[-A-Za-z0-9_]{20,}$/,confirm:'My Gemini project is on the free tier with billing off.'},
+ gemini:{label:'Google Gemini',url:'https://aistudio.google.com/api-keys',hint:'Gemini Flash-Lite.',pattern:/^(?:AIza[-A-Za-z0-9_]{20,250}|AQ\.[-A-Za-z0-9_.]{20,253})$/,confirm:'My Gemini project is on the free tier with billing off.'},
  freellmapi:{label:'FreeLLMAPI',hint:'Key stays in this tab.',pattern:/^freellmapi-[-A-Za-z0-9_.]{10,}$/,confirm:'My selected route uses only free models.'}
 };
 const provider=()=>$('ai-provider').value;
