@@ -26,7 +26,7 @@ test('art-direction engine classifies skin, building, decoration, and character 
 
  const customCam = buildVisualSpec({ brief: 'Emberfang Barbarian', cameraAngle: 'custom', customYaw: -90, customPitch: 35 });
  assert.equal(customCam.camera.angle, 'custom');
- assert.match(customCam.camera.anglePrompt, /elevated isometric village angle \(35°\), left profile view \(90°\)/);
+ assert.match(customCam.camera.anglePrompt, /elevated 35-degree isometric village camera.*strict left side profile view/);
 });
 
 test('prompt enhancer and provider compiler adapt cleanly to mode and reference image', () => {
