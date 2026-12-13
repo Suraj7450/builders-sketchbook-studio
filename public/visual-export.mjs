@@ -22,6 +22,7 @@ function draw(index,source=local||img){
  rows.forEach((t,i)=>line(t.trim(),h*.80+(i+1)*size*1.1,size,'#ffe697'))
 }
 function sync(){
+ document.getElementById('free-art').disabled=document.getElementById('try-art').disabled=!!rec;
  $('gif').disabled=$('png').disabled=!ready||!!rec;$('video').disabled=!ready||!mime||!!rec
  $('lines').disabled=$('frame').disabled=!!rec
  $('status').textContent=rec?'Recording… Keep this tab visible.':!ready?'Generate or import artwork above to enable export.':job?.reel&&!mime?'Video recording unavailable in this browser. Export PNG frames instead.':''
@@ -83,8 +84,8 @@ by('copy-flux').onclick=async()=>{
  try{await navigator.clipboard.writeText(by('artwork-prompt-preview').textContent.trim()||prompt);by('flux-note').textContent='Copied. Paste in the FLUX demo.'}
  catch{by('flux-note').textContent='Select and copy the render instructions above.'}
 }
-by('free-art').onchange=async e=>{
- const f=e.target.files[0];if(!f||rec)return
+async function importArt(f){
+ if(!f||rec)return
  try{
  const image=await createImageBitmap(f)
  if(!job){
@@ -93,8 +94,8 @@ by('free-art').onchange=async e=>{
  canvas.width=1080;canvas.height=1920;$('lines').value=job.frames.map(f=>f.text).join('\n')
  $('video').hidden=false;$('note').textContent='Silent video or GIF. Each line adds a caption frame.'
  }
- local?.close();local=image;ready=true;refresh();$('output').scrollIntoView({block:'start'})
- }catch{by('flux-note').textContent='Choose a readable image.'}
+ by('import-status').textContent='';local?.close?.();local=image;ready=true;refresh();$('output').scrollIntoView({block:'start'})
+ }catch{by('import-status').textContent='Choose a readable image.'}
 }
 $('gif').onclick=()=>{
  const small=document.createElement('canvas');small.width=450;small.height=Math.round(450*canvas.height/canvas.width)
@@ -108,3 +109,27 @@ $('gif').onclick=()=>{
  gif.finish();const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([gif.bytes()],{type:'image/gif'}));link.download=name+'.gif';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
  }catch{$('status').textContent='GIF export failed. Try fewer frames.'}finally{draw(+$('frame').value)}
 }
+
+function pane(id){
+ for(const b of by('studio-tabs').children){
+ const active=b.dataset.view===id
+ b.setAttribute('aria-pressed',String(active));by(b.dataset.view+'-pane').hidden=!active
+ }
+}
+for(const b of by('studio-tabs').children)b.onclick=()=>pane(b.dataset.view)
+const hash=location.hash.slice(1)
+pane(hash==='game-frames-heading'?'frames':['make-reference','local-tools'].includes(hash)?'extra':hash==='social-output'?'export':'art')
+if(['make-reference','local-tools'].includes(hash))by(hash).open=true
+by('free-art').onchange=e=>{importArt(e.target.files[0]);e.target.value=''}
+by('try-art').onclick=async()=>{
+ try{
+ const demo=document.querySelector('#artwork-empty img')
+ await demo.decode();await importArt(demo)
+ }catch{by('import-status').textContent='Sample unavailable. Choose a local image.'}
+}
+img.addEventListener('load',()=>{by('use-current').hidden=false})
+new MutationObserver(()=>{if(!img.hasAttribute('src'))by('use-current').hidden=true}).observe(img,{attributes:true,attributeFilter:['src']})
+by('use-current').onclick=()=>{pane('export');importArt(img)}
+window.addEventListener('sketchbook:media-concept',e=>{
+ if(e.detail.job?.reel||/stories|instagram|whatsapp|youtube/i.test(e.detail.job?.title||''))pane('export')
+})

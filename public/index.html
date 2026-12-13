@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="studio.css?v=1">
 <link rel="stylesheet" href="workshop.css?v=1">
 <style>.composer{display:grid;grid-template-columns:42% 1fr;gap:18px;align-items:center;padding:12px 0}.composer>*{min-width:0}.composer canvas{width:100%;border-radius:12px}
-@media(max-width:540px){.composer{grid-template-columns:1fr}.composer canvas{width:60%;max-width:200px;margin:auto}}</style></head>
+@media(max-width:540px){.composer{grid-template-columns:1fr}.composer canvas{width:60%;max-width:200px;margin:auto}}</style><link rel="stylesheet" href="simple.css"></head>
 <body class="workbench-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -86,26 +86,16 @@
 </dialog>
 <main class="shell" id="main-content">
 <section id="create">
-<div class="intro hero home-hero studio-hero">
-<div class="hero-content">
-<p class="eyebrow"><span></span> CLASH OF CLANS · UNOFFICIAL FAN STUDIO</p>
-<h1 id="create-title" tabindex="-1">Sketch the next<br><em>village idea.</em></h1>
-<p>Invent a troop, spell, or defense. Give it one clever ability, then turn your idea into artwork and a reveal.</p>
-<div class="hero-actions"><a class="action primary" href="#settings">Build a concept <svg aria-hidden="true"><use href="#i-arrow"/></svg></a><button class="secondary" type="button" data-page="library">Browse the game library</button></div>
-</div>
-<figure class="hero-reveal">
-<div class="reveal-label"><span>FEATURED CONCEPT</span><span>01 / DEFENSE</span></div>
-<div class="reveal-stage"><img src="air-lantern-showcase.webp" width="720" height="900" alt="Original Air Lantern concept: a complete timber lantern defense on its grass tile" fetchpriority="high"></div>
-<figcaption><div><strong>Air Lantern</strong><span>Unofficial fan concept</span></div><a class="reveal-link" href="media.html?concept=air-lantern" aria-label="Open Air Lantern in Media Studio">View in Studio <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></figcaption>
-</figure>
-</div>
+
+<div class="simple-head"><h1 id="create-title" tabindex="-1">Create a concept</h1><p>Turn one village idea into artwork, a Reel and social posts.</p></div>
 <div class="workspace">
-<form id="settings" class="panel workpanel" aria-labelledby="settings-title">
-<div class="panel-title"><span class="crest amber"><svg><use href="#i-hammer"/></svg></span><div><p class="eyebrow">WORKBENCH</p><h2 id="settings-title">Build a concept</h2></div></div>
+<form id="settings" class="panel workpanel" aria-label="Build a concept">
 <div id="selected-base" class="base-note" hidden><div><small>REDESIGNING</small><strong id="base-name"></strong></div><button type="button" id="clear-base">Clear</button></div>
+<label for="brief">Your idea <span>optional</span></label><textarea id="brief" rows="3" maxlength="350" placeholder="Example: Emberfang Barbarian skin with glowing seams and a 500-gem unlock"></textarea>
+
 <div class="field-row"><div><label for="category">Category</label><select id="category"><option value="auto">Auto · choose a category</option></select></div>
 <div><label for="theme">Theme <span>optional</span></label><select id="theme"><option value="auto">Auto · choose a theme</option><option>Emberworks</option><option>Frostforge</option><option>Moonvale</option><option>Verdant Reach</option></select></div></div>
-<details id="pitch-example"><summary>Preview an Emberfang Reel</summary><p style="white-space:pre-line">🔥 Emberfang Barbarian · Fan concept
+<details id="pitch-example"><summary>Try an example</summary><p style="white-space:pre-line">🔥 Emberfang Barbarian · Fan concept
 
 0–4s · What if your Barbarians could wear troop skins?
 
@@ -117,10 +107,10 @@
 
 23–29s · Same health, same damage, still running straight at the nearest wall.
 
-29–35s · Would you spend 500 gems on him? Which troop gets the next skin?</p><button type="button" id="use-ember">Use this idea</button></details><label for="brief">Creative brief <span>optional</span></label><textarea id="brief" rows="3" maxlength="350" placeholder="Example: Emberfang Barbarian skin with glowing seams and a 500-gem unlock"></textarea>
+29–35s · Would you spend 500 gems on him? Which troop gets the next skin?</p><button type="button" id="use-ember">Use this idea</button></details>
 <section class="account-bar" aria-label="Sketchbook account">
  <p id="account-status" role="status">Checking your account…</p>
- <button type="button" class="account-jump" id="workbench-sign-in">Sign in</button>
+ <button type="button" class="primary" id="workbench-sign-in">Sign in to generate</button>
 </section>
 <details class="ai-setup" id="ai-setup">
 <summary>AI provider</summary>
@@ -164,15 +154,17 @@
 </div>
 <label id="free-confirm-row" class="free-confirm" hidden><input id="free-confirm" type="checkbox"><span id="free-confirm-copy"></span></label>
 </details>
-<button class="primary generate" id="generate-pack" type="submit" disabled><svg><use href="#i-spark"/></svg><span id="generate-label">Generate content pack</span></button>
-<p id="ai-generation-status" class="note" role="status" aria-live="polite"></p>
+<button class="primary generate" id="generate-pack" type="submit" hidden disabled><svg><use href="#i-spark"/></svg><span id="generate-label">Generate content pack</span></button>
+<button type="button" id="return-pack" hidden>Back to current pack</button><p id="ai-generation-status" class="note" role="status" aria-live="polite"></p>
 </form>
-<section class="panel output" aria-label="Concept output">
-<div id="empty" class="empty"><div class="blueprint"><svg viewBox="0 0 160 128" fill="none" aria-hidden="true"><path d="M80 14v100M28 64h104M80 21l63 44-63 44-63-44Z" stroke="currentColor" stroke-dasharray="3 5"/><path d="m80 38 35 23v29l-35 20-35-20V61l35-23Z M45 61l35 21 35-21M80 82v28M57 68V51l23-14 23 14v17M57 51l23 14 23-14M80 65v16" stroke="currentColor" stroke-width="2"/><path d="M37 49v-9h9m68 0h9v9M37 92v9h9m68 0h9v-9" stroke="currentColor" stroke-width="2"/></svg></div>
-<p class="eyebrow">SKETCHBOARD</p><h2>Your concept pack</h2><p>Get a 35-second Reel, shot list, Instagram caption and four-choice WhatsApp poll with your concept.</p></div>
-<div id="pack" hidden><div class="result-head"><div><p class="eyebrow" id="result-kind"></p><h2 id="result-name" tabindex="-1"></h2></div><button type="button" id="save">Save to drafts</button></div><div id="sections"></div><div class="tools"><button type="button" id="open-media">Open in Media Studio</button><button type="button" id="download">Download pack</button><button type="button" id="copy-all">Copy pack</button></div></div>
+<section class="panel output" hidden aria-label="Concept output"><span id="empty" hidden></span>
+<div id="pack" hidden><div class="result-head"><div><p class="eyebrow" id="result-kind"></p><h2 id="result-name" tabindex="-1"></h2></div><button type="button" id="save">Save to drafts</button></div><button type="button" id="edit-idea">Edit idea</button><div id="pack-tabs" class="switcher"></div><div id="sections"></div><div class="tools"><button type="button" id="open-media">Open in Media Studio</button><button type="button" id="download">Download pack</button><button type="button" id="copy-all">Copy pack</button></div></div>
 </section></div>
-<section class="panel troop-hall" id="troop-hall" aria-labelledby="troop-hall-title">
+</section>
+<section id="library" hidden>
+<div class="intro subhero"><p class="eyebrow"><span></span> VILLAGE COLLECTION</p><h1 id="library-title" tabindex="-1">Game <em>Library.</em></h1><p>Browse official game references, then take the gameplay idea in a new direction.</p></div>
+<section class="panel library-panel" aria-labelledby="catalog-heading">
+<details class="fold"><summary>Troop Hall</summary><section class="panel troop-hall" id="troop-hall" aria-labelledby="troop-hall-title">
 <div class="troop-top"><div><p class="eyebrow">GAME REFERENCES</p><h2 id="troop-hall-title">Troop Hall</h2></div><a class="studio-text-link" href="https://fankit.supercell.com/d/vkEdmkUCngKw/game-assets?q=troop" rel="noopener noreferrer" target="_blank">Latest official Fan Kit ↗</a></div>
 <div class="troop-showcase">
 <div class="troop-stage" id="troop-stage"><img id="troop-art" src="coc-render-home-village-troop-barbarian.png" alt="Barbarian full-body render from the Supercell Fan Kit" width="800" height="800" loading="lazy"></div>
@@ -184,10 +176,8 @@
 <button type="button" data-page="library" class="troop-library">Browse the Game Library <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
 </div></div><p class="troop-credit">Original in-game renders © Supercell, shown unmodified for reference. This studio is unofficial and not endorsed by Supercell.</p>
 </section>
-</section>
-<section id="library" hidden>
-<div class="intro subhero"><p class="eyebrow"><span></span> VILLAGE COLLECTION</p><h1 id="library-title" tabindex="-1">Game <em>Library.</em></h1><p>Browse official game references, then take the gameplay idea in a new direction.</p></div>
-<section class="panel library-panel" aria-labelledby="catalog-heading">
+
+</details>
 <div class="panel-title"><span class="crest green"><svg aria-hidden="true"><use href="#i-castle"/></svg></span><div><p class="eyebrow">GAME REFERENCES</p><h2 id="catalog-heading">Browse game items</h2><p class="note" id="catalog-coverage"></p></div></div>
 <details class="game-update-panel" id="game-updates-details">
 <summary>Latest from Supercell</summary>
@@ -216,4 +206,4 @@
 <section id="drafts" hidden><div class="intro subhero"><p class="eyebrow"><span></span> IDEA ARCHIVE</p><h1 id="drafts-title" tabindex="-1">Your <em>drafts.</em></h1><p>Pick up a concept where you left it. Drafts stay in this browser.</p></div><section class="panel draft-shelf" aria-label="Saved concepts"><div id="draft-list"></div></section></section>
 <p role="status" class="status" id="status"></p>
 <footer><span>Unofficial fan studio. Not affiliated with or endorsed by Supercell. <a href="privacy.html">Privacy &amp; API keys</a></span><a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener noreferrer">Fan content policy</a></footer>
-</main><script type="module" src="app.mjs?v=7"></script><script type="module" src="troop-showcase.mjs"></script></body></html>
+</main><script type="module" src="app.mjs?v=8"></script><script type="module" src="troop-showcase.mjs"></script></body></html>

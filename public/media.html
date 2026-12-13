@@ -8,33 +8,37 @@
 <meta property="og:site_name" content="Builder’s Sketchbook">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://builders-sketchbook.vercel.app/media.html">
-<link rel="icon" href="badge.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="media.css?v=2"><link rel="stylesheet" href="studio.css?v=3"><link rel="stylesheet" href="workshop.css?v=1"></head>
+<link rel="icon" href="badge.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="media.css?v=2"><link rel="stylesheet" href="studio.css?v=3"><link rel="stylesheet" href="workshop.css?v=1"><link rel="stylesheet" href="simple.css"></head>
 <body class="media-page">
 <a class="skip-link" href="#main-content">Skip to content</a><header class="top"><div class="shell top-inner"><a class="brand" href="/" aria-label="Builder’s Sketchbook home"><img src="badge.png" alt="" width="44" height="44"><span>Builder’s Sketchbook<small>FAN CONCEPT STUDIO</small></span></a><nav aria-label="Studio"><a class="action media-nav" href="/">Create</a><a class="action media-nav" href="/#library">Game Library</a><a class="action media-nav" href="/#drafts">Drafts</a><a class="action media-nav" href="/media.html" aria-current="page">Media Studio</a></nav><div class="nav-auth"><a class="action secondary account-link" href="/?signin=open">Account</a></div></div></header>
-<main class="shell" id="main-content"><div class="intro subhero studio-subhero"><div><p class="eyebrow"><span></span> THE REVEAL WORKSHOP</p><h1>Media <em>Studio.</em></h1><p>Create artwork, make a game-style reveal, or export a local turntable and 3D blockout.</p></div><nav class="studio-tracks" aria-label="Studio sections"><a href="#artwork-heading"><b>01</b> Artwork</a><a href="#game-frames-heading"><b>02</b> Game frames</a><a href="#make-reference"><b>03</b> Troop guide</a><a href="#local-tools"><b>04</b> Local exports</a></nav></div>
+<main class="shell" id="main-content"><div class="simple-head"><h1>Media Studio</h1></div>
+<div class="switcher" id="studio-tabs"><button data-view="art">Artwork</button><button data-view="export">Social export</button><button data-view="frames">Game frames</button><button data-view="extra">More</button></div>
+<div id="art-pane">
 <section class="panel artwork-panel" aria-labelledby="artwork-heading">
 <div class="artwork-heading"><div><p class="eyebrow">IMAGE STUDIO</p><h2 id="artwork-heading">Concept artwork</h2></div><button id="artwork-sample" type="button" hidden>Try Air Lantern</button></div>
 <div class="artwork-layout">
 <div class="artwork-form">
 <p id="artwork-concept" class="note">Open a saved concept from the Workbench, or write your own prompt.</p>
+<label for="artwork-prompt">Design to preserve</label>
+<textarea id="artwork-prompt" rows="4" maxlength="1400" placeholder="Describe one asset: silhouette, main prop, materials and colors."></textarea>
+<details class="fold"><summary>Model, camera &amp; background</summary>
 <div class="field-row"><div><label for="artwork-format">Artwork type</label><select id="artwork-format"><option value="launch">Single asset</option><option value="turnaround">Four-angle sheet</option></select></div><div><label for="artwork-view">Camera</label><select id="artwork-view"><option value="village">Village view</option><option value="front">Front</option><option value="side">Side</option><option value="rear">Rear</option></select></div></div>
 <div class="field-row"><div><label for="artwork-model">Image model</label><select id="artwork-model"><option value="detail">Loading model prices…</option></select></div><div><label for="artwork-bg">Background</label><select id="artwork-bg"><option value="transparent">Transparent PNG</option><option value="scene">Studio backdrop</option></select></div></div>
-<label for="artwork-prompt">Design to preserve</label>
-<textarea id="artwork-prompt" rows="6" maxlength="1400" placeholder="Describe one asset: silhouette, main prop, materials and colors."></textarea>
+<p id="artwork-model-note" class="note" aria-live="polite"></p>
+<details id="artwork-instructions" class="artwork-guide"><summary>Preview render instructions</summary><p id="artwork-prompt-preview" class="note"></p></details>
+</details>
 <div class="artwork-prompt-tools">
 <button id="artwork-enhance" type="button" aria-pressed="false" aria-describedby="artwork-enhance-note" disabled><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 14.1 9.9l7.4 2.1-7.4 2.1-2.1 7.4-2.1-7.4L2.5 12l7.4-2.1L12 2.5ZM19 3v4m-2-2h4"/></svg>Enhance prompt</button>
 <p id="artwork-enhance-note" class="note" role="status">Free · keeps your original description</p>
 </div>
-<details id="artwork-instructions" class="artwork-guide"><summary>Preview render instructions</summary><p id="artwork-prompt-preview" class="note"></p></details>
 <div class="media-actions"><button id="artwork-generate" type="button" class="primary" disabled>Generate image</button><a href="/?signin=open#settings" id="artwork-config" class="action secondary" hidden>Set up Pollinations</a></div>
-<details open><summary>Free tools &amp; open projects</summary>
+<p id="artwork-status" class="note" role="status">Checking your account…</p>
+<details><summary>Free tools &amp; open projects</summary>
 <p class="note"><strong>FLUX.1 Schnell</strong> by Black Forest Labs · <a href="https://huggingface.co/black-forest-labs/FLUX.1-schnell" target="_blank" rel="noopener noreferrer">Apache 2.0 model</a>. Copy your prompt, paste it in the external demo, then download the image and import it here. Free quotas, sign-in and queues may apply.</p>
 <div class="media-actions"><button type="button" id="copy-flux">Copy image prompt</button><a href="https://huggingface.co/spaces/black-forest-labs/FLUX.1-schnell" target="_blank" rel="noopener noreferrer">Open FLUX demo</a></div>
 <p role="status" id="flux-note" class="note"></p>
 <p class="note">Free local exports with <a href="https://github.com/mattdesl/gifenc" target="_blank" rel="noopener noreferrer">gifenc</a> by Matt DesLauriers (MIT) and browser video recording. No upload or API key needed for export.</p>
-<label>Use a local image for social export<input type="file" id="free-art" accept="image/png,image/jpeg,image/webp"></label></details>
-<p id="artwork-model-note" class="note" aria-live="polite"></p>
-<p id="artwork-status" class="note" role="status">Checking your account…</p>
+</details>
 </div>
 <div class="artwork-result">
 <div id="artwork-empty" class="sample-stage"><img src="air-lantern-showcase.webp" width="720" height="900" alt="Original full Air Lantern asset on its grass foundation"><span>EXAMPLE · AIR LANTERN</span></div>
@@ -43,9 +47,11 @@
 <button id="artwork-upload-label" type="button" hidden>Import an image</button><input type="file" id="artwork-upload" accept="image/png,image/jpeg,image/webp" hidden></div>
 <div id="artwork-versions" class="artwork-versions" aria-label="Artwork versions"></div>
 <p class="note artwork-storage">Versions are saved in this browser, not synced across devices.</p>
+<button type="button" id="use-current" hidden>Use in social export</button>
 </div>
 </div>
 </section>
+</div><div id="export-pane" hidden><div class="panel import-panel"><div><strong>Choose artwork</strong><p class="note">Choose an image or use the Artwork tab to generate one.</p></div><div class="media-actions"><label class="pick-art">Choose image<input type="file" id="free-art" accept="image/png,image/jpeg,image/webp"></label><button type="button" id="try-art">Try sample</button></div><span id="import-status" role="status"></span></div>
 <section class="panel" id="social-output" hidden>
 <p class="eyebrow">SOCIAL EXPORT</p><h2 id="social-heading"></h2>
 <div class="artwork-layout"><div><p id="social-note" class="note"></p>
@@ -54,6 +60,7 @@
 <div class="media-actions"><button type="button" id="social-png" disabled>Export frame PNG</button><button type="button" class="primary" id="social-gif" disabled>Export GIF</button><button type="button" id="social-video" disabled>Generate Reel</button></div>
 <p id="social-status" role="status" class="note"></p><a id="social-file" hidden>Download Reel</a></div>
 <canvas id="social-canvas" style="width:100%;max-width:320px;border-radius:16px;margin:auto"></canvas></div></section>
+</div><div id="frames-pane" hidden>
 <section class="panel game-frames" aria-labelledby="game-frames-heading">
 <div class="artwork-heading"><div><p class="eyebrow">REVEAL PACK</p><h2 id="game-frames-heading">Game frames</h2></div><button type="button" id="game-frame-download" class="primary" disabled>Export frame PNG</button></div>
 <div class="game-frame-layout"><div>
@@ -63,6 +70,7 @@
 <p class="note" role="status" id="game-frame-status"></p>
 </div><canvas id="game-frame-preview" width="1080" height="1350" aria-label="Game frame preview"></canvas></div>
 </section>
+</div><div id="extra-pane" hidden>
 <details class="panel make-reference" id="make-reference">
 <summary>Troop art checklist <span>Supercell Make reference</span></summary>
 <div class="make-grid"><div><b>01 · Start with gameplay</b><p>Give an existing troop role one twist. Show what changes in play, not just how the outfit looks.</p></div><div><b>02 · Check the village view</b><p>Keep the silhouette simple and readable from above. Use a full-body action pose for the main reveal; turnarounds can sit in the gallery.</p></div><div><b>03 · Present the unit</b><p>Pair the 16:10 concept art with a clean portrait thumbnail and a short ability description.</p></div></div>
@@ -83,5 +91,6 @@
 <p class="note">Template artwork and 3D shapes are rendered on your device. The clip is a silent vertical turntable, not AI video.</p>
 <p id="media-status" class="status" role="status"></p><video id="media-video" controls playsinline hidden></video><a id="media-video-download" class="action" hidden download>Download clip</a>
 </section></div></details>
+</div>
 
-<footer><span>Unofficial fan studio. Not affiliated with or endorsed by Supercell. <a href="privacy.html">Privacy &amp; API keys</a></span><a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener noreferrer">Fan content policy</a></footer></main><script type="module" src="visual-export.mjs"></script><script type="module" src="media.mjs"></script><script type="module" src="media-frames.mjs"></script><script type="module" src="media-artwork.mjs?v=8"></script></body></html>
+<footer><span>Unofficial fan studio. Not affiliated with or endorsed by Supercell. <a href="privacy.html">Privacy &amp; API keys</a></span><a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener noreferrer">Fan content policy</a></footer></main><script type="module" src="visual-export.mjs?v=2"></script><script type="module" src="media.mjs"></script><script type="module" src="media-frames.mjs"></script><script type="module" src="media-artwork.mjs?v=8"></script></body></html>

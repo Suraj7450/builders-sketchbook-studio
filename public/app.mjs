@@ -18,14 +18,37 @@ function go(page,{historyEntry=true,focus=false}={}){
  if(!pages.includes(page))return;
  for(const id of pages)$(id).hidden=id!==page;
  for(const b of document.querySelectorAll('nav button[data-page]')){if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
+ if(page==='create'&&location.hash==='#settings')editIdea();
  if(historyEntry){const url=new URL(location.href);url.hash=page==='create'?'':page;if(url.href!==location.href)history.pushState(null,'',url);}
  message('');if(page==='library')showGame();if(page==='drafts')showDrafts();
  if(focus){$(page+'-title').focus({preventScroll:true});window.scrollTo(0,0);}
 }
 function button(label,fn){const b=node('button',label);b.type='button';b.onclick=fn;return b;}
 function copy(s){navigator.clipboard?.writeText(s).then(()=>message('Copied.'),()=>message('Couldn’t copy here. Select the text or download the pack.'))??message('Copy is unavailable. Download the pack instead.');}
-function show(x){current=x;$('empty').hidden=true;$('pack').hidden=false;$('result-kind').textContent=(x.baseName?'REDESIGN · '+x.baseName:x.category.toUpperCase())+' · '+x.theme+(x.reused?' · REUSED TEMPLATE':' · FAN CONCEPT');$('result-name').textContent=x.name;$('save').disabled=drafts.some(d=>d.id===x.id);const sections=$('sections');sections.replaceChildren();if(x.beats)cards(x,sections);
-x.sections.forEach(([title,value],j)=>{const d=node('details');d.open=j<2;d.append(node('summary',title));const action=visualAction(title);if(action){const b=button(action,()=>openMedia(x,{title,value:x.sections[j][1]}));b.className='primary';b.style.marginBlock='12px';d.append(b);}if(title==='Editable AI prompt'){const text=node('textarea');text.rows=8;text.value=value;text.setAttribute('aria-label','Edit generated prompt');text.oninput=()=>{x.sections[j][1]=text.value;x.artEdited=true;$('save').disabled=false;};d.append(text,button('Copy prompt',()=>copy(text.value)));}else{const p=node('p',value);p.className='content';d.append(p,button('Copy '+title.toLowerCase(),()=>copy(value)));}sections.append(d);});}
+function editIdea(){
+ $('return-pack').hidden=!current;
+ $('settings').hidden=false;$('pack').closest('.output').hidden=true;$('create-title').textContent='Create a concept'
+}
+$('return-pack').onclick=()=>{if(current)show(current)};
+$('edit-idea').onclick=()=>{editIdea();$('brief').focus()}
+function show(x){current=x;$('settings').hidden=true;$('pack').closest('.output').hidden=false;$('create-title').textContent='Your content pack';$('pack').hidden=false;$('result-kind').textContent=(x.baseName?'REDESIGN · '+x.baseName:x.category.toUpperCase())+' · '+x.theme+(x.reused?' · REUSED TEMPLATE':' · FAN CONCEPT');$('result-name').textContent=x.name;$('save').disabled=drafts.some(d=>d.id===x.id);const sections=$('sections');sections.replaceChildren();
+const tabs=$('pack-tabs');tabs.replaceChildren()
+function group(title){
+ if(/reel|script|storyboard/i.test(title))return 'Reel'
+ if(/whatsapp|instagram|youtube|stories|posting/i.test(title))return 'Social'
+ if(/image|prompt|still/i.test(title))return 'Artwork'
+ return 'Concept'
+}
+const groups=[...new Set(x.sections.map(([title])=>group(title)))]
+function select(key){
+ for(const el of sections.children)el.hidden=el.dataset.group!==key
+ for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.textContent===key))
+}
+for(const key of groups)tabs.append(button(key,()=>select(key)))
+if(x.beats&&groups.includes('Social')){cards(x,sections);sections.lastElementChild.dataset.group='Social'}
+const opened=new Set()
+
+x.sections.forEach(([title,value],j)=>{const d=node('details');d.dataset.group=group(title);d.open=!opened.has(d.dataset.group);opened.add(d.dataset.group);d.append(node('summary',title));const action=visualAction(title);if(action){const b=button(action,()=>openMedia(x,{title,value:x.sections[j][1]}));b.className='primary';b.style.marginBlock='12px';d.append(b);}if(title==='Editable AI prompt'){const text=node('textarea');text.rows=8;text.value=value;text.setAttribute('aria-label','Edit generated prompt');text.oninput=()=>{x.sections[j][1]=text.value;x.artEdited=true;$('save').disabled=false;};d.append(text,button('Copy prompt',()=>copy(text.value)));}else{const p=node('p',value);p.className='content';d.append(p,button('Copy '+title.toLowerCase(),()=>copy(value)));}sections.append(d);});select(groups[0]);}
 function showDrafts(){
  const box=$('draft-list');box.replaceChildren();
  if(!drafts.length){
@@ -36,7 +59,7 @@ function showDrafts(){
  }
  for(const d of drafts){
   const card=node('article'),kind=node('p',d.category+' · '+d.theme),actions=node('div');
-  const open=button('Open draft',()=>{go('create');show(d);$('result-name').scrollIntoView({block:'start'});$('result-name').focus({preventScroll:true});});
+  const open=button('Open draft',()=>{go('create');$('brief').value=d.brief||d.mechanic||'';$('category').value=d.category;$('theme').value=d.theme;setBase(null);show(d);$('result-name').scrollIntoView({block:'start'});$('result-name').focus({preventScroll:true});});
   card.className='draft-card';kind.className='eyebrow';actions.className='draft-actions';open.className='primary';
   actions.append(open,button('Media Studio',()=>openMedia(d)),button('Download',()=>download(d)));
   card.append(kind,node('h3',d.name),actions);box.append(card);
@@ -45,7 +68,7 @@ function showDrafts(){
 function glyph(icon){const e=document.createElementNS('http://www.w3.org/2000/svg','svg');e.setAttribute('aria-hidden','true');const u=document.createElementNS(e.namespaceURI,'use');u.setAttribute('href','#i-'+icon);e.append(u);return e;}
 const iconMap={'Building':'castle','Merged defense':'castle','Troop':'shield','Spell':'flask','Hero':'crown','Hero equipment':'bolt','Game mode':'mountain','Event':'spark','Hero skin':'crown','Decoration':'spark'};
 const searchKey=v=>v.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,' ').trim();
-function setBase(item){base=item;$('selected-base').hidden=!item;$('base-name').textContent=item?.name||'';if(item)$('category').value=item.conceptCategory;}
+function setBase(item){if(item){editIdea();$('pitch-example').open=false;}base=item;$('selected-base').hidden=!item;$('base-name').textContent=item?.name||'';if(item)$('category').value=item.conceptCategory;}
 function gameLink(label,url,name){const a=node('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',label+' for '+name);return a;}
 function showGame(){
  const words=searchKey($('game-filter').value).split(' ').filter(Boolean);
@@ -136,6 +159,10 @@ function syncKey(){
  $('ai-key').disabled=blocked||keyBusy||localChecking||(pending&&local);
  $('save-ai-key').hidden=local;$('save-ai-key').disabled=local||blocked||keyBusy||!validKey;
  $('remove-ai-key').hidden=!saved;$('remove-ai-key').disabled=keyBusy;
+ $('settings').querySelector('.account-bar').hidden=!blocked;
+ $('ai-setup').hidden=blocked;
+ $('generate-pack').hidden=blocked;
+ $('ai-setup').querySelector('summary').textContent='AI provider · '+config.label+((local?localReady:saved)?'':' · Set up to generate');
  $('generate-pack').disabled=pending||keyBusy||blocked||localChecking||!(local?localReady:saved)||!!(config.confirm&&!$('free-confirm').checked);
  $('generate-label').textContent=pending?'Generating with AI…':'Generate content pack';
  $('generate-pack').setAttribute('aria-busy',String(pending));
@@ -279,7 +306,7 @@ $('settings').onsubmit=async e=>{
   const pack=selected==='freellmapi'?await generateLocalPack($('local-gateway-url').value,$('ai-key').value.trim(),{...request,chain:$('local-gateway-chain').value}):(await api('/api/concept','POST',request)).pack;
   if(!Array.isArray(pack?.sections))throw new Error('The provider did not return a concept.');
   if($('create').hidden)go('create');
-  show({...enhance(pack,request),id:crypto.randomUUID()});
+  show({...enhance(pack,request),brief:request.brief,id:crypto.randomUUID()});
   note.textContent=pack.partial?'Concept generated. The model skipped some extras, so only its completed sections are shown.':'New concept pack generated.';
   if(matchMedia('(max-width: 740px)').matches)$('pack').scrollIntoView({block:'start'});
  }catch(error){note.textContent=error.message==='Failed to fetch'?'Could not reach the Studio. No retry was sent.':error.message;}
@@ -298,7 +325,7 @@ function openMedia(concept,section){
  if(section){entry.job=visualJob(section,entry);entry.prompt=entry.job.prompt;}
  try{localStorage.setItem(accountStorage('media-concept:'+id),JSON.stringify(entry));}
  catch{message('Could not open Media Studio. Check this browser’s storage settings and try again.');return;}
- const url=new URL('media.html',location.href);url.searchParams.set('concept',id);if(section)window.open(url.href,'_blank','noopener');else location.assign(url);
+ const url=new URL('media.html',location.href);url.searchParams.set('concept',id);window.open(url.href,'_blank','noopener');
 }
 $('open-media').onclick=()=>openMedia(current);
 $('download').onclick=()=>{if(current)download(current);};
@@ -307,7 +334,7 @@ $('count').textContent=drafts.length;
 
 if (location.hash === "#library") go("library");
 
-$('use-ember').onclick=()=>{
+$('use-ember').onclick=()=>{setBase(null);$('pitch-example').open=false;
  $('brief').value='Emberfang Barbarian troop skin. Charcoal wraps, orange seams, golden fang buckle, sparks on deployment. Proposed price 500 gems. Cosmetic only.';
  for(const [id,value] of [['category','Troop skin'],['theme','Emberworks']]){
  const el=$(id);if([...el.options].some(o=>o.value===value)){el.value=value;el.dispatchEvent(new Event('change',{bubbles:true}))}}
