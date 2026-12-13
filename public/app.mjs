@@ -1,3 +1,4 @@
+import {visualAction,visualJob} from './visual-job.mjs';
 import {enhance} from './launch.mjs?v=6';import {cards} from './cards.mjs';
 import {localBase,localRoute,checkLocalGateway,generateLocalPack} from './local-gateway.mjs?v=6';
 import {catalog,categories,packText,officialLink} from './engine.mjs';
@@ -24,7 +25,7 @@ function go(page,{historyEntry=true,focus=false}={}){
 function button(label,fn){const b=node('button',label);b.type='button';b.onclick=fn;return b;}
 function copy(s){navigator.clipboard?.writeText(s).then(()=>message('Copied.'),()=>message('Couldn’t copy here. Select the text or download the pack.'))??message('Copy is unavailable. Download the pack instead.');}
 function show(x){current=x;$('empty').hidden=true;$('pack').hidden=false;$('result-kind').textContent=(x.baseName?'REDESIGN · '+x.baseName:x.category.toUpperCase())+' · '+x.theme+(x.reused?' · REUSED TEMPLATE':' · FAN CONCEPT');$('result-name').textContent=x.name;$('save').disabled=drafts.some(d=>d.id===x.id);const sections=$('sections');sections.replaceChildren();if(x.beats)cards(x,sections);
-x.sections.forEach(([title,value],j)=>{const d=node('details');d.open=j<2;d.append(node('summary',title));if(title==='Editable AI prompt'){const text=node('textarea');text.rows=8;text.value=value;text.setAttribute('aria-label','Edit generated prompt');text.oninput=()=>{x.sections[j][1]=text.value;x.artEdited=true;$('save').disabled=false;};d.append(text,button('Copy prompt',()=>copy(text.value)));}else{const p=node('p',value);p.className='content';d.append(p,button('Copy '+title.toLowerCase(),()=>copy(value)));}sections.append(d);});}
+x.sections.forEach(([title,value],j)=>{const d=node('details');d.open=j<2;d.append(node('summary',title));const action=visualAction(title);if(action){const b=button(action,()=>openMedia(x,{title,value:x.sections[j][1]}));b.className='primary';b.style.marginBlock='12px';d.append(b);}if(title==='Editable AI prompt'){const text=node('textarea');text.rows=8;text.value=value;text.setAttribute('aria-label','Edit generated prompt');text.oninput=()=>{x.sections[j][1]=text.value;x.artEdited=true;$('save').disabled=false;};d.append(text,button('Copy prompt',()=>copy(text.value)));}else{const p=node('p',value);p.className='content';d.append(p,button('Copy '+title.toLowerCase(),()=>copy(value)));}sections.append(d);});}
 function showDrafts(){
  const box=$('draft-list');box.replaceChildren();
  if(!drafts.length){
@@ -285,8 +286,8 @@ $('settings').onsubmit=async e=>{
  finally{pending=false;syncKey();}
 };
 $('save').onclick=()=>{if(!current)return;const next=[current,...drafts.filter(d=>d.id!==current.id)];if(write('sketchbook-drafts-v1',next)){drafts=next;$('count').textContent=drafts.length;$('save').disabled=true;message('Saved in this browser.');}};
-function openMedia(concept){
- if(!concept||!account?.signedIn)return;
+function openMedia(concept,section){
+ if(!concept)return;if(!account?.signedIn){openLogin();return;}
  const id=/^[a-z0-9-]{8,72}$/i.test(concept.id||'')?concept.id:crypto.randomUUID();
  const sections=Array.isArray(concept.sections)?concept.sections:[];
  const sketch=sections.find(([title])=>title==='Editable AI prompt')?.[1]||'';
@@ -294,9 +295,10 @@ function openMedia(concept){
  const visual=concept.visual||legacyVisual;
  const entry={id,name:concept.name,category:concept.category,theme:concept.theme,mechanic:concept.mechanic,tradeoff:concept.tradeoff,
   prompt:concept.artEdited?sketch:visual||sketch||sections.find(([title])=>title==='Storyboard & image prompt')?.[1]?.split(/Image prompt:\s*/i).pop()||''};
+ if(section){entry.job=visualJob(section,entry);entry.prompt=entry.job.prompt;}
  try{localStorage.setItem(accountStorage('media-concept:'+id),JSON.stringify(entry));}
  catch{message('Could not open Media Studio. Check this browser’s storage settings and try again.');return;}
- const url=new URL('media.html',location.href);url.searchParams.set('concept',id);location.assign(url);
+ const url=new URL('media.html',location.href);url.searchParams.set('concept',id);if(section)window.open(url.href,'_blank','noopener');else location.assign(url);
 }
 $('open-media').onclick=()=>openMedia(current);
 $('download').onclick=()=>{if(current)download(current);};

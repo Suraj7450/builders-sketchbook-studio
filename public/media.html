@@ -27,6 +27,12 @@
 </div>
 <details id="artwork-instructions" class="artwork-guide"><summary>Preview render instructions</summary><p id="artwork-prompt-preview" class="note"></p></details>
 <div class="media-actions"><button id="artwork-generate" type="button" class="primary" disabled>Generate image</button><a href="/?signin=open#settings" id="artwork-config" class="action secondary" hidden>Set up Pollinations</a></div>
+<details open><summary>Free tools &amp; open projects</summary>
+<p class="note"><strong>FLUX.1 Schnell</strong> by Black Forest Labs · <a href="https://huggingface.co/black-forest-labs/FLUX.1-schnell" target="_blank" rel="noopener noreferrer">Apache 2.0 model</a>. Copy your prompt, paste it in the external demo, then download the image and import it here. Free quotas, sign-in and queues may apply.</p>
+<div class="media-actions"><button type="button" id="copy-flux">Copy image prompt</button><a href="https://huggingface.co/spaces/black-forest-labs/FLUX.1-schnell" target="_blank" rel="noopener noreferrer">Open FLUX demo</a></div>
+<p role="status" id="flux-note" class="note"></p>
+<p class="note">Free local exports with <a href="https://github.com/mattdesl/gifenc" target="_blank" rel="noopener noreferrer">gifenc</a> by Matt DesLauriers (MIT) and browser video recording. No upload or API key needed for export.</p>
+<label>Use a local image for social export<input type="file" id="free-art" accept="image/png,image/jpeg,image/webp"></label></details>
 <p id="artwork-model-note" class="note" aria-live="polite"></p>
 <p id="artwork-status" class="note" role="status">Checking your account…</p>
 </div>
@@ -40,6 +46,14 @@
 </div>
 </div>
 </section>
+<section class="panel" id="social-output" hidden>
+<p class="eyebrow">SOCIAL EXPORT</p><h2 id="social-heading"></h2>
+<div class="artwork-layout"><div><p id="social-note" class="note"></p>
+<label for="social-lines">On-screen text · one frame per line</label><textarea id="social-lines" rows="7" maxlength="2800"></textarea>
+<label for="social-frame">Preview frame</label><select id="social-frame"></select>
+<div class="media-actions"><button type="button" id="social-png" disabled>Export frame PNG</button><button type="button" class="primary" id="social-gif" disabled>Export GIF</button><button type="button" id="social-video" disabled>Generate Reel</button></div>
+<p id="social-status" role="status" class="note"></p><a id="social-file" hidden>Download Reel</a></div>
+<canvas id="social-canvas" style="width:100%;max-width:320px;border-radius:16px;margin:auto"></canvas></div></section>
 <section class="panel game-frames" aria-labelledby="game-frames-heading">
 <div class="artwork-heading"><div><p class="eyebrow">REVEAL PACK</p><h2 id="game-frames-heading">Game frames</h2></div><button type="button" id="game-frame-download" class="primary" disabled>Export frame PNG</button></div>
 <div class="game-frame-layout"><div>
@@ -70,4 +84,4 @@
 <p id="media-status" class="status" role="status"></p><video id="media-video" controls playsinline hidden></video><a id="media-video-download" class="action" hidden download>Download clip</a>
 </section></div></details>
 
-<footer><span>Unofficial fan studio. Not affiliated with or endorsed by Supercell. <a href="privacy.html">Privacy &amp; API keys</a></span><a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener noreferrer">Fan content policy</a></footer></main><script type="module" src="media.mjs"></script><script type="module" src="media-frames.mjs"></script><script type="module" src="media-artwork.mjs?v=7"></script></body></html>
+<footer><span>Unofficial fan studio. Not affiliated with or endorsed by Supercell. <a href="privacy.html">Privacy &amp; API keys</a></span><a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener noreferrer">Fan content policy</a></footer></main><script type="module" src="visual-export.mjs"></script><script type="module" src="media.mjs"></script><script type="module" src="media-frames.mjs"></script><script type="module" src="media-artwork.mjs?v=8"></script></body></html>

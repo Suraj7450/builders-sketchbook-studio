@@ -171,8 +171,8 @@ async function loadConcept(entry){
  active=entry.id;subject=entry.name||'Untitled concept';concept=entry;
  const pref=read(storeKey('media-prompt:'+active));
  enhanced=!!owner&&read(storeKey('media-enhance:'+active))===true;
- ids.prompt.value=typeof pref==='string'?pref.slice(0,1400):String(entry.prompt||entry.visual||'').slice(0,1400);
- $('artwork-concept').textContent=entry.id==='manual'?'Write a prompt, or open a saved concept from the Workbench.':subject;
+ ids.prompt.value=entry.job?entry.prompt.slice(0,1400):typeof pref==='string'?pref.slice(0,1400):String(entry.prompt||entry.visual||'').slice(0,1400);
+ $('artwork-concept').textContent=entry.job?subject+' · '+entry.job.title+' — Generate an image or select an existing version, then export below.':entry.id==='manual'?'Write a prompt, or open a saved concept from the Workbench.':subject;
  if(entry.name||entry.id==='manual')window.dispatchEvent(new CustomEvent('sketchbook:media-concept',{detail:entry}));
  versions=[];display(null);
  if(owner){const url=new URL(location.href);url.searchParams.set('concept',active);history.replaceState(null,'',url);storageOK=false;sync();
@@ -180,7 +180,7 @@ async function loadConcept(entry){
  }
  loading=false;setDefaultStatus();sync();
 }
-ids.prompt.addEventListener('input',()=>{if(owner&&active)persist(storeKey('media-prompt:'+active),ids.prompt.value);sync();});
+ids.prompt.addEventListener('input',()=>{if(owner&&active&&!concept?.job)persist(storeKey('media-prompt:'+active),ids.prompt.value);sync();});
 if(enhanceButton)enhanceButton.onclick=()=>{
  if(enhanceButton.disabled)return;
  enhanced=!enhanced;
