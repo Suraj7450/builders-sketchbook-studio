@@ -1076,16 +1076,49 @@ $('proj-new').addEventListener('click', () => { state.activeProjectId = null; sw
 async function renderLibrary() {
  const libGrid = $('lib-assets-grid');
  const assets = await store.listAssets(null);
- libGrid.innerHTML = assets.length ? '' : '<p class="muted">No generated assets yet.</p>';
- for (const a of assets.slice(0, 24)) {
-  const src = a.dataUrl || (a.blob ? URL.createObjectURL(a.blob) : '');
-  if (!src) continue;
+ const validAssets = assets.filter(a => a.dataUrl || a.blob);
+ libGrid.innerHTML = validAssets.length ? '' : '<p class="muted">No generated assets yet.</p>';
+
+ const groups = new Map();
+ for (const a of validAssets) {
+  const projName = a.projectId && a.projectId !== 'scratch' ? store.getProject(a.projectId)?.name : '';
+  const title = (a.spec?.projectName || projName || (a.prompt || '').split(/[.,:;]/)[0].slice(0, 42) || 'Generated Concept').trim();
+  const key = (a.projectId && a.projectId !== 'scratch' ? a.projectId : title.toLowerCase());
+  if (!groups.has(key)) groups.set(key, { title, items: [] });
+  groups.get(key).items.push(a);
+ }
+
+ for (const group of groups.values()) {
+  const items = group.items.map(a => ({ ...a, src: a.dataUrl || URL.createObjectURL(a.blob) }));
+  let activeIdx = 0;
   const card = document.createElement('div');
-  card.className = 'project-card';
-  card.innerHTML = `<img src="${src}" alt="Asset"><div class="project-card-body"><span class="eyebrow">${a.kind}</span><div style="display:flex;gap:6px;margin-top:auto;"><button type="button" class="btn btn-sm" data-open style="flex:1;">Open in Media Studio</button><button type="button" class="btn btn-sm btn-ghost" data-del>Delete</button></div></div>`;
-  card.querySelector('[data-open]').onclick = () => { showPreviewImage(src); switchView('media'); };
+  card.className = 'stack-card';
+  card.innerHTML = `<div class="stack-stage"><img src="${items[0].src}" alt="${group.title}"><span class="stack-count">${items.length} ${items.length === 1 ? 'asset' : 'in stack'}</span></div><div class="stack-thumbs"></div><div class="project-card-body"><strong style="font-size:13px;">${group.title}</strong><span class="muted" style="font-size:11px;">${items[0].kind}${items[0].model ? ' · ' + items[0].model : ''}</span><div style="display:flex;gap:6px;margin-top:auto;"><button type="button" class="btn btn-sm" data-open style="flex:1;">Open in Media Studio</button><button type="button" class="btn btn-sm btn-ghost" data-del>Delete</button></div></div>`;
+  const mainImg = card.querySelector('.stack-stage img');
+  const subLbl = card.querySelector('.project-card-body span');
+  const thumbs = card.querySelector('.stack-thumbs');
+  if (items.length > 1) {
+   items.forEach((it, i) => {
+    const tb = document.createElement('button');
+    tb.type = 'button';
+    tb.className = 'stack-thumb-btn' + (i === 0 ? ' active' : '');
+    tb.title = `${it.kind}${it.model ? ' · ' + it.model : ''}`;
+    tb.innerHTML = `<img src="${it.src}" alt="Version ${i + 1}">`;
+    tb.onclick = () => {
+     activeIdx = i;
+     mainImg.src = it.src;
+     subLbl.textContent = `${it.kind}${it.model ? ' · ' + it.model : ''}`;
+     for (const el of thumbs.children) el.classList.remove('active');
+     tb.classList.add('active');
+    };
+    thumbs.append(tb);
+   });
+  } else {
+   thumbs.hidden = true;
+  }
+  card.querySelector('[data-open]').onclick = () => { showPreviewImage(items[activeIdx].src); switchView('media'); };
   card.querySelector('[data-del]').onclick = async () => {
-   await store.deleteAsset(a.id);
+   await store.deleteAsset(items[activeIdx].id);
    await renderLibrary();
    await refreshHistory();
   };
