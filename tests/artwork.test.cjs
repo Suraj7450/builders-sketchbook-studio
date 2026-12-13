@@ -79,7 +79,18 @@ test('artwork UI keeps both generated versions across refresh and isolates accou
  assert.match(a.get('artwork-model-note').textContent,/3 Quest-eligible models listed/);
  assert.match(opts[0].textContent,/0.002 Quest Pollen \/ image/);
  assert.equal(a.get('artwork-generate').disabled,false);
+ const toggle=a.get('artwork-enhance'),brief=a.get('artwork-prompt').value;
+ const basic=a.get('artwork-prompt-preview').textContent;
+ toggle.onclick();
+ const polished=a.get('artwork-prompt-preview').textContent;
+ assert.equal(a.get('artwork-instructions').open,true);
+ assert.equal(a.get('artwork-prompt').value,brief);
+ assert.match(polished,/make the working part visibly distinct/);
+ assert.deepEqual(a.client.map(x=>x.operation),['image-models']);
+ toggle.onclick();assert.equal(a.get('artwork-prompt-preview').textContent,basic);
+ toggle.onclick();
  await a.get('artwork-generate').onclick();
+ assert.equal(a.client.at(-1).prompt,polished);
  a.get('artwork-model').value='z-image';a.get('artwork-model').onchange();
  await a.get('artwork-generate').onclick();await flush();
  assert.deepEqual(a.client.map(x=>x.operation),['image-models','image-generate','image-generate']);
@@ -87,10 +98,14 @@ test('artwork UI keeps both generated versions across refresh and isolates accou
  assert.deepEqual(a.get('artwork-versions').children.map(b=>b.textContent),['Version 1','Version 2']);
  const reopen=makeBrowser(emails[0],'https://example.test/media.html?concept=air-lantern');await flush();
  assert.equal(reopen.get('artwork-versions').children.length,2);
+ assert.match(reopen.get('artwork-prompt-preview').textContent,/Production polish/);
  assert.equal(reopen.get('artwork-preview').hidden,false);
  reopen.get('artwork-versions').children[0].onclick();assert.match(reopen.get('artwork-status').textContent,/Version 1 selected/);
  const b=makeBrowser(emails[1],'https://example.test/media.html?concept=air-lantern');await flush();
  assert.equal(b.get('artwork-versions').children.length,0);
+ assert.doesNotMatch(b.get('artwork-prompt-preview').textContent,/Production polish/);
+ const empty=makeBrowser('owner-d','https://example.test/media.html');await flush();
+ assert.equal(empty.get('artwork-enhance').disabled,true);
  const changed=makeBrowser('owner-c','https://example.test/media.html?concept=air-lantern',{priceChanges:true});
  await flush();await changed.get('artwork-generate').onclick();
  assert.deepEqual(changed.client.map(x=>x.operation),['image-models','image-generate','image-models']);
@@ -188,4 +203,23 @@ test('concept-first render instructions retain identifying features, category an
  assert.match(troop,/one original troop/);assert.match(troop,/head to toes/);assert.match(troop,/Front orthographic/);assert.match(troop,/warm ivory/);assert.doesNotMatch(troop,/stone rim/);
  const spell=compose('Corked crystal vessel',{name:'Sleep Spell',category:'Spell'},'launch','village',false);
  assert.match(spell,/single object at inventory scale/);
+});
+
+
+test('enhancement is optional, keeps long briefs intact relative to base and preserves the required layout and background',()=>{
+ const source=require('node:fs').readFileSync('public/media-artwork.mjs','utf8');
+ const compose=require('node:vm').runInNewContext(source.slice(source.indexOf('function promptPart('),source.indexOf('function renderPrompt('))+';gamePrompt');
+ for(const [category,pattern] of [['Troop',/Separate limbs/],['Spell',/dominant shape/],['Building',/roof, body and footprint/]]){
+  const entry={name:'Custom concept',category,mechanic:'Triggers after a short delay.'};
+  const p=compose('Painted oak, violet cloth and copper',entry,'turnaround','rear',true,true);
+  assert.match(p,pattern);
+  assert.match(p,/Painted oak, violet cloth and copper/);
+  assert.match(p,/four angles aligned to one baseline/);
+  assert.match(p,/#FF00FF/);
+  const long='Painted oak, violet cloth and copper. '.repeat(50);
+  const enhanced=compose(long,entry,'turnaround','rear',true,true);
+  const base=compose(long,entry,'turnaround','rear',true);
+  assert.ok(enhanced.length<=1400);
+  assert.equal(enhanced.replace(/Production polish: .*?(?=No lettering)/,''),base);
+ }
 });
