@@ -300,7 +300,7 @@ export function compileProviderPrompt(brief, spec, options = {}) {
 
  const enhanced = enhancePrompt(brief, spec, enhanceMode);
  return {
-  positive: `${enhanced} No text, logos, or watermarks.`.slice(0, 1350),
+  positive: `${enhanced} No text, logos, or watermarks.`.slice(0, 900),
   negative: spec.constraints.avoid
  };
 }
