@@ -107,7 +107,10 @@ async function refreshAccount() {
    $('header-user-label').textContent = 'Guest';
    $('header-auth-btn').textContent = 'Sign in';
    $('create-account-badge').textContent = 'Guest mode (local projects · sign in for cloud keys)';
-   $('s-account-info').textContent = 'Not signed in. Sign in with GitHub, Google, or email to use your encrypted API key vault.';
+   const failedSignIn = new URLSearchParams(location.search).get('signin') === 'failed';
+   $('s-account-info').textContent = failedSignIn
+    ? 'Sign-in could not complete. If testing locally, add http://localhost:3000/api/account?op=callback to Supabase Redirect URLs.'
+    : 'Not signed in. Sign in with GitHub, Google, or email to use your encrypted API key vault.';
    $('s-signout-btn').hidden = true;
    $('s-google-btn').hidden = !data.googleSignIn;
    $('s-saved-keys').textContent = '';
