@@ -1,0 +1,822 @@
+// Builder's Sketchbook 2.0 — Unified Studio Controller
+import {
+ CONTENT_TYPES, THEME_PALETTES, LIGHTING_PRESETS, POSE_LIBRARY,
+ CAMERA_ANGLES, FRAMING_PRESETS, COMPOSITION_PRESETS,
+ buildVisualSpec, enhancePrompt, compileProviderPrompt
+} from './art-direction.mjs';
+import { createPoseMannequin } from './pose-mannequin.mjs';
+import { createProjectStore } from './project-store.mjs';
+import { applyAdjustments } from './image-editor.mjs';
+import { PUBLISH_FORMATS, renderPublishCanvas, buildZipBlob } from './publish-studio.mjs';
+import { parseTimedScript, getSupportedVideoMime, drawVideoFrame, exportCanvasGif } from './video-studio.mjs';
+import { checkComfyStatus, buildFluxComfyWorkflow, runComfyWorkflow } from './comfy-bridge.mjs';
+import { checkLocalGateway, generateLocalPack } from './local-gateway.mjs';
+
+const $ = id => document.getElementById(id);
+
+const EXAMPLES = {
+ emberfang: {
+  brief: 'Emberfang Barbarian troop skin inspired by volcanic materials, charcoal-black fabric, glowing orange ember seams and a fang-shaped belt charm. Cosmetic only.',
+  category: 'Troop skin', theme: 'Emberworks', pose: 'confident-stance'
+ },
+ observatory: {
+  brief: 'Magical Village Observatory built from rounded stone, dark timber, polished brass gears and a floating blue crystal telescope on a grassy tile.',
+  category: 'Building', theme: 'Moonvale', pose: 'neutral-standing'
+ },
+ moonvale: {
+  brief: 'Limited-time Moonvale lantern tree decoration with twisting indigo bark, glowing blue hanging lanterns and a carved pale stone base.',
+  category: 'Decoration', theme: 'Moonvale', pose: 'neutral-standing'
+ },
+ courier: {
+  brief: 'Original cheerful village courier troop with an oversized leather backpack, a copper bell and a confident running pose.',
+  category: 'Troop', theme: 'Verdant Reach', pose: 'running'
+ }
+};
+
+const FANKIT_REFS = [
+ ['coc-ref-ricochet.png', 'Ricochet Cannon'],
+ ['coc-ref-multi-archer.png', 'Multi-Archer Tower'],
+ ['coc-ref-blacksmith.png', 'Blacksmith'],
+ ['coc-ref-dragon.png', 'Dragon'],
+ ['coc-ref-root.png', 'Root Rider'],
+ ['coc-ref-queen.png', 'Archer Queen'],
+ ['coc-ref-warden.png', 'Grand Warden'],
+ ['coc-ref-winter-warden.png', 'Winter Warden']
+];
+
+const state = {
+ user: null,
+ keys: [],
+ activeProjectId: null,
+ currentPack: null,
+ currentImageUrl: null,
+ referenceDataUrl: null,
+ promptBeforeEnhance: null,
+ selectedPose: 'confident-stance',
+ videoMode: 'motion',
+ videoImage: null,
+ videoPlaying: false,
+ videoRaf: 0,
+ mannequin: null
+};
+
+const store = createProjectStore(() => state.user?.id || 'guest');
+
+// ---------- NAVIGATION ----------
+const VIEWS = ['create', 'projects', 'media', 'video', 'publish', 'library', 'settings'];
+function switchView(view) {
+ const target = VIEWS.includes(view) ? view : 'create';
+ for (const v of VIEWS) {
+  const sec = $('view-' + v);
+  if (sec) sec.hidden = v !== target;
+ }
+ for (const btn of document.querySelectorAll('.nav-tab')) {
+  btn.setAttribute('aria-current', String(btn.dataset.view === target));
+ }
+ if (location.hash !== '#' + target) history.replaceState(null, '', '#' + target);
+ if (target === 'projects') renderProjects();
+ if (target === 'library') renderLibrary();
+ if (target === 'publish') renderPublishPreview();
+ if (target === 'video') renderVideoPreview(0);
+ if (target === 'media' && !state.mannequin) initMannequin();
+}
+
+for (const btn of document.querySelectorAll('.nav-tab')) {
+ btn.addEventListener('click', () => switchView(btn.dataset.view));
+}
+
+// ---------- ACCOUNT & SETTINGS ----------
+async function refreshAccount() {
+ try {
+  const res = await fetch('/api/account', { cache: 'no-store', credentials: 'same-origin' });
+  const data = await res.json();
+  if (data.signedIn) {
+   state.user = data.user;
+   state.keys = data.keys || [];
+   $('header-user-label').textContent = data.user.display;
+   $('header-auth-btn').textContent = 'Account';
+   $('create-account-badge').textContent = 'Signed in as ' + data.user.display;
+   $('s-account-info').textContent = `Signed in as ${data.user.display}.`;
+   $('s-signout-btn').hidden = false;
+   $('s-saved-keys').textContent = state.keys.length
+    ? 'Saved encrypted keys: ' + state.keys.map(k => k.provider).join(', ')
+    : 'No encrypted provider keys saved yet.';
+  } else {
+   state.user = null;
+   state.keys = [];
+   $('header-user-label').textContent = 'Guest';
+   $('header-auth-btn').textContent = 'Sign in';
+   $('create-account-badge').textContent = 'Guest mode (local projects · sign in for cloud keys)';
+   $('s-account-info').textContent = 'Not signed in. Sign in with GitHub, Google, or email to use your encrypted API key vault.';
+   $('s-signout-btn').hidden = true;
+   $('s-google-btn').hidden = !data.googleSignIn;
+   $('s-saved-keys').textContent = '';
+  }
+ } catch {
+  $('create-account-badge').textContent = 'Offline / local mode';
+ }
+ $('nav-proj-count').textContent = String(store.readProjects().length);
+}
+
+$('header-auth-btn').addEventListener('click', () => switchView('settings'));
+$('s-open-email').addEventListener('click', () => $('email-dialog').showModal());
+$('email-dialog-close').addEventListener('click', () => $('email-dialog').close());
+$('email-form').addEventListener('submit', async e => {
+ e.preventDefault();
+ $('e-status').textContent = 'Signing in…';
+ try {
+  const r = await fetch('/api/account?op=email-login', {
+   method: 'POST',
+   headers: { 'Content-Type': 'application/json' },
+   body: JSON.stringify({ email: $('e-email').value, password: $('e-pass').value })
+  });
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || 'Sign-in failed.');
+  $('email-dialog').close();
+  await refreshAccount();
+ } catch (err) {
+  $('e-status').textContent = err.message;
+ }
+});
+
+$('s-signout-btn').addEventListener('click', async () => {
+ await fetch('/api/account?op=logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+ await refreshAccount();
+});
+
+$('s-save-key').addEventListener('click', async () => {
+ const provider = $('s-key-provider').value;
+ const key = $('s-key-value').value.trim();
+ $('s-key-status').textContent = 'Encrypting & saving…';
+ try {
+  const r = await fetch('/api/keys', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ provider, key }) });
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || 'Could not save key.');
+  $('s-key-value').value = '';
+  $('s-key-status').textContent = 'Saved encrypted key for ' + provider + '.';
+  await refreshAccount();
+ } catch (err) {
+  $('s-key-status').textContent = err.message;
+ }
+});
+
+$('s-del-key').addEventListener('click', async () => {
+ const provider = $('s-key-provider').value;
+ const r = await fetch('/api/keys', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ provider }) });
+ const d = await r.json();
+ $('s-key-status').textContent = r.ok ? 'Removed key for ' + provider + '.' : (d.error || 'Could not remove key.');
+ await refreshAccount();
+});
+
+$('s-test-fl').addEventListener('click', async () => {
+ $('s-fl-status').textContent = 'Testing local FreeLLMAPI…';
+ try {
+  const route = await checkLocalGateway($('s-fl-url').value, $('s-fl-key').value, $('s-fl-chain').value);
+  $('s-fl-status').textContent = 'Connected! Verified route: ' + route;
+ } catch (err) {
+  $('s-fl-status').textContent = err.message;
+ }
+});
+
+$('s-test-comfy').addEventListener('click', async () => {
+ $('s-comfy-status').textContent = 'Checking local ComfyUI…';
+ const res = await checkComfyStatus($('s-comfy-url').value);
+ $('s-comfy-status').textContent = res.available ? 'ComfyUI connected at ' + res.origin : res.reason;
+});
+
+// ---------- CREATE WORKSPACE ----------
+for (const c of CONTENT_TYPES) $('c-category').add(new Option(c, c));
+
+for (const chip of document.querySelectorAll('[data-example]')) {
+ chip.addEventListener('click', () => {
+  const ex = EXAMPLES[chip.dataset.example];
+  if (!ex) return;
+  $('c-brief').value = ex.brief;
+  $('c-category').value = ex.category;
+  $('c-theme').value = ex.theme;
+  state.selectedPose = ex.pose;
+ });
+}
+
+function renderConceptPack(pack) {
+ state.currentPack = pack;
+ $('create-empty').hidden = true;
+ const grid = $('create-pack');
+ grid.hidden = false;
+ grid.innerHTML = '';
+
+ const header = document.createElement('div');
+ header.className = 'pack-section';
+ header.innerHTML = `<div class="pack-section-head"><div><p class="eyebrow">${pack.category} · ${pack.theme}</p><h2 style="margin:0;">${pack.name}</h2></div><div style="display:flex;gap:6px;"><button type="button" class="btn btn-sm btn-primary" id="pack-to-media">Open in Media Studio</button><button type="button" class="btn btn-sm" id="pack-to-video">Create Reel</button></div></div>`;
+ grid.append(header);
+
+ for (const [title, body] of (pack.sections || [])) {
+  const card = document.createElement('div');
+  card.className = 'pack-section';
+  const isVisual = /image prompt|storyboard|art direction/i.test(title);
+  card.innerHTML = `<div class="pack-section-head"><h3>${title}</h3>${isVisual ? '<button type="button" class="btn btn-sm pack-vis-btn">Visualize</button>' : '<button type="button" class="btn btn-sm btn-ghost pack-copy-btn">Copy</button>'}</div><div class="pack-body"></div>`;
+  card.querySelector('.pack-body').textContent = body;
+  const copyBtn = card.querySelector('.pack-copy-btn');
+  if (copyBtn) copyBtn.onclick = () => { navigator.clipboard?.writeText(body); copyBtn.textContent = 'Copied'; };
+  const visBtn = card.querySelector('.pack-vis-btn');
+  if (visBtn) visBtn.onclick = () => sendConceptToMedia(pack.visual || body, pack);
+  grid.append(card);
+ }
+
+ header.querySelector('#pack-to-media').onclick = () => sendConceptToMedia(pack.visual || $('c-brief').value, pack);
+ header.querySelector('#pack-to-video').onclick = () => {
+  $('v-title').value = pack.name;
+  const scriptSec = (pack.sections || []).find(([t]) => /script/i.test(t));
+  if (scriptSec) $('v-script').value = scriptSec[1];
+  $('v-theme').value = THEME_PALETTES[pack.theme] ? pack.theme : 'Emberworks';
+  switchView('video');
+ };
+}
+
+function sendConceptToMedia(briefText, pack = null) {
+ $('m-prompt').value = briefText || $('c-brief').value;
+ if (pack?.theme && THEME_PALETTES[pack.theme]) $('m-theme').value = pack.theme;
+ updateArtDirection();
+ switchView('media');
+}
+
+$('c-send-media').addEventListener('click', () => sendConceptToMedia($('c-brief').value));
+
+$('create-form').addEventListener('submit', async e => {
+ e.preventDefault();
+ const brief = $('c-brief').value.trim();
+ if (!brief && $('c-mode').value !== 'surprise') {
+  $('c-status').textContent = 'Enter a concept idea first, or pick Surprise me.';
+  return;
+ }
+ const provider = $('c-provider').value;
+ const status = $('c-status');
+ status.textContent = 'Developing concept pack…';
+ $('c-submit').disabled = true;
+
+ try {
+  const payload = {
+   provider,
+   category: $('c-category').value,
+   theme: $('c-theme').value,
+   brief: `[Mode: ${$('c-mode').value} | Reel: ${$('c-duration').value}s | Tone: ${$('c-tone').value} | Language: ${$('c-lang').value}] ${brief}`.slice(0, 350),
+   freeConfirmed: true
+  };
+  let pack;
+  if (provider === 'freellmapi' && $('s-fl-key').value.trim()) {
+   pack = await generateLocalPack($('s-fl-url').value, $('s-fl-key').value.trim(), { ...payload, chain: $('s-fl-chain').value });
+  } else {
+   const r = await fetch('/api/concept', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+   const d = await r.json();
+   if (!r.ok) throw new Error(d.error || 'Generation failed.');
+   pack = d.pack;
+  }
+  const spec = buildVisualSpec({ brief: pack.visual || brief, contentType: pack.category, theme: pack.theme, projectName: pack.name });
+  const saved = store.saveProject({ id: state.activeProjectId, name: pack.name, brief, pack, spec, status: 'In production' });
+  state.activeProjectId = saved.id;
+  $('m-project-pill').textContent = 'Project: ' + saved.name;
+  $('nav-proj-count').textContent = String(store.readProjects().length);
+  renderConceptPack(pack);
+  $('p-title').value = pack.name;
+  const ig = (pack.sections || []).find(([t]) => /instagram/i.test(t));
+  if (ig) $('p-caption').value = ig[1];
+  status.textContent = pack.partial ? 'Concept saved (partial response recovered).' : 'Concept pack generated & auto-saved.';
+ } catch (err) {
+  status.textContent = err.message;
+ } finally {
+  $('c-submit').disabled = false;
+ }
+});
+
+// ---------- MEDIA STUDIO ----------
+function populateMediaControls() {
+ const pills = $('m-pose-pills');
+ pills.innerHTML = '';
+ for (const p of POSE_LIBRARY) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'pose-pill';
+  b.textContent = p.label;
+  b.title = p.summary;
+  b.dataset.pose = p.id;
+  b.setAttribute('aria-pressed', String(p.id === state.selectedPose));
+  b.onclick = () => {
+   state.selectedPose = p.id;
+   for (const el of pills.children) el.setAttribute('aria-pressed', String(el.dataset.pose === p.id));
+   if (state.mannequin) state.mannequin.setPose(p.joints);
+   updateArtDirection();
+  };
+  pills.append(b);
+ }
+
+ $('m-camera').add(new Option('Auto · Art director', 'auto'));
+ for (const [k, v] of Object.entries(CAMERA_ANGLES)) $('m-camera').add(new Option(v.label, k));
+ $('m-framing').add(new Option('Auto', 'auto'));
+ for (const [k, v] of Object.entries(FRAMING_PRESETS)) $('m-framing').add(new Option(v.label, k));
+ $('m-comp').add(new Option('Auto', 'auto'));
+ for (const [k, v] of Object.entries(COMPOSITION_PRESETS)) $('m-comp').add(new Option(v.label, k));
+ $('m-lighting').add(new Option('Auto · Match theme', 'auto'));
+ for (const [k, v] of Object.entries(LIGHTING_PRESETS)) $('m-lighting').add(new Option(v.label, k));
+}
+
+function initMannequin() {
+ state.mannequin = createPoseMannequin($('m-mannequin-box'));
+ const p = POSE_LIBRARY.find(x => x.id === state.selectedPose);
+ if (state.mannequin && p) state.mannequin.setPose(p.joints);
+}
+
+function updateArtDirection() {
+ const brief = $('m-prompt').value.trim();
+ const spec = buildVisualSpec({
+  brief,
+  workflow: $('m-workflow').value,
+  theme: $('m-theme').value,
+  pose: state.selectedPose,
+  cameraAngle: $('m-camera').value === 'auto' ? undefined : $('m-camera').value,
+  framing: $('m-framing').value === 'auto' ? undefined : $('m-framing').value,
+  composition: $('m-comp').value === 'auto' ? undefined : $('m-comp').value,
+  lighting: $('m-lighting').value === 'auto' ? undefined : $('m-lighting').value,
+  background: $('m-bg').value || undefined,
+  avoid: $('m-avoid').value || undefined
+ });
+ const compiled = compileProviderPrompt(brief, spec, {
+  provider: state.referenceDataUrl ? 'kontext' : 'flux',
+  enhanceMode: $('m-enhance-mode').value,
+  hasReference: Boolean(state.referenceDataUrl),
+  referenceRole: $('m-ref-role').value
+ });
+ $('m-compiled-preview').textContent = compiled.positive || 'Enter a concept brief to compile art-direction instructions.';
+ $('m-spec-json').textContent = JSON.stringify(spec, null, 2);
+
+ const swatches = $('m-swatches');
+ swatches.innerHTML = '';
+ for (const hex of [spec.palette.primary, spec.palette.secondary, spec.palette.accent, spec.palette.highlight, spec.palette.shadow]) {
+  const s = document.createElement('span');
+  s.className = 'swatch';
+  s.style.background = hex;
+  s.title = hex;
+  swatches.append(s);
+ }
+ if (state.mannequin && spec.camera) {
+  state.mannequin.setCameraAngle(spec.camera.pitch, spec.camera.yaw);
+ }
+ return { spec, compiled };
+}
+
+for (const id of ['m-prompt', 'm-workflow', 'm-theme', 'm-camera', 'm-framing', 'm-comp', 'm-lighting', 'm-bg', 'm-avoid', 'm-enhance-mode', 'm-ref-role']) {
+ $(id).addEventListener('input', updateArtDirection);
+ $(id).addEventListener('change', updateArtDirection);
+}
+
+$('m-load-ember').addEventListener('click', () => {
+ $('m-prompt').value = EXAMPLES.emberfang.brief;
+ $('m-theme').value = 'Emberworks';
+ state.selectedPose = 'confident-stance';
+ updateArtDirection();
+});
+
+$('m-enhance-btn').addEventListener('click', () => {
+ const brief = $('m-prompt').value.trim();
+ if (!brief) return;
+ state.promptBeforeEnhance = brief;
+ const { spec } = updateArtDirection();
+ $('m-prompt').value = enhancePrompt(brief, spec, $('m-enhance-mode').value).slice(0, 1400);
+ $('m-undo-prompt').hidden = false;
+ updateArtDirection();
+});
+
+$('m-undo-prompt').addEventListener('click', () => {
+ if (state.promptBeforeEnhance !== null) {
+  $('m-prompt').value = state.promptBeforeEnhance;
+  state.promptBeforeEnhance = null;
+  $('m-undo-prompt').hidden = true;
+  updateArtDirection();
+ }
+});
+
+$('m-copy-prompt').addEventListener('click', () => {
+ navigator.clipboard?.writeText($('m-compiled-preview').textContent);
+ $('m-copy-prompt').textContent = 'Copied';
+});
+
+$('m-ref-file').addEventListener('change', e => {
+ const file = e.target.files?.[0];
+ if (!file) return;
+ const reader = new FileReader();
+ reader.onload = () => {
+  state.referenceDataUrl = reader.result;
+  $('m-ref-thumb').src = reader.result;
+  $('m-ref-preview-wrap').hidden = false;
+  updateArtDirection();
+ };
+ reader.readAsDataURL(file);
+});
+
+$('m-ref-clear').addEventListener('click', () => {
+ state.referenceDataUrl = null;
+ $('m-ref-file').value = '';
+ $('m-ref-preview-wrap').hidden = true;
+ updateArtDirection();
+});
+
+async function loadImageCatalog() {
+ const sel = $('m-model');
+ try {
+  const r = await fetch('/api/concept', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ operation: 'image-models' }) });
+  const { models } = await r.json();
+  sel.innerHTML = '';
+  for (const m of (models || [])) {
+   if (!m.enabled || !m.preset) continue;
+   const label = `${m.name} (${m.credits} Pollen${m.supportsImageInput ? ' · Ref OK' : ''})`;
+   sel.add(new Option(label, m.preset));
+  }
+  sel.add(new Option('Local ComfyUI (127.0.0.1:8188 · Free)', 'comfyui'));
+  if ([...sel.options].some(o => o.value === 'detail')) sel.value = 'detail';
+  $('m-model-note').textContent = 'Pollinations Quest-only limits enforced. Local ComfyUI runs free on your GPU.';
+ } catch {
+  sel.innerHTML = '<option value="comfyui">Local ComfyUI (127.0.0.1:8188)</option>';
+ }
+}
+
+function showPreviewImage(url) {
+ state.currentImageUrl = url;
+ $('m-empty-stage').hidden = true;
+ $('m-preview-img').src = url;
+ $('m-preview-img').hidden = false;
+ $('m-download-btn').disabled = false;
+ $('m-toggle-edit').disabled = false;
+ $('m-to-video').disabled = false;
+ $('m-to-publish').disabled = false;
+}
+
+async function refreshHistory() {
+ const assets = await store.listAssets(state.activeProjectId);
+ $('m-history-count').textContent = `${assets.length} versions`;
+ const strip = $('m-history-strip');
+ strip.innerHTML = '';
+ for (const a of assets.slice(0, 20)) {
+  const src = a.dataUrl || (a.blob ? URL.createObjectURL(a.blob) : '');
+  if (!src) continue;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'history-thumb' + (src === state.currentImageUrl ? ' active' : '');
+  btn.innerHTML = `<img src="${src}" alt="Version">`;
+  btn.onclick = () => showPreviewImage(src);
+  strip.append(btn);
+ }
+}
+
+$('m-generate-btn').addEventListener('click', async () => {
+ const brief = $('m-prompt').value.trim();
+ if (!brief) { $('m-status').textContent = 'Enter a concept brief first.'; return; }
+ const { spec, compiled } = updateArtDirection();
+ const preset = $('m-model').value;
+ const ratio = $('m-workflow').value === 'turnaround' ? 'landscape' : $('m-ratio').value;
+
+ $('m-generate-btn').disabled = true;
+ $('m-status').textContent = 'Generating artwork…';
+
+ try {
+  let blob;
+  if (preset === 'comfyui') {
+   const wf = buildFluxComfyWorkflow({ positive: compiled.positive, negative: compiled.negative });
+   const out = await runComfyWorkflow($('s-comfy-url').value, wf);
+   blob = out.blob;
+  } else {
+   const quoteRes = await fetch('/api/concept', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ operation: 'image-quote', frame: ratio, preset })
+   });
+   const quote = await quoteRes.json();
+   if (!quoteRes.ok) throw new Error(quote.error || 'Could not verify Quest quote.');
+
+   const genRes = await fetch('/api/concept', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+     operation: 'image-generate',
+     frame: ratio,
+     preset,
+     maxCredits: quote.credits,
+     prompt: compiled.positive,
+     referenceImage: state.referenceDataUrl || undefined
+    })
+   });
+   if (!genRes.ok) {
+    const err = await genRes.json().catch(() => ({}));
+    throw new Error(err.error || 'Image generation failed.');
+   }
+   blob = await genRes.blob();
+  }
+
+  const url = URL.createObjectURL(blob);
+  showPreviewImage(url);
+  await store.saveAsset({ projectId: state.activeProjectId, blob, kind: 'generated', prompt: compiled.positive, model: preset, spec });
+  await refreshHistory();
+  $('m-status').textContent = 'Artwork generated and saved to history.';
+ } catch (err) {
+  $('m-status').textContent = err.message;
+ } finally {
+  $('m-generate-btn').disabled = false;
+ }
+});
+
+$('m-import-file').addEventListener('change', async e => {
+ const file = e.target.files?.[0];
+ if (!file) return;
+ const url = URL.createObjectURL(file);
+ showPreviewImage(url);
+ await store.saveAsset({ projectId: state.activeProjectId, blob: file, kind: 'imported', prompt: 'Imported artwork' });
+ await refreshHistory();
+});
+
+$('m-download-btn').addEventListener('click', () => {
+ if (!state.currentImageUrl) return;
+ const a = document.createElement('a');
+ a.href = state.currentImageUrl;
+ a.download = 'sketchbook-concept.png';
+ a.click();
+});
+
+$('m-preview-img').addEventListener('click', () => {
+ if (!state.currentImageUrl) return;
+ $('zoom-img').src = state.currentImageUrl;
+ $('zoom-dialog').showModal();
+});
+$('zoom-close').addEventListener('click', () => $('zoom-dialog').close());
+
+// Browser Image Editor
+$('m-toggle-edit').addEventListener('click', () => { $('m-editor-panel').hidden = !$('m-editor-panel').hidden; });
+$('m-editor-close').addEventListener('click', () => { $('m-editor-panel').hidden = true; });
+for (const [id, lbl] of [['ed-bright', 'ed-bright-val'], ['ed-contrast', 'ed-contrast-val'], ['ed-sat', 'ed-sat-val']]) {
+ $(id).addEventListener('input', () => { $(lbl).textContent = $(id).value; });
+}
+$('ed-reset').addEventListener('click', () => {
+ $('ed-bright').value = $('ed-contrast').value = $('ed-sat').value = 100;
+ $('ed-bright-val').textContent = $('ed-contrast-val').textContent = $('ed-sat-val').textContent = '100';
+ $('ed-crop').value = 'original';
+ $('ed-matte').checked = false;
+});
+$('ed-apply').addEventListener('click', async () => {
+ if (!state.currentImageUrl) return;
+ const res = await applyAdjustments(state.currentImageUrl, {
+  brightness: Number($('ed-bright').value),
+  contrast: Number($('ed-contrast').value),
+  saturate: Number($('ed-sat').value),
+  cropRatio: $('ed-crop').value,
+  removeBackdrop: $('ed-matte').checked
+ });
+ showPreviewImage(res.dataUrl);
+ await store.saveAsset({ projectId: state.activeProjectId, blob: res.blob, kind: 'edited', prompt: 'Local browser edit' });
+ await refreshHistory();
+ $('m-status').textContent = 'Edited image saved as new version.';
+});
+
+// Handoff from Media Studio to Video / Publish
+$('m-to-video').addEventListener('click', () => {
+ const img = new Image();
+ img.onload = () => { state.videoImage = img; switchView('video'); };
+ img.src = state.currentImageUrl;
+});
+$('m-to-publish').addEventListener('click', () => switchView('publish'));
+
+// ---------- VIDEO STUDIO ----------
+for (const btn of document.querySelectorAll('[data-vmode]')) {
+ btn.addEventListener('click', () => {
+  state.videoMode = btn.dataset.vmode;
+  for (const b of document.querySelectorAll('[data-vmode]')) b.setAttribute('aria-pressed', String(b === btn));
+  $('v-ai-notice').hidden = state.videoMode !== 'ai';
+  $('v-3d-controls').hidden = state.videoMode !== '3d';
+  $('v-motion-controls').hidden = state.videoMode !== 'motion';
+  renderVideoPreview(Number($('v-scrubber').value));
+ });
+}
+
+$('v-check-comfy').addEventListener('click', async () => {
+ const res = await checkComfyStatus($('s-comfy-url').value);
+ $('v-comfy-status').textContent = res.available ? 'Local ComfyUI ready for Wan 2.1 / LTX-Video!' : res.reason;
+});
+
+$('v-use-current').addEventListener('click', () => {
+ if (!state.currentImageUrl) { $('v-status').textContent = 'Generate or import an image in Media Studio first.'; return; }
+ const img = new Image();
+ img.onload = () => { state.videoImage = img; renderVideoPreview(0); };
+ img.src = state.currentImageUrl;
+});
+
+$('v-img-file').addEventListener('change', e => {
+ const file = e.target.files?.[0];
+ if (!file) return;
+ const img = new Image();
+ img.onload = () => { state.videoImage = img; renderVideoPreview(0); };
+ img.src = URL.createObjectURL(file);
+});
+
+function renderVideoPreview(t = 0) {
+ let beats = [];
+ try { beats = parseTimedScript($('v-script').value); $('v-status').textContent = ''; } catch (err) { $('v-status').textContent = err.message; }
+ const total = beats.at(-1)?.end || 12;
+ $('v-scrubber').max = String(total);
+ $('v-scrubber').value = String(t);
+ $('v-clock').textContent = `${t.toFixed(1)}s / ${total.toFixed(1)}s`;
+ drawVideoFrame($('v-canvas'), {
+  mode: state.videoMode === '3d' ? '3d' : 'motion',
+  subject: $('v-3d-subject').value,
+  image: state.videoImage,
+  title: $('v-title').value,
+  beats,
+  time: t,
+  total,
+  theme: $('v-theme').value,
+  angleDeg: Number($('v-3d-angle').value),
+  cameraMotion: $('v-cam-motion').value
+ });
+}
+
+for (const id of ['v-title', 'v-script', 'v-theme', 'v-3d-subject', 'v-3d-angle', 'v-cam-motion']) {
+ $(id).addEventListener('input', () => renderVideoPreview(Number($('v-scrubber').value)));
+}
+$('v-scrubber').addEventListener('input', () => renderVideoPreview(Number($('v-scrubber').value)));
+
+$('v-preview-btn').addEventListener('click', () => {
+ if (state.videoPlaying) {
+  state.videoPlaying = false;
+  cancelAnimationFrame(state.videoRaf);
+  $('v-preview-btn').textContent = 'Preview';
+  return;
+ }
+ state.videoPlaying = true;
+ $('v-preview-btn').textContent = 'Pause';
+ const start = performance.now();
+ const total = Number($('v-scrubber').max) || 12;
+ function step(now) {
+  if (!state.videoPlaying) return;
+  const t = ((now - start) / 1000) % total;
+  renderVideoPreview(t);
+  state.videoRaf = requestAnimationFrame(step);
+ }
+ state.videoRaf = requestAnimationFrame(step);
+});
+
+$('v-gif-btn').addEventListener('click', async () => {
+ $('v-status').textContent = 'Encoding animated GIF…';
+ const blob = await exportCanvasGif($('v-canvas'), t => renderVideoPreview(t), 4, 10);
+ const url = URL.createObjectURL(blob);
+ $('v-download-link').href = url;
+ $('v-download-link').download = 'sketchbook-reel.gif';
+ $('v-download-link').textContent = 'Download GIF';
+ $('v-download-link').hidden = false;
+ $('v-status').textContent = 'GIF ready!';
+});
+
+$('v-export-btn').addEventListener('click', () => {
+ const mime = getSupportedVideoMime();
+ if (!mime) { $('v-status').textContent = 'MediaRecorder video export is not supported in this browser.'; return; }
+ const total = Number($('v-scrubber').max) || 12;
+ const stream = $('v-canvas').captureStream(24);
+ const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 4500000 });
+ const chunks = [];
+ rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+ rec.onstop = () => {
+  const blob = new Blob(chunks, { type: mime });
+  const url = URL.createObjectURL(blob);
+  $('v-download-link').href = url;
+  $('v-download-link').download = 'sketchbook-reel.' + (mime.includes('mp4') ? 'mp4' : 'webm');
+  $('v-download-link').textContent = 'Download Video';
+  $('v-download-link').hidden = false;
+  $('v-status').textContent = 'Video export complete!';
+ };
+ $('v-status').textContent = 'Recording video… keep this tab visible.';
+ rec.start();
+ const start = performance.now();
+ function tick(now) {
+  const t = (now - start) / 1000;
+  if (t >= total) { rec.stop(); return; }
+  renderVideoPreview(t);
+  requestAnimationFrame(tick);
+ }
+ requestAnimationFrame(tick);
+});
+
+// ---------- PUBLISH STUDIO ----------
+for (const fmt of PUBLISH_FORMATS) $('p-format').add(new Option(`${fmt.label} · ${fmt.width}×${fmt.height}`, fmt.id));
+
+function renderPublishPreview() {
+ const opts = {
+  formatId: $('p-format').value,
+  title: $('p-title').value,
+  tagline: $('p-tagline').value,
+  handle: $('p-handle').value,
+  category: state.currentPack?.category || 'FAN CONCEPT',
+  showSafeZones: $('p-safe-zones').checked
+ };
+ if (state.currentImageUrl) {
+  const img = new Image();
+  img.onload = () => renderPublishCanvas($('p-canvas'), img, opts);
+  img.src = state.currentImageUrl;
+ } else {
+  renderPublishCanvas($('p-canvas'), null, opts);
+ }
+}
+for (const id of ['p-format', 'p-title', 'p-tagline', 'p-handle', 'p-safe-zones']) {
+ $(id).addEventListener('input', renderPublishPreview);
+ $(id).addEventListener('change', renderPublishPreview);
+}
+$('p-download-one').addEventListener('click', () => {
+ const a = document.createElement('a');
+ a.download = ($('p-title').value || 'concept') + '-' + $('p-format').value + '.png';
+ a.href = $('p-canvas').toDataURL('image/png');
+ a.click();
+});
+$('p-download-zip').addEventListener('click', async () => {
+ $('p-status').textContent = 'Building batch ZIP across all 7 platform formats…';
+ const off = document.createElement('canvas');
+ let img = null;
+ if (state.currentImageUrl) {
+  img = await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.src = state.currentImageUrl; });
+ }
+ const files = [];
+ for (const fmt of PUBLISH_FORMATS) {
+  renderPublishCanvas(off, img, {
+   formatId: fmt.id,
+   title: $('p-title').value,
+   tagline: $('p-tagline').value,
+   handle: $('p-handle').value,
+   category: state.currentPack?.category || 'FAN CONCEPT',
+   showSafeZones: false
+  });
+  const blob = await new Promise(r => off.toBlob(r, 'image/png'));
+  files.push({ name: `${fmt.id}-${fmt.width}x${fmt.height}.png`, bytes: new Uint8Array(await blob.arrayBuffer()) });
+ }
+ if ($('p-caption').value.trim()) {
+  files.push({ name: 'social-caption.txt', bytes: new TextEncoder().encode($('p-caption').value) });
+ }
+ const zip = buildZipBlob(files);
+ const a = document.createElement('a');
+ a.href = URL.createObjectURL(zip);
+ a.download = ($('p-title').value || 'sketchbook-pack').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.zip';
+ a.click();
+ $('p-status').textContent = 'Batch ZIP downloaded!';
+});
+
+// ---------- PROJECTS & LIBRARY ----------
+function renderProjects() {
+ const grid = $('projects-grid');
+ const filter = $('proj-filter').value;
+ const projects = store.readProjects().filter(p => filter === 'all' || p.status === filter);
+ grid.innerHTML = '';
+ if (!projects.length) {
+  grid.innerHTML = '<div class="panel"><p class="muted">No saved projects yet. Create a concept in the Create tab to auto-save it here.</p></div>';
+  return;
+ }
+ for (const p of projects) {
+  const card = document.createElement('div');
+  card.className = 'project-card';
+  card.innerHTML = `<div class="project-card-body"><span class="eyebrow">${p.status} · ${p.pack?.category || 'Concept'}</span><strong style="font-size:15px;">${p.name}</strong><p class="muted" style="margin:0;font-size:12px;">${(p.brief || '').slice(0, 110)}</p><div style="display:flex;gap:6px;margin-top:auto;"><button type="button" class="btn btn-sm btn-primary" data-open>Open</button><button type="button" class="btn btn-sm" data-dup>Duplicate</button><button type="button" class="btn btn-sm btn-ghost" data-del>Delete</button></div></div>`;
+  card.querySelector('[data-open]').onclick = () => {
+   state.activeProjectId = p.id;
+   $('m-project-pill').textContent = 'Project: ' + p.name;
+   if (p.pack) renderConceptPack(p.pack);
+   $('c-brief').value = p.brief || '';
+   switchView('create');
+  };
+  card.querySelector('[data-dup]').onclick = () => { store.duplicateProject(p.id); renderProjects(); };
+  card.querySelector('[data-del]').onclick = () => { store.deleteProject(p.id); renderProjects(); };
+  grid.append(card);
+ }
+}
+$('proj-filter').addEventListener('change', renderProjects);
+$('proj-new').addEventListener('click', () => { state.activeProjectId = null; switchView('create'); });
+
+async function renderLibrary() {
+ const libGrid = $('lib-assets-grid');
+ const assets = await store.listAssets(null);
+ libGrid.innerHTML = assets.length ? '' : '<p class="muted">No generated assets yet.</p>';
+ for (const a of assets.slice(0, 24)) {
+  const src = a.dataUrl || (a.blob ? URL.createObjectURL(a.blob) : '');
+  if (!src) continue;
+  const card = document.createElement('div');
+  card.className = 'project-card';
+  card.innerHTML = `<img src="${src}" alt="Asset"><div class="project-card-body"><span class="eyebrow">${a.kind}</span><button type="button" class="btn btn-sm">Open in Media Studio</button></div>`;
+  card.querySelector('button').onclick = () => { showPreviewImage(src); switchView('media'); };
+  libGrid.append(card);
+ }
+
+ const fk = $('lib-fankit-grid');
+ if (!fk.children.length) {
+  for (const [file, label] of FANKIT_REFS) {
+   const card = document.createElement('div');
+   card.className = 'project-card';
+   card.innerHTML = `<img src="${file}" alt="${label}" style="object-fit:contain;padding:8px;"><div class="project-card-body"><strong style="font-size:12px;">${label}</strong><span class="muted" style="font-size:10px;">Official Fan Kit © Supercell</span></div>`;
+   fk.append(card);
+  }
+ }
+}
+
+// ---------- INIT ----------
+populateMediaControls();
+updateArtDirection();
+loadImageCatalog();
+refreshAccount();
+refreshHistory();
+const initialHash = location.hash.replace('#', '');
+if (VIEWS.includes(initialHash)) switchView(initialHash);

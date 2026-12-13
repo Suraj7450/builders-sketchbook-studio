@@ -1,209 +1,674 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Builder’s Sketchbook</title>
-<meta name="description" content="Create original Clash of Clans fan concepts for troops, spells, buildings and more. Build out mechanics, counterplay and ideas for your next video. Unofficial fan project.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Builder’s Sketchbook 2.0 · Fan Concept Studio</title>
+<meta name="description" content="Turn a Clash of Clans fan concept into art-directed 3D-style artwork, animated showcases, Reel scripts, and publishing-ready social packs. Unofficial fan project.">
 <link rel="canonical" href="https://builders-sketchbook.vercel.app/">
-<meta property="og:title" content="Builder’s Sketchbook">
-<meta property="og:description" content="Create original Clash of Clans fan concepts for troops, spells, buildings and more. Build out mechanics, counterplay and ideas for your next video. Unofficial fan project.">
-<meta property="og:site_name" content="Builder’s Sketchbook">
+<meta property="og:title" content="Builder’s Sketchbook 2.0">
+<meta property="og:description" content="Unofficial Clash of Clans fan-concept creation studio.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://builders-sketchbook.vercel.app/">
 <meta property="og:image" content="https://builders-sketchbook.vercel.app/sketchbook-preview.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Illustrated fantasy village from Builder’s Sketchbook">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="badge.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="media.css">
-<link rel="stylesheet" href="studio.css?v=1">
-<link rel="stylesheet" href="workshop.css?v=1">
-<style>.composer{display:grid;grid-template-columns:42% 1fr;gap:18px;align-items:center;padding:12px 0}.composer>*{min-width:0}.composer canvas{width:100%;border-radius:12px}
-@media(max-width:540px){.composer{grid-template-columns:1fr}.composer canvas{width:60%;max-width:200px;margin:auto}}</style><link rel="stylesheet" href="simple.css"></head>
-<body class="workbench-page">
-<a class="skip-link" href="#main-content">Skip to content</a>
-<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-<symbol id="i-hammer" viewBox="0 0 24 24"><path d="m15 12-8 9-4-4 9-8m-2-3 3-3a4 4 0 0 1 6 0l2 2-2 2 2 2-4 4-7-7Z"/></symbol>
-<symbol id="i-castle" viewBox="0 0 24 24"><path d="M3 21V7h3v3h4V4h4v6h4V7h3v14H3Zm7 0v-4a2 2 0 1 1 4 0v4"/></symbol>
-<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0 0 4h14M8 7h8m-8 4h6"/></symbol>
-<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
-<symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8L12 2Z"/></symbol>
-<symbol id="i-scroll" viewBox="0 0 24 24"><path d="M7 3h13a2 2 0 1 1 0 4H7m0-4a2 2 0 0 0-2 2v12m9 4H4a2 2 0 0 1 0-4h11v2a2 2 0 1 0 4 0V7M8 10h7m-7 3h5"/></symbol>
-<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
-<symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-12h-7l1-8Z"/></symbol>
-<symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6m-5 0v7l-6 9a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2l-6-9V3M7 15h10"/></symbol>
-<symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v5c0 5-3 8-8 10-5-2-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
-<symbol id="i-crown" viewBox="0 0 24 24"><path d="m3 7 4 4 5-6 5 6 4-4-2 11H5L3 7Z"/></symbol>
-<symbol id="i-mountain" viewBox="0 0 24 24"><path d="m2 19 7-11 4 6 3-4 6 9H2Zm5-8 2 2 2-2"/></symbol>
-<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></symbol>
-</svg>
-<header class="top"><div class="shell top-inner">
-<a class="brand" href="/" aria-label="Builder’s Sketchbook home"><img src="badge.png" alt="" width="44" height="44"><span>Builder’s Sketchbook<small>FAN CONCEPT STUDIO</small></span></a>
-<nav aria-label="Studio">
-<button type="button" data-page="create" aria-current="page"><svg><use href="#i-hammer"/></svg>Create</button>
-<button type="button" data-page="library"><svg><use href="#i-castle"/></svg>Game Library</button>
-<button type="button" data-page="drafts"><svg><use href="#i-book"/></svg>Drafts <span id="count">0</span></button>
-<a class="action media-nav" href="media.html"><svg><use href="#i-spark"/></svg>Media Studio</a>
-</nav>
-<div class="nav-auth">
-<button type="button" class="nav-sign-in" id="nav-login" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-user"/></svg> Sign in</button>
-<details class="nav-account" id="nav-account" hidden>
-<summary><svg aria-hidden="true"><use href="#i-user"/></svg><span>Account</span></summary>
-<div class="nav-account-menu">
-<button type="button" id="account-sign-out">Sign out</button>
-<p class="note" id="nav-account-status" role="status" hidden></p>
-</div>
-</details>
-</div>
-</div></header>
-<dialog class="login-dialog" id="login-dialog" aria-labelledby="login-title">
-<div class="login-card">
-<div class="login-illustration" aria-hidden="true"><div class="login-illustration-caption"><span class="eyebrow">THE WORKSHOP</span><strong>Every village<br>starts with a sketch.</strong></div></div>
-<div class="login-fields">
-<button type="button" class="login-close" id="close-login" aria-label="Close sign-in">×</button>
-<div class="login-brand"><img src="badge.png" alt="" width="48" height="48"><div><p class="eyebrow">BUILDER’S SKETCHBOOK</p><h2 id="login-title" tabindex="-1">Sign in to Sketchbook</h2></div></div>
-<p class="login-intro note" id="login-intro">Pick up your drafts and connect your providers.</p>
-<div class="login-modes" aria-label="Account action">
-<button type="button" id="mode-sign-in" aria-pressed="true">Sign in</button>
-<button type="button" id="mode-sign-up" aria-pressed="false">Create account</button>
-</div>
-<div class="login-providers">
-<a class="action secondary" id="account-sign-in" href="/api/account?op=login&amp;provider=github"><span class="provider-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.55.1.75-.24.75-.54v-2.07c-3.06.66-3.7-1.3-3.7-1.3-.5-1.28-1.22-1.62-1.22-1.62-1-.68.07-.67.07-.67 1.11.08 1.69 1.13 1.69 1.13.98 1.68 2.58 1.19 3.21.91.1-.71.39-1.19.7-1.46-2.45-.28-5.02-1.22-5.02-5.44 0-1.2.43-2.18 1.14-2.95-.12-.28-.5-1.4.1-2.91 0 0 .93-.3 3.05 1.13a10.67 10.67 0 0 1 5.56 0c2.11-1.43 3.04-1.13 3.04-1.13.61 1.51.23 2.63.11 2.91.71.77 1.14 1.75 1.14 2.95 0 4.23-2.58 5.16-5.04 5.43.4.35.75 1.02.75 2.06v3.02c0 .3.2.64.76.53A11.1 11.1 0 0 0 12 .9Z"/></svg></span>Continue with GitHub</a>
-<a class="action secondary" id="account-google" href="/api/account?op=login&amp;provider=google" hidden><span class="provider-mark google-mark" aria-hidden="true">G</span>Continue with Google</a>
-</div>
-<div class="login-divider"><span>or use email</span></div>
-<form id="email-auth-form">
-<label for="login-email">Email</label>
-<input id="login-email" type="email" name="email" autocomplete="username" placeholder="you@example.com" required maxlength="254">
-<label for="login-password">Password</label>
-<div class="login-password-row"><input id="login-password" type="password" name="password" autocomplete="current-password" required maxlength="128"><button id="login-password-toggle" type="button" aria-controls="login-password">Show<span class="visually-hidden"> password</span></button></div>
-<p class="note" id="email-auth-hint" hidden></p>
-<button class="primary" id="email-auth-submit" type="submit">Sign in with email</button>
-</form>
-<p id="login-status" role="status" aria-live="polite" hidden></p>
-<p class="note login-footer"><a href="privacy.html">Privacy and API keys</a></p>
-</div></div>
+<link rel="icon" href="badge.png">
+<link rel="stylesheet" href="studio2.css">
+</head>
+<body>
+<header class="studio-header">
+ <a class="brand-link" href="#create">
+  <img src="badge.png" alt="" width="32" height="32">
+  <span>Builder’s Sketchbook<span class="brand-sub">Fan Concept Studio 2.0</span></span>
+ </a>
+ <nav class="studio-nav" aria-label="Studio workspace">
+  <button type="button" class="nav-tab" data-view="create" aria-current="page">Create</button>
+  <button type="button" class="nav-tab" data-view="projects">Projects <span class="nav-badge" id="nav-proj-count">0</span></button>
+  <button type="button" class="nav-tab" data-view="media">Media Studio</button>
+  <button type="button" class="nav-tab" data-view="video">Video Studio</button>
+  <button type="button" class="nav-tab" data-view="publish">Publish</button>
+  <button type="button" class="nav-tab" data-view="library">Library</button>
+  <button type="button" class="nav-tab" data-view="settings">Settings</button>
+ </nav>
+ <div class="header-actions">
+  <span class="muted" id="header-user-label" style="font-size:12px;">Guest</span>
+  <button type="button" class="btn btn-sm" id="header-auth-btn">Sign in</button>
+ </div>
+</header>
+
+<main class="studio-main" id="main-content">
+ <!-- 1. CREATE VIEW -->
+ <section id="view-create" data-section="create">
+  <div class="view-header">
+   <div>
+    <p class="eyebrow">Imagine → Develop → Visualize → Animate → Publish</p>
+    <h1>Create a fan concept</h1>
+   </div>
+   <div style="display:flex;gap:8px;align-items:center;">
+    <span class="muted" id="create-account-badge">Checking account…</span>
+   </div>
+  </div>
+  <div class="create-grid">
+   <form id="create-form" class="panel">
+    <label for="c-brief">Your concept idea</label>
+    <textarea id="c-brief" rows="4" maxlength="500" placeholder="Example: Emberfang Barbarian troop skin with charcoal fabric, glowing orange ember seams, and a fang-shaped belt charm."></textarea>
+    <div class="chip-row" aria-label="Quick examples">
+     <button type="button" class="chip" data-example="emberfang">Emberfang Barbarian</button>
+     <button type="button" class="chip" data-example="observatory">Village Observatory</button>
+     <button type="button" class="chip" data-example="moonvale">Moonvale Lantern Tree</button>
+     <button type="button" class="chip" data-example="courier">Village Courier</button>
+    </div>
+
+    <div class="field-2">
+     <div>
+      <label for="c-mode">Creation mode</label>
+      <select id="c-mode">
+       <option value="develop">Develop my idea</option>
+       <option value="surprise">Surprise me</option>
+       <option value="collection">Cosmetic collection</option>
+       <option value="upgrade">Upgrade progression</option>
+       <option value="reimagine">Reimagine a feature</option>
+      </select>
+     </div>
+     <div>
+      <label for="c-category">Category</label>
+      <select id="c-category">
+       <option value="auto">Auto detect</option>
+      </select>
+     </div>
+    </div>
+
+    <div class="field-3">
+     <div>
+      <label for="c-theme">Theme</label>
+      <select id="c-theme">
+       <option value="auto">Auto detect</option>
+       <option value="Emberworks">Emberworks</option>
+       <option value="Frostforge">Frostforge</option>
+       <option value="Moonvale">Moonvale</option>
+       <option value="Verdant Reach">Verdant Reach</option>
+      </select>
+     </div>
+     <div>
+      <label for="c-duration">Reel length</label>
+      <select id="c-duration">
+       <option value="15">15 sec</option>
+       <option value="30">30 sec</option>
+       <option value="40" selected>40 sec</option>
+       <option value="45">45 sec</option>
+       <option value="60">60 sec</option>
+      </select>
+     </div>
+     <div>
+      <label for="c-lang">Language</label>
+      <select id="c-lang">
+       <option value="English">English</option>
+       <option value="Hindi">Hindi</option>
+       <option value="Hinglish">Hinglish</option>
+      </select>
+     </div>
+    </div>
+
+    <div class="field-2">
+     <div>
+      <label for="c-provider">AI Provider</label>
+      <select id="c-provider">
+       <option value="openrouter">OpenRouter (Free route)</option>
+       <option value="gemini">Google Gemini (Free tier)</option>
+       <option value="pollinations">Pollinations (Quest)</option>
+       <option value="freellmapi">FreeLLMAPI (Local / Gateway)</option>
+      </select>
+     </div>
+     <div>
+      <label for="c-tone">Script tone</label>
+      <select id="c-tone">
+       <option value="Energetic">Energetic creator</option>
+       <option value="Casual gamer">Casual gamer</option>
+       <option value="Cinematic">Cinematic reveal</option>
+       <option value="Professional breakdown">Design breakdown</option>
+      </select>
+     </div>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+     <button type="submit" class="btn btn-primary" id="c-submit" style="flex:1;">Create my concept</button>
+     <button type="button" class="btn" id="c-send-media">Visualize in Media Studio</button>
+    </div>
+    <p class="status-line" id="c-status" role="status"></p>
+   </form>
+
+   <div id="create-output">
+    <div class="panel" id="create-empty">
+     <p class="eyebrow">Content Pack Output</p>
+     <h2 style="margin:4px 0 8px;">Ready when you are</h2>
+     <p class="muted">Enter a single sentence and click <strong>Create my concept</strong>. Sketchbook will build a structured art-direction spec, game/cosmetic design, timed Reel script, storyboard, and social copy — or click <strong>Visualize in Media Studio</strong> to jump straight to artwork generation.</p>
+    </div>
+    <div class="pack-grid" id="create-pack" hidden></div>
+   </div>
+  </div>
+ </section>
+
+ <!-- 2. PROJECTS VIEW -->
+ <section id="view-projects" data-section="projects" hidden>
+  <div class="view-header">
+   <div>
+    <p class="eyebrow">Auto-saved Concepts</p>
+    <h1>Projects</h1>
+   </div>
+   <div style="display:flex;gap:8px;">
+    <select id="proj-filter" style="width:auto;">
+     <option value="all">All statuses</option>
+     <option value="Draft">Draft</option>
+     <option value="In production">In production</option>
+     <option value="Ready">Ready</option>
+     <option value="Scheduled">Scheduled</option>
+     <option value="Published">Published</option>
+    </select>
+    <button type="button" class="btn btn-primary" id="proj-new">New concept</button>
+   </div>
+  </div>
+  <div class="projects-grid" id="projects-grid"></div>
+ </section>
+
+ <!-- 3. MEDIA STUDIO VIEW -->
+ <section id="view-media" data-section="media" hidden>
+  <div class="view-header">
+   <div>
+    <p class="eyebrow">Visual Intelligence &amp; Art Direction</p>
+    <h1>Media Studio</h1>
+   </div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <span class="muted" id="m-project-pill" style="align-self:center;font-size:12px;">No project linked</span>
+    <button type="button" class="btn btn-sm" id="m-load-ember">Load Emberfang sample</button>
+   </div>
+  </div>
+
+  <div class="media-studio-grid">
+   <!-- LEFT PANEL: CREATE -->
+   <aside class="studio-col" aria-label="Create artwork">
+    <div>
+     <label for="m-prompt">Concept brief</label>
+     <textarea id="m-prompt" rows="4" maxlength="1400" placeholder="Describe your troop skin, building, character, or decoration..."></textarea>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+     <select id="m-enhance-mode" style="flex:1;min-width:140px;" aria-label="Prompt enhancement mode">
+      <option value="smart-auto">Enhance: Smart Auto</option>
+      <option value="preserve">Enhance: Preserve my idea</option>
+      <option value="materials">Enhance: Materials focus</option>
+      <option value="lighting">Enhance: Lighting focus</option>
+      <option value="simplify">Enhance: Simplify</option>
+     </select>
+     <button type="button" class="btn btn-sm" id="m-enhance-btn">Enhance</button>
+     <button type="button" class="btn btn-sm btn-ghost" id="m-undo-prompt" hidden>Undo</button>
+    </div>
+
+    <details class="acc">
+     <summary>Reference image (Image-to-Image)</summary>
+     <div class="acc-body">
+      <label for="m-ref-file">Upload reference (PNG / JPG / WebP)</label>
+      <input type="file" id="m-ref-file" accept="image/png,image/jpeg,image/webp">
+      <div id="m-ref-preview-wrap" hidden style="display:flex;gap:8px;align-items:center;">
+       <img id="m-ref-thumb" alt="Reference thumbnail" style="width:48px;height:48px;object-fit:cover;border-radius:6px;">
+       <select id="m-ref-role" style="flex:1;">
+        <option value="character">Character identity lock</option>
+        <option value="pose">Pose reference</option>
+        <option value="style">Style &amp; finish</option>
+        <option value="material">Material / palette</option>
+       </select>
+       <button type="button" class="btn btn-sm" id="m-ref-clear">Clear</button>
+      </div>
+      <p class="muted" style="font-size:11px;margin:0;">Uses Pollinations <code>FLUX.2 Klein 4B</code> (/v1/images/edits) or Local ComfyUI when a reference is attached.</p>
+     </div>
+    </details>
+
+    <div class="field-2">
+     <div>
+      <label for="m-workflow">Workflow</label>
+      <select id="m-workflow">
+       <option value="auto">Auto detect</option>
+       <option value="promo-key-art">Promotional key art</option>
+       <option value="village-asset">Village building</option>
+       <option value="character-showcase">Character showcase</option>
+       <option value="turnaround">4-view turnaround</option>
+       <option value="blueprint">Design blueprint</option>
+       <option value="skin-redesign">Skin redesign</option>
+       <option value="social-poster">Social poster</option>
+      </select>
+     </div>
+     <div>
+      <label for="m-ratio">Aspect ratio</label>
+      <select id="m-ratio">
+       <option value="feed">4:5 · Feed</option>
+       <option value="portrait">9:16 · Story/Reel</option>
+       <option value="square">1:1 · Square</option>
+       <option value="landscape">16:9 · Wide</option>
+      </select>
+     </div>
+    </div>
+
+    <div>
+     <label for="m-model">AI Model</label>
+     <select id="m-model">
+      <option value="detail">Loading Quest models…</option>
+     </select>
+     <p class="status-line" id="m-model-note"></p>
+    </div>
+
+    <details class="acc">
+     <summary>Compiled AI prompt preview</summary>
+     <div class="acc-body">
+      <p id="m-compiled-preview" class="muted" style="font-size:11px;margin:0;word-break:break-word;"></p>
+      <button type="button" class="btn btn-sm" id="m-copy-prompt">Copy compiled prompt</button>
+     </div>
+    </details>
+
+    <button type="button" class="btn btn-primary" id="m-generate-btn">Generate Artwork</button>
+    <p class="status-line" id="m-status" role="status"></p>
+   </aside>
+
+   <!-- CENTER PANEL: PREVIEW & EDITING -->
+   <div style="display:flex;flex-direction:column;gap:12px;">
+    <div class="canvas-stage">
+     <div id="m-empty-stage" style="text-align:center;max-width:360px;">
+      <img src="air-lantern-showcase.webp" alt="Example Air Lantern concept" style="width:220px;border-radius:12px;margin-bottom:10px;">
+      <p class="muted" style="margin:0;">Example · Air Lantern. Enter a brief on the left and click <strong>Generate Artwork</strong>, or import an image to edit.</p>
+     </div>
+     <img id="m-preview-img" class="preview-img" alt="Generated concept artwork" hidden>
+     <div class="canvas-toolbar">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+       <label class="btn btn-sm" style="margin:0;cursor:pointer;">Import image<input type="file" id="m-import-file" accept="image/png,image/jpeg,image/webp" hidden></label>
+       <button type="button" class="btn btn-sm" id="m-download-btn" disabled>Download PNG</button>
+       <button type="button" class="btn btn-sm" id="m-toggle-edit" disabled>Edit image</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+       <button type="button" class="btn btn-sm" id="m-to-video" disabled>Animate in Video Studio</button>
+       <button type="button" class="btn btn-sm btn-primary" id="m-to-publish" disabled>Send to Publish</button>
+      </div>
+     </div>
+    </div>
+
+    <!-- Local Browser Image Editor -->
+    <div class="panel" id="m-editor-panel" hidden>
+     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong>Browser Image Editor (Local processing)</strong>
+      <button type="button" class="btn btn-sm btn-ghost" id="m-editor-close">Close</button>
+     </div>
+     <div class="field-3">
+      <div><label for="ed-bright">Brightness (<span id="ed-bright-val">100</span>%)</label><input type="range" id="ed-bright" min="60" max="150" value="100"></div>
+      <div><label for="ed-contrast">Contrast (<span id="ed-contrast-val">100</span>%)</label><input type="range" id="ed-contrast" min="60" max="150" value="100"></div>
+      <div><label for="ed-sat">Saturation (<span id="ed-sat-val">100</span>%)</label><input type="range" id="ed-sat" min="50" max="160" value="100"></div>
+     </div>
+     <div class="field-2">
+      <div>
+       <label for="ed-crop">Crop aspect ratio</label>
+       <select id="ed-crop">
+        <option value="original">Keep original</option>
+        <option value="4:5">4:5 · Feed</option>
+        <option value="1:1">1:1 · Square</option>
+        <option value="9:16">9:16 · Story</option>
+        <option value="16:9">16:9 · Wide</option>
+       </select>
+      </div>
+      <div style="display:flex;align-items:flex-end;gap:8px;">
+       <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;"><input type="checkbox" id="ed-matte"> Remove solid/magenta backdrop</label>
+      </div>
+     </div>
+     <div style="display:flex;gap:8px;">
+      <button type="button" class="btn btn-primary btn-sm" id="ed-apply">Apply &amp; Save Version</button>
+      <button type="button" class="btn btn-sm" id="ed-reset">Reset sliders</button>
+     </div>
+    </div>
+
+    <!-- Generation History -->
+    <div class="panel" style="padding:12px;">
+     <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span class="eyebrow" style="margin:0;">Generation History</span>
+      <span class="muted" id="m-history-count" style="font-size:11px;">0 versions</span>
+     </div>
+     <div class="history-strip" id="m-history-strip"></div>
+    </div>
+   </div>
+
+   <!-- RIGHT PANEL: ART DIRECTION -->
+   <aside class="studio-col" aria-label="Art direction controls">
+    <details class="acc" open>
+     <summary>Pose &amp; 3D Mannequin</summary>
+     <div class="acc-body">
+      <div class="mannequin-box" id="m-mannequin-box">
+       <span class="mannequin-badge">Drag to orbit · 3D pose guide</span>
+      </div>
+      <div class="pose-pills" id="m-pose-pills"></div>
+     </div>
+    </details>
+
+    <details class="acc" open>
+     <summary>Camera &amp; Composition</summary>
+     <div class="acc-body">
+      <div>
+       <label for="m-camera">Camera angle</label>
+       <select id="m-camera"></select>
+      </div>
+      <div class="field-2">
+       <div><label for="m-framing">Framing</label><select id="m-framing"></select></div>
+       <div><label for="m-comp">Composition</label><select id="m-comp"></select></div>
+      </div>
+     </div>
+    </details>
+
+    <details class="acc">
+     <summary>Lighting &amp; Atmosphere</summary>
+     <div class="acc-body">
+      <div><label for="m-lighting">Lighting preset</label><select id="m-lighting"></select></div>
+      <div>
+       <label for="m-bg">Environment / Backdrop</label>
+       <select id="m-bg">
+        <option value="">Auto · Match workflow</option>
+        <option value="warm ivory floor with defocused sunny green village backdrop">Sunny village studio</option>
+        <option value="square grassy village tile on clean sky studio backdrop">Square village grass tile</option>
+        <option value="deep indigo twilight village backdrop">Twilight village</option>
+        <option value="neutral studio grey">Neutral studio grey</option>
+        <option value="solid #FF00FF chroma key backdrop, zero magenta on subject">Transparent PNG matte (#FF00FF)</option>
+       </select>
+      </div>
+     </div>
+    </details>
+
+    <details class="acc">
+     <summary>Materials &amp; Palette</summary>
+     <div class="acc-body">
+      <div>
+       <label for="m-theme">Theme palette</label>
+       <select id="m-theme">
+        <option value="auto">Auto detect</option>
+        <option value="Emberworks">Emberworks</option>
+        <option value="Frostforge">Frostforge</option>
+        <option value="Moonvale">Moonvale</option>
+        <option value="Verdant Reach">Verdant Reach</option>
+        <option value="Royal Gold">Royal Gold</option>
+       </select>
+      </div>
+      <div class="swatch-row" id="m-swatches" aria-label="Active color palette"></div>
+     </div>
+    </details>
+
+    <details class="acc">
+     <summary>Fine Controls &amp; Spec JSON</summary>
+     <div class="acc-body">
+      <div><label for="m-avoid">Exclude details</label><input type="text" id="m-avoid" placeholder="e.g. helmet, neon glow, extra arms"></div>
+      <pre id="m-spec-json" style="font-family:var(--font-mono);font-size:10px;background:var(--bg-0);padding:8px;border-radius:8px;max-height:160px;overflow:auto;margin:0;color:var(--text-2);"></pre>
+     </div>
+    </details>
+   </aside>
+  </div>
+ </section>
+
+ <!-- 4. VIDEO STUDIO VIEW -->
+ <section id="view-video" data-section="video" hidden>
+  <div class="view-header">
+   <div>
+    <p class="eyebrow">Three Separated Production Modes</p>
+    <h1>Video Studio</h1>
+   </div>
+   <div style="display:flex;gap:6px;">
+    <button type="button" class="btn btn-sm" data-vmode="motion" aria-pressed="true">Motion Design Reel</button>
+    <button type="button" class="btn btn-sm" data-vmode="3d" aria-pressed="false">Genuine 3D Showcase</button>
+    <button type="button" class="btn btn-sm" data-vmode="ai" aria-pressed="false">AI Image-to-Video</button>
+   </div>
+  </div>
+
+  <div class="split-2">
+   <div class="panel" style="display:flex;flex-direction:column;gap:12px;">
+    <div id="v-ai-notice" class="pack-section" hidden style="border-color:var(--warn);">
+     <strong>AI Image-to-Video (Local GPU / ComfyUI)</strong>
+     <p class="muted" style="margin:6px 0 0;">Hosted Pollinations video models (Wan, LTX-2.5, Kling, Veo) are paid-only. To avoid silent paid charges, Sketchbook routes AI Image-to-Video only to your local ComfyUI server (<code>127.0.0.1:8188</code>) running Wan 2.1 or LTX-Video, or use <strong>Genuine 3D Showcase</strong> / <strong>Motion Design Reel</strong> below for free browser export.</p>
+     <button type="button" class="btn btn-sm" id="v-check-comfy" style="margin-top:8px;">Check local ComfyUI</button>
+     <p class="status-line" id="v-comfy-status"></p>
+    </div>
+
+    <div id="v-3d-controls" hidden>
+     <label for="v-3d-subject">3D Subject</label>
+     <select id="v-3d-subject">
+      <option value="tower">Lantern Tower (3D)</option>
+      <option value="guard">Stone Guardian (3D)</option>
+      <option value="flask">Elixir Flask (3D)</option>
+     </select>
+     <label for="v-3d-angle" style="margin-top:8px;">Camera orbit angle</label>
+     <input type="range" id="v-3d-angle" min="-180" max="180" value="24">
+    </div>
+
+    <div id="v-motion-controls">
+     <label for="v-cam-motion">Camera motion</label>
+     <select id="v-cam-motion">
+      <option value="float">Gentle editorial float</option>
+      <option value="zoom-in">Slow push-in</option>
+      <option value="pan">Horizontal drift</option>
+     </select>
+     <div style="margin-top:8px;display:flex;gap:8px;">
+      <label class="btn btn-sm" style="margin:0;cursor:pointer;">Choose image<input type="file" id="v-img-file" accept="image/png,image/jpeg,image/webp" hidden></label>
+      <button type="button" class="btn btn-sm" id="v-use-current">Use Media Studio image</button>
+     </div>
+    </div>
+
+    <div>
+     <label for="v-title">Concept title</label>
+     <input type="text" id="v-title" value="Emberfang Barbarian" maxlength="60">
+    </div>
+    <div>
+     <label for="v-script">Timed script (beats &amp; captions)</label>
+     <textarea id="v-script" rows="6">[0:00-0:04] What if Barbarians walked straight out of the village forge?
+[0:04-0:09] Meet the Emberfang Barbarian — charcoal wraps and molten seams.
+[0:09-0:14] 100% cosmetic skin. Same stats, unmistakable style.</textarea>
+    </div>
+    <div class="field-2">
+     <div>
+      <label for="v-theme">Theme</label>
+      <select id="v-theme">
+       <option value="Emberworks">Emberworks</option>
+       <option value="Frostforge">Frostforge</option>
+       <option value="Moonvale">Moonvale</option>
+       <option value="Verdant Reach">Verdant Reach</option>
+       <option value="Royal Gold">Royal Gold</option>
+      </select>
+     </div>
+     <div>
+      <label for="v-audio">Voice-over / audio (optional)</label>
+      <input type="file" id="v-audio" accept="audio/*">
+     </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+     <button type="button" class="btn" id="v-preview-btn">Preview</button>
+     <button type="button" class="btn" id="v-gif-btn">Export GIF</button>
+     <button type="button" class="btn btn-primary" id="v-export-btn">Export Video</button>
+    </div>
+    <p class="status-line" id="v-status" role="status"></p>
+    <a id="v-download-link" class="btn btn-sm" hidden>Download Video</a>
+   </div>
+
+   <div class="panel" style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+    <canvas id="v-canvas" width="1080" height="1920" style="width:100%;max-width:340px;border-radius:14px;background:#090b10;"></canvas>
+    <input type="range" id="v-scrubber" min="0" max="14" step="0.1" value="0" style="max-width:340px;">
+    <span class="muted" id="v-clock">0:00 / 0:14</span>
+   </div>
+  </div>
+ </section>
+
+ <!-- 5. PUBLISH VIEW -->
+ <section id="view-publish" data-section="publish" hidden>
+  <div class="view-header">
+   <div>
+    <p class="eyebrow">Multi-Platform Adaptation &amp; Batch Export</p>
+    <h1>Publish Studio</h1>
+   </div>
+   <div style="display:flex;gap:8px;">
+    <button type="button" class="btn" id="p-download-one">Download Current PNG</button>
+    <button type="button" class="btn btn-primary" id="p-download-zip">Batch Export All Formats (.ZIP)</button>
+   </div>
+  </div>
+
+  <div class="split-2">
+   <div class="panel" style="display:flex;flex-direction:column;gap:12px;">
+    <div>
+     <label for="p-format">Platform format</label>
+     <select id="p-format"></select>
+    </div>
+    <div>
+     <label for="p-title">Headline</label>
+     <input type="text" id="p-title" value="Emberfang Barbarian" maxlength="60">
+    </div>
+    <div>
+     <label for="p-tagline">Tagline / Hook</label>
+     <input type="text" id="p-tagline" value="Charcoal cloth · glowing ember seams · 500-gem cosmetic" maxlength="100">
+    </div>
+    <div class="field-2">
+     <div><label for="p-handle">Creator handle</label><input type="text" id="p-handle" placeholder="@yourhandle" maxlength="40"></div>
+     <div>
+      <label for="p-cal-status">Calendar status</label>
+      <select id="p-cal-status">
+       <option value="Draft">Draft</option>
+       <option value="In production">In production</option>
+       <option value="Ready">Ready</option>
+       <option value="Scheduled">Scheduled</option>
+       <option value="Published">Published</option>
+      </select>
+     </div>
+    </div>
+    <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;"><input type="checkbox" id="p-safe-zones" checked> Show platform UI safe-zone guides</label>
+    <div>
+     <label for="p-caption">Caption &amp; Hashtags</label>
+     <textarea id="p-caption" rows="5"></textarea>
+    </div>
+    <p class="status-line" id="p-status" role="status"></p>
+   </div>
+
+   <div class="panel" style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+    <canvas id="p-canvas" style="max-width:100%;max-height:68vh;border-radius:12px;background:#090b10;"></canvas>
+   </div>
+  </div>
+ </section>
+
+ <!-- 6. LIBRARY VIEW -->
+ <section id="view-library" data-section="library" hidden>
+  <div class="view-header">
+   <div>
+    <p class="eyebrow">Assets &amp; Official Fan Kit Reference</p>
+    <h1>Library</h1>
+   </div>
+  </div>
+  <div class="panel" style="margin-bottom:18px;">
+   <h2 style="margin:0 0 6px;font-size:16px;">Your Generated Assets</h2>
+   <p class="muted" style="margin:0 0 12px;">Stored locally in your browser per signed-in account.</p>
+   <div class="projects-grid" id="lib-assets-grid"></div>
+  </div>
+  <div class="panel">
+   <h2 style="margin:0 0 6px;font-size:16px;">Official Clash of Clans Reference Gallery</h2>
+   <p class="muted" style="margin:0 0 12px;">Displayed unmodified from the official Supercell Fan Kit for proportion and material study only. Never sent to AI image generators.</p>
+   <div class="projects-grid" id="lib-fankit-grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr));"></div>
+  </div>
+ </section>
+
+ <!-- 7. SETTINGS VIEW -->
+ <section id="view-settings" data-section="settings" hidden>
+  <div class="view-header">
+   <div>
+    <p class="eyebrow">Account, Encrypted Vault &amp; Local Gateways</p>
+    <h1>Settings</h1>
+   </div>
+  </div>
+  <div class="split-2">
+   <div class="panel" style="display:flex;flex-direction:column;gap:14px;">
+    <h2 style="margin:0;font-size:16px;">Account</h2>
+    <p class="muted" id="s-account-info">Checking session…</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;" id="s-auth-actions">
+     <a class="btn" href="/api/account?op=login&amp;provider=github">Continue with GitHub</a>
+     <a class="btn" id="s-google-btn" href="/api/account?op=login&amp;provider=google" hidden>Continue with Google</a>
+     <button type="button" class="btn" id="s-open-email">Email sign-in</button>
+     <button type="button" class="btn" id="s-signout-btn" hidden>Sign out</button>
+    </div>
+
+    <hr style="border:none;border-top:1px solid var(--border);margin:4px 0;">
+    <h2 style="margin:0;font-size:16px;">Encrypted API Key Vault</h2>
+    <p class="muted" style="margin:0;">Keys are encrypted server-side with AES-256-GCM and never returned to the browser. Unlimited application-level generations; provider quotas and Quest-only protections remain active.</p>
+    <div class="field-2">
+     <div>
+      <label for="s-key-provider">Provider</label>
+      <select id="s-key-provider">
+       <option value="pollinations">Pollinations (Quest-only sk_…)</option>
+       <option value="openrouter">OpenRouter (sk-or-…)</option>
+       <option value="gemini">Google Gemini (AIza…)</option>
+       <option value="freellmapi">FreeLLMAPI (freellmapi-…)</option>
+      </select>
+     </div>
+     <div>
+      <label for="s-key-value">API Key</label>
+      <input type="password" id="s-key-value" placeholder="Paste key to save">
+     </div>
+    </div>
+    <div style="display:flex;gap:8px;">
+     <button type="button" class="btn btn-primary btn-sm" id="s-save-key">Save encrypted key</button>
+     <button type="button" class="btn btn-sm" id="s-del-key">Remove key</button>
+    </div>
+    <p class="status-line" id="s-key-status"></p>
+    <div id="s-saved-keys" class="muted" style="font-size:12px;"></div>
+   </div>
+
+   <div class="panel" style="display:flex;flex-direction:column;gap:14px;">
+    <h2 style="margin:0;font-size:16px;">Local AI Gateways (Free &amp; Unlimited)</h2>
+    <div>
+     <label for="s-fl-url">FreeLLMAPI Local Address</label>
+     <input type="url" id="s-fl-url" value="http://127.0.0.1:31415/v1">
+    </div>
+    <div class="field-2">
+     <div><label for="s-fl-chain">Model chain</label><input type="text" id="s-fl-chain" value="auto:sketchbook-free"></div>
+     <div><label for="s-fl-key">Local key</label><input type="password" id="s-fl-key" placeholder="freellmapi-..."></div>
+    </div>
+    <button type="button" class="btn btn-sm" id="s-test-fl">Test FreeLLMAPI</button>
+    <p class="status-line" id="s-fl-status"></p>
+
+    <hr style="border:none;border-top:1px solid var(--border);margin:4px 0;">
+    <div>
+     <label for="s-comfy-url">Local ComfyUI Address</label>
+     <input type="url" id="s-comfy-url" value="http://127.0.0.1:8188">
+    </div>
+    <button type="button" class="btn btn-sm" id="s-test-comfy">Test ComfyUI</button>
+    <p class="status-line" id="s-comfy-status"></p>
+
+    <hr style="border:none;border-top:1px solid var(--border);margin:4px 0;">
+    <h2 style="margin:0;font-size:16px;">Open Source &amp; Credits</h2>
+    <p class="muted" style="margin:0;font-size:12px;">
+     Powered by <a href="https://threejs.org/" target="_blank" rel="noopener">Three.js</a> (MIT),
+     <a href="https://github.com/mattdesl/gifenc" target="_blank" rel="noopener">gifenc</a> (MIT),
+     <a href="https://huggingface.co/black-forest-labs/FLUX.1-schnell" target="_blank" rel="noopener">FLUX.1 Schnell</a> (Apache 2.0),
+     <a href="https://github.com/Wan-Video/Wan2.1" target="_blank" rel="noopener">Wan 2.1</a> (Apache 2.0),
+     and <a href="https://www.comfy.org/" target="_blank" rel="noopener">ComfyUI</a> (GPL-3.0).
+    </p>
+   </div>
+  </div>
+ </section>
+</main>
+
+<!-- Email Auth Dialog -->
+<dialog class="studio-dialog" id="email-dialog" aria-labelledby="email-dialog-title">
+ <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+  <h2 id="email-dialog-title" style="margin:0;font-size:18px;">Sign in with email</h2>
+  <button type="button" class="btn btn-sm btn-ghost" id="email-dialog-close">×</button>
+ </div>
+ <form id="email-form" style="display:flex;flex-direction:column;gap:10px;">
+  <div><label for="e-email">Email</label><input type="email" id="e-email" required></div>
+  <div><label for="e-pass">Password</label><input type="password" id="e-pass" required></div>
+  <button type="submit" class="btn btn-primary">Sign in</button>
+  <p class="status-line" id="e-status"></p>
+ </form>
 </dialog>
-<main class="shell" id="main-content">
-<section id="create">
 
-<div class="simple-head"><h1 id="create-title" tabindex="-1">Create a concept</h1><p>Turn one village idea into artwork, a Reel and social posts.</p></div>
-<div class="workspace">
-<form id="settings" class="panel workpanel" aria-label="Build a concept">
-<div id="selected-base" class="base-note" hidden><div><small>REDESIGNING</small><strong id="base-name"></strong></div><button type="button" id="clear-base">Clear</button></div>
-<label for="brief">Your idea <span>optional</span></label><textarea id="brief" rows="3" maxlength="350" placeholder="Example: Emberfang Barbarian skin with glowing seams and a 500-gem unlock"></textarea>
+<!-- Fullscreen Image Zoom Dialog -->
+<dialog class="studio-dialog" id="zoom-dialog" style="max-width:92vw;width:auto;padding:10px;">
+ <img id="zoom-img" alt="Full size artwork" style="max-width:88vw;max-height:82vh;display:block;border-radius:10px;">
+ <button type="button" class="btn btn-sm" id="zoom-close" style="margin-top:8px;">Close</button>
+</dialog>
 
-<div class="field-row"><div><label for="category">Category</label><select id="category"><option value="auto">Auto · choose a category</option></select></div>
-<div><label for="theme">Theme <span>optional</span></label><select id="theme"><option value="auto">Auto · choose a theme</option><option>Emberworks</option><option>Frostforge</option><option>Moonvale</option><option>Verdant Reach</option></select></div></div>
-<details id="pitch-example"><summary>Try an example</summary><p style="white-space:pre-line">🔥 Emberfang Barbarian · Fan concept
+<footer class="studio-footer">
+ <span>Builder’s Sketchbook is an unofficial fan-made project and is not affiliated with, endorsed, sponsored, or specifically approved by Supercell.</span>
+ <span><a href="privacy.html">Privacy &amp; API keys</a> · <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener">Supercell Fan Content Policy</a></span>
+</footer>
 
-0–4s · What if your Barbarians could wear troop skins?
-
-4–9s · Meet the Emberfang Barbarian. He walked straight out of the village forge.
-
-9–17s · Look at the charcoal wraps, the glowing orange seams and that golden fang on his belt.
-
-17–23s · Drop him on the grass and sparks scatter from his shoulders.
-
-23–29s · Same health, same damage, still running straight at the nearest wall.
-
-29–35s · Would you spend 500 gems on him? Which troop gets the next skin?</p><button type="button" id="use-ember">Use this idea</button></details>
-<section class="account-bar" aria-label="Sketchbook account">
- <p id="account-status" role="status">Checking your account…</p>
- <button type="button" class="primary" id="workbench-sign-in">Sign in to generate</button>
-</section>
-<details class="ai-setup" id="ai-setup">
-<summary>AI provider</summary>
-<div class="provider-fields">
-<div><label for="ai-provider">Provider</label>
-<select id="ai-provider">
-<option value="openrouter">OpenRouter</option>
-<option value="pollinations">Pollinations</option>
-<option value="gemini">Google Gemini</option>
-<option value="freellmapi">FreeLLMAPI</option>
-</select></div>
-<div><label for="ai-key" id="ai-key-label">API key</label>
-<div class="key-row"><input id="ai-key" type="password" maxlength="256" autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="ai-provider-note"><button type="button" id="save-ai-key" disabled>Save</button></div></div>
-</div>
-<div class="key-tools"><span id="saved-key-status" role="status"></span><button type="button" id="remove-ai-key" hidden>Remove key</button></div>
-<p class="note provider-note" id="ai-provider-note"></p>
-<div class="local-gateway-setup" id="local-gateway-setup" hidden>
-<div class="gateway-actions"><button type="button" id="check-local-gateway" disabled>Check connection</button><a class="gateway-download" href="https://apps.microsoft.com/detail/9PBN6G8K2B7F" target="_blank" rel="noopener noreferrer">Download for Windows ↗</a></div>
-<p class="note" role="status" id="local-gateway-status"></p>
-<details class="gateway-help" id="gateway-help">
-<summary>First-time setup</summary>
-<ol>
-<li><strong>Install FreeLLMAPI.</strong> Use the Windows download above, or see the <a href="https://github.com/tashfeenahmed/freellmapi/blob/main/docs/en/install/01-install.md" target="_blank" rel="noopener noreferrer">official install guide</a>.</li>
-<li><strong>Allow Sketchbook.</strong> In Windows PowerShell, run the command below. It adds only Sketchbook to the allowlist for your Windows account, without removing other sites. Quit FreeLLMAPI from the tray, then reopen it. If the old setting persists, sign out of Windows and back in.
-<div class="setup-command"><pre><code id="gateway-origin-command">$sites = ($env:DASHBOARD_ORIGINS -split ',') + ([Environment]::GetEnvironmentVariable('DASHBOARD_ORIGINS', 'User') -split ',') + 'https://builders-sketchbook.vercel.app'
-[Environment]::SetEnvironmentVariable('DASHBOARD_ORIGINS', (($sites | ForEach-Object { $_.Trim() } | Where-Object { $_ } | Select-Object -Unique) -join ','), 'User')</code></pre><button type="button" id="copy-gateway-command">Copy command</button><span class="note" id="gateway-copy-status" role="status"></span></div></li>
-<li><strong>Set up the free route.</strong> Add an OpenRouter key in FreeLLMAPI → Keys. In Models → Fallback chains, create <code>sketchbook-free</code> with <strong>Start empty</strong>. Add only <code>google/gemma-4-31b-it:free</code>. Leave the default chain active.</li>
-<li><strong>Connect.</strong> Copy your <em>Unified API key</em> from FreeLLMAPI → Keys, paste it above, and click <strong>Check connection</strong>. Allow local network access for Sketchbook if Chrome asks.</li>
-</ol>
-</details>
-<details class="gateway-help">
-<summary>Advanced connection settings</summary>
-<div class="field-row">
-<div><label for="local-gateway-url">Gateway address</label>
-<input id="local-gateway-url" type="url" maxlength="100" value="http://127.0.0.1:31415/v1" autocomplete="off" spellcheck="false"></div>
-<div><label for="local-gateway-chain">Free-only route</label>
-<input id="local-gateway-chain" type="text" maxlength="25" value="auto:sketchbook-free" autocomplete="off" spellcheck="false"></div>
-</div>
-<p class="note">Self-hosted? Add this site's origin to <code>DASHBOARD_ORIGINS</code> and use your loopback address on port 3001. Only named <code>auto:sketchbook-</code> routes are accepted.</p>
-</details>
-</div>
-<label id="free-confirm-row" class="free-confirm" hidden><input id="free-confirm" type="checkbox"><span id="free-confirm-copy"></span></label>
-</details>
-<button class="primary generate" id="generate-pack" type="submit" hidden disabled><svg><use href="#i-spark"/></svg><span id="generate-label">Generate content pack</span></button>
-<button type="button" id="return-pack" hidden>Back to current pack</button><p id="ai-generation-status" class="note" role="status" aria-live="polite"></p>
-</form>
-<section class="panel output" hidden aria-label="Concept output"><span id="empty" hidden></span>
-<div id="pack" hidden><div class="result-head"><div><p class="eyebrow" id="result-kind"></p><h2 id="result-name" tabindex="-1"></h2></div><button type="button" id="save">Save to drafts</button></div><button type="button" id="edit-idea">Edit idea</button><div id="pack-tabs" class="switcher"></div><div id="sections"></div><div class="tools"><button type="button" id="open-media">Open in Media Studio</button><button type="button" id="download">Download pack</button><button type="button" id="copy-all">Copy pack</button></div></div>
-</section></div>
-</section>
-<section id="library" hidden>
-<div class="intro subhero"><p class="eyebrow"><span></span> VILLAGE COLLECTION</p><h1 id="library-title" tabindex="-1">Game <em>Library.</em></h1><p>Browse official game references, then take the gameplay idea in a new direction.</p></div>
-<section class="panel library-panel" aria-labelledby="catalog-heading">
-<details class="fold"><summary>Troop Hall</summary><section class="panel troop-hall" id="troop-hall" aria-labelledby="troop-hall-title">
-<div class="troop-top"><div><p class="eyebrow">GAME REFERENCES</p><h2 id="troop-hall-title">Troop Hall</h2></div><a class="studio-text-link" href="https://fankit.supercell.com/d/vkEdmkUCngKw/game-assets?q=troop" rel="noopener noreferrer" target="_blank">Latest official Fan Kit ↗</a></div>
-<div class="troop-showcase">
-<div class="troop-stage" id="troop-stage"><img id="troop-art" src="coc-render-home-village-troop-barbarian.png" alt="Barbarian full-body render from the Supercell Fan Kit" width="800" height="800" loading="lazy"></div>
-<div class="troop-info"><p class="eyebrow">HOME VILLAGE · OFFICIAL REFERENCE</p><h3 id="troop-name">Barbarian</h3><p id="troop-summary">A close-range fighter with a bold silhouette that reads at village scale.</p>
-<dl class="troop-facts"><div><dt>Attack</dt><dd id="troop-attack">Melee</dd></div><div><dt>Targets</dt><dd id="troop-target">Ground</dd></div><div><dt>Housing space</dt><dd id="troop-space">1</dd></div></dl>
-<div class="troop-picker" role="group" aria-label="Choose a troop reference">
-<button type="button" data-troop="barbarian" aria-pressed="true">Barbarian</button><button type="button" data-troop="archer" aria-pressed="false">Archer</button><button type="button" data-troop="goblin" aria-pressed="false">Goblin</button><button type="button" data-troop="wizard" aria-pressed="false">Wizard</button>
-</div>
-<button type="button" data-page="library" class="troop-library">Browse the Game Library <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
-</div></div><p class="troop-credit">Original in-game renders © Supercell, shown unmodified for reference. This studio is unofficial and not endorsed by Supercell.</p>
-</section>
-
-</details>
-<div class="panel-title"><span class="crest green"><svg aria-hidden="true"><use href="#i-castle"/></svg></span><div><p class="eyebrow">GAME REFERENCES</p><h2 id="catalog-heading">Browse game items</h2><p class="note" id="catalog-coverage"></p></div></div>
-<details class="game-update-panel" id="game-updates-details">
-<summary>Latest from Supercell</summary>
-<div class="game-updates-actions">
-<a href="https://fankit.supercell.com/d/vkEdmkUCngKw/game-assets" target="_blank" rel="noopener noreferrer">Browse newest Fan Kit art</a>
-<a href="https://supercell.com/en/games/clashofclans/blog/" target="_blank" rel="noopener noreferrer">Open official news archive</a>
-</div>
-<ul id="game-update-list"></ul><p class="note" role="status" id="game-updates-status"></p>
-</details>
-<details class="game-update-panel" id="fan-kit-directory">
-<summary>Browse the full official Fan Kit</summary>
-<p class="note">Open any category on Supercell to see its latest published assets and download options.</p>
-<div class="fan-kit-categories" id="fan-kit-categories"></div>
-</details>
-<div class="catalog-filters">
-<label>Search <input id="game-filter" type="search" placeholder="Search by name, type or village"></label>
-<label>Category <select id="game-category"><option value="">All categories</option></select></label>
-<label>Village <select id="game-village"><option value="">All villages</option></select></label>
-</div>
-<div class="catalog-toolbar"><label class="catalog-art-filter"><input id="game-art-only" type="checkbox"> Only items with artwork</label><p class="note" id="game-count" role="status"></p></div>
-<div id="game-items" class="game-grid"></div>
-<div class="catalog-more"><button id="more-game-items" type="button" hidden>Load more items</button></div>
-<p class="note">Checked against Supercell sources on December 12, 2026. This is a reference catalog, not a complete archive of cosmetics or limited events. Unattached artwork can be searched in the <a href="https://fankit.supercell.com/d/vkEdmkUCngKw/game-assets" target="_blank" rel="noopener noreferrer">official Fan Kit</a>. In-game artwork is shown for reference only.</p>
-</section>
-</section>
-<section id="drafts" hidden><div class="intro subhero"><p class="eyebrow"><span></span> IDEA ARCHIVE</p><h1 id="drafts-title" tabindex="-1">Your <em>drafts.</em></h1><p>Pick up a concept where you left it. Drafts stay in this browser.</p></div><section class="panel draft-shelf" aria-label="Saved concepts"><div id="draft-list"></div></section></section>
-<p role="status" class="status" id="status"></p>
-<footer><span>Unofficial fan studio. Not affiliated with or endorsed by Supercell. <a href="privacy.html">Privacy &amp; API keys</a></span><a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener noreferrer">Fan content policy</a></footer>
-</main><script type="module" src="app.mjs?v=9"></script><script type="module" src="troop-showcase.mjs"></script></body></html>
+<script type="module" src="studio2.mjs"></script>
+</body>
+</html>

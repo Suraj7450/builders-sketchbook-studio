@@ -1,110 +1,16 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
-<title>Media Studio · Builder’s Sketchbook</title>
-<meta name="description" content="Turn a fan concept into a design sheet, a short turntable video or a simple 3D model.">
-<link rel="canonical" href="https://builders-sketchbook.vercel.app/media.html">
-<meta property="og:title" content="Media Studio · Builder’s Sketchbook">
-<meta property="og:description" content="Turn a fan concept into a design sheet, a short turntable video or a simple 3D model.">
-<meta property="og:site_name" content="Builder’s Sketchbook">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://builders-sketchbook.vercel.app/media.html">
-<link rel="icon" href="badge.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="media.css?v=2"><link rel="stylesheet" href="studio.css?v=3"><link rel="stylesheet" href="workshop.css?v=1"><link rel="stylesheet" href="simple.css"><link rel="stylesheet" href="atelier.css"></head>
-<body class="media-page">
-<a class="skip-link" href="#main-content">Skip to content</a><header class="top"><div class="shell top-inner"><a class="brand" href="/" aria-label="Builder’s Sketchbook home"><img src="badge.png" alt="" width="44" height="44"><span>Builder’s Sketchbook<small>FAN CONCEPT STUDIO</small></span></a><nav aria-label="Studio"><a class="action media-nav" href="/">Create</a><a class="action media-nav" href="/#library">Game Library</a><a class="action media-nav" href="/#drafts">Drafts</a><a class="action media-nav" href="/media.html" aria-current="page">Media Studio</a></nav><div class="nav-auth"><a class="action secondary account-link" href="/?signin=open">Account</a></div></div></header>
-<main class="shell" id="main-content"><div class="simple-head"><h1>Media Studio</h1></div>
-<div class="switcher" id="studio-tabs"><button data-view="art">Artwork</button><button data-view="video">3D &amp; Video</button><button data-view="export">Social export</button><button data-view="frames">Game frames</button><button data-view="extra">More</button></div>
-<div id="art-pane">
-<section class="panel artwork-panel" aria-labelledby="artwork-heading">
-<div class="artwork-heading"><div><p class="eyebrow">ART DIRECTION</p><h2 id="artwork-heading">Image studio</h2></div><button id="artwork-sample" type="button" hidden>Load example</button></div>
-<div class="artwork-layout">
-<div class="artwork-form">
-<p id="artwork-concept" class="note">Open a saved concept from the Workbench, or write your own prompt.</p>
-<label for="artwork-prompt">Concept brief</label>
-<textarea id="artwork-prompt" rows="4" maxlength="1400" placeholder="Describe your concept, or paste an existing design and specify what should change."></textarea>
-<details class="fold"><summary>Model, camera &amp; background</summary>
-<div class="field-row"><div><label for="artwork-format">Artwork type</label><select id="artwork-format"><option value="launch">Single asset</option><option value="turnaround">Four-angle sheet</option></select></div><div><label for="artwork-view">Camera</label><select id="artwork-view"><option value="village">Village view</option><option value="front">Front</option><option value="side">Side</option><option value="rear">Rear</option></select></div></div>
-<div class="field-row"><div><label for="artwork-model">Image model</label><select id="artwork-model"><option value="detail">Loading model prices…</option></select></div><div><label for="artwork-bg">Background</label><select id="artwork-bg"><option value="transparent">Transparent PNG</option><option value="scene">Studio backdrop</option></select></div></div>
-<p id="artwork-model-note" class="note" aria-live="polite"></p>
-
-</details>
-<div class="artwork-prompt-tools">
-<button id="artwork-enhance" type="button" aria-pressed="false" aria-describedby="artwork-enhance-note" disabled><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 14.1 9.9l7.4 2.1-7.4 2.1-2.1 7.4-2.1-7.4L2.5 12l7.4-2.1L12 2.5ZM19 3v4m-2-2h4"/></svg>Enhance prompt</button>
-<p id="artwork-enhance-note" class="note" role="status">Free · keeps your original description</p>
-</div>
-<details id="artwork-instructions" class="artwork-guide"><summary>Preview render instructions</summary><p id="artwork-prompt-preview" class="note"></p></details>
-<div class="media-actions"><button id="artwork-generate" type="button" class="primary" disabled>Generate image</button><a href="/?signin=open#settings" id="artwork-config" class="action secondary" hidden>Set up Pollinations</a></div>
-<p id="artwork-status" class="note" role="status">Checking your account…</p>
-<details><summary>Free tools &amp; open projects</summary>
-<p class="note"><strong>FLUX.1 Schnell</strong> by Black Forest Labs · <a href="https://huggingface.co/black-forest-labs/FLUX.1-schnell" target="_blank" rel="noopener noreferrer">Apache 2.0 model</a>. Copy your prompt, paste it in the external demo, then download the image and import it here. Free quotas, sign-in and queues may apply.</p>
-<div class="media-actions"><button type="button" id="copy-flux">Copy image prompt</button><a href="https://huggingface.co/spaces/black-forest-labs/FLUX.1-schnell" target="_blank" rel="noopener noreferrer">Open FLUX demo</a></div>
-<p role="status" id="flux-note" class="note"></p>
-<p class="note">3D rendering by <a href="https://threejs.org/" target="_blank" rel="noopener">Three.js</a> (MIT). Free local exports with <a href="https://github.com/mattdesl/gifenc" target="_blank" rel="noopener noreferrer">gifenc</a> by Matt DesLauriers (MIT) and browser video recording. No upload or API key needed for export.</p>
-</details>
-</div>
-<div class="artwork-result">
-<div id="artwork-empty" class="sample-stage"><img src="air-lantern-showcase.webp" width="720" height="900" alt="Original full Air Lantern asset on its grass foundation"><span>EXAMPLE · AIR LANTERN</span></div>
-<figure id="artwork-preview" hidden><div class="artwork-showcase"><img id="artwork-image" alt="Unofficial concept artwork"></div><figcaption>Unofficial fan concept</figcaption></figure>
-<div class="media-actions"><button id="artwork-download" type="button" hidden>Download PNG</button>
-<button id="artwork-upload-label" type="button" hidden>Import an image</button><input type="file" id="artwork-upload" accept="image/png,image/jpeg,image/webp" hidden></div>
-<div id="artwork-versions" class="artwork-versions" aria-label="Artwork versions"></div>
-<p class="note artwork-storage">Versions are saved in this browser, not synced across devices.</p>
-<button type="button" id="use-current" hidden>Use in social export</button>
-</div>
-</div>
-</section>
-</div><section id="video-pane" class="panel" hidden>
-<div class="artwork-layout"><div>
-<h2>Game reveal</h2><p class="note">Choose a rotating 3D model or use your own artwork.</p>
-<label for="mv-model">Subject</label><select id="mv-model"><option value="tower">3D · Lantern tower</option><option value="guard">3D · Stone guardian</option><option value="flask">3D · Elixir flask</option><option value="image">My artwork</option></select>
-<div id="mv-orbit"><label for="mv-angle">Viewing angle</label><input style="width:100%" id="mv-angle" type="range" min="-180" max="180" value="24"></div>
-<div class="media-actions"><label class="pick-art">Choose image<input id="mv-image" type="file" accept="image/png,image/jpeg,image/webp"></label><button id="mv-current" disabled>Use artwork</button><button id="mv-demo">Try sample</button></div>
-<label for="mv-title">Concept name</label><input id="mv-title" maxlength="60" placeholder="Air Lantern">
-<label for="mv-script">Script</label><textarea id="mv-script" rows="5" maxlength="6000" placeholder="[0:00-0:04] What if your village could light up the sky?&#10;[0:04-0:08] Meet the Air Lantern."></textarea>
-<p class="note">Paste timed lines or write one shot per line. Untimed lines last four seconds.</p>
-<div class="field-row"><div><label for="mv-theme">Effects</label><select id="mv-theme"><option value="auto">Match script</option><option value="ember">Embers</option><option value="frost">Frost</option><option value="magic">Arcane</option></select></div><div><label for="mv-audio">Voice or music (optional)</label><input type="file" id="mv-audio" accept="audio/*"></div></div>
-<div class="media-actions"><button id="mv-play">Preview</button><button id="mv-jpg">Save JPG</button><button class="primary" id="mv-save">Export video</button><button hidden id="mv-stop">Stop</button><a id="mv-link" hidden>Download video</a></div>
-<p id="mv-status" class="note" role="status"></p></div>
-<div style="max-width:340px;width:100%;margin:auto"><canvas id="mv-stage" width="1080" height="1920" style="width:100%;display:block;border-radius:16px"></canvas>
-<input id="mv-time" aria-label="Video timeline" style="width:100%" type="range" min="0" max="1" step="0.05" value="0"><output id="mv-clock"></output></div></div></section><div id="export-pane" hidden><div class="panel import-panel"><div><strong>Choose artwork</strong><p class="note">Choose an image or use the Artwork tab to generate one.</p></div><div class="media-actions"><label class="pick-art">Choose image<input type="file" id="free-art" accept="image/png,image/jpeg,image/webp"></label><button type="button" id="try-art">Try sample</button></div><span id="import-status" role="status"></span></div>
-<section class="panel" id="social-output" hidden>
-<p class="eyebrow">SOCIAL EXPORT</p><h2 id="social-heading"></h2>
-<div class="artwork-layout"><div><p id="social-note" class="note"></p>
-<label for="social-lines">On-screen text · one frame per line</label><textarea id="social-lines" rows="7" maxlength="2800"></textarea>
-<label for="social-frame">Preview frame</label><select id="social-frame"></select>
-<div class="media-actions"><button type="button" id="social-png" disabled>Export frame PNG</button><button type="button" class="primary" id="social-gif" disabled>Export GIF</button><button type="button" id="social-video" disabled>Generate Reel</button></div>
-<p id="social-status" role="status" class="note"></p><a id="social-file" hidden>Download Reel</a></div>
-<canvas id="social-canvas" style="width:100%;max-width:320px;border-radius:16px;margin:auto"></canvas></div></section>
-</div><div id="frames-pane" hidden>
-<section class="panel game-frames" aria-labelledby="game-frames-heading">
-<div class="artwork-heading"><div><p class="eyebrow">REVEAL PACK</p><h2 id="game-frames-heading">Game frames</h2></div><button type="button" id="game-frame-download" class="primary" disabled>Export frame PNG</button></div>
-<div class="game-frame-layout"><div>
-<label for="game-frame-type">Frame</label><select id="game-frame-type"><option value="launch">Launch reveal</option><option value="tutorial">Tutorial</option><option value="lab">Lab sheet</option><option value="stats">Balance stats</option></select>
-<label for="game-frame-values">Proposed stats <span>editable</span></label><textarea id="game-frame-values" rows="4" maxlength="240" placeholder="One statistic per line"></textarea>
-<p class="note">Use a single asset for the reveal. Add the four-angle artwork to the Lab sheet.</p>
-<p class="note" role="status" id="game-frame-status"></p>
-</div><canvas id="game-frame-preview" width="1080" height="1350" aria-label="Game frame preview"></canvas></div>
-</section>
-</div><div id="extra-pane" hidden>
-<details class="panel make-reference" id="make-reference">
-<summary>Troop art checklist <span>Supercell Make reference</span></summary>
-<div class="make-grid"><div><b>01 · Start with gameplay</b><p>Give an existing troop role one twist. Show what changes in play, not just how the outfit looks.</p></div><div><b>02 · Check the village view</b><p>Keep the silhouette simple and readable from above. Use a full-body action pose for the main reveal; turnarounds can sit in the gallery.</p></div><div><b>03 · Present the unit</b><p>Pair the 16:10 concept art with a clean portrait thumbnail and a short ability description.</p></div></div>
-<p class="note">This is a fan showcase, not a submission tool. The campaign guide explicitly excludes AI-generated submissions.</p>
-<p class="make-links"><a href="https://make.supercell.com/en/create/clash-of-clans/troop-design/submission-guidelines" target="_blank" rel="noopener noreferrer">Read Supercell Make’s guide ↗</a><a href="https://fankit.supercell.com/d/vkEdmkUCngKw/game-assets?q=troop" target="_blank" rel="noopener noreferrer">Browse official troop art ↗</a></p>
-</details><details class="panel local-tools" id="local-tools"><summary>Local design sheet, turntable &amp; 3D blockout</summary>
-<div class="media-layout">
-<section class="panel media-settings" aria-labelledby="media-title"><p class="eyebrow">SET THE SCENE</p><h2 id="media-title">Your concept</h2><p id="media-imported" class="note" hidden></p>
-<label for="media-name">Title</label><input id="media-name" value="Workshop Watchtower" maxlength="72">
-<div class="field-row"><div><label for="media-type">Shape</label><select id="media-type"><option value="tower">Tower</option><option value="building">Workshop</option><option value="troop">Troop</option><option value="spell">Spell</option></select></div><div><label for="media-palette">Palette</label><select id="media-palette"><option value="Emberworks">Emberworks</option><option value="Frostforge">Frostforge</option><option value="Moonvale">Moonvale</option><option value="Verdant Reach">Verdant Reach</option></select></div></div>
-<label for="media-effect">Mechanic <span>optional</span></label><textarea id="media-effect" rows="2" maxlength="210" placeholder="What makes this concept work?"></textarea>
-<label for="media-counter">Limit or counterplay <span>optional</span></label><textarea id="media-counter" rows="2" maxlength="210" placeholder="What keeps it balanced?"></textarea>
-<label for="media-angle">3D rotation</label><input id="media-angle" type="range" min="0" max="360" value="36">
-</section>
-<section class="panel media-output" aria-labelledby="media-preview"><div class="media-output-heading"><div><p class="eyebrow">LOCAL RENDER</p><h2 id="media-preview">Concept preview</h2></div><span class="media-pill">No credits</span></div>
-<div class="media-preview"><canvas id="media-canvas" width="720" height="900" aria-label="Rendered concept sheet"></canvas></div>
-<div class="media-actions"><button type="button" id="media-png" class="primary">Download PNG</button><button type="button" id="media-motion">Make 5-second clip</button><button type="button" id="media-obj">Download 3D OBJ</button></div>
-<p class="note">Template artwork and 3D shapes are rendered on your device. The clip is a silent vertical turntable, not AI video.</p>
-<p id="media-status" class="status" role="status"></p><video id="media-video" controls playsinline hidden></video><a id="media-video-download" class="action" hidden download>Download clip</a>
-</section></div></details>
-</div>
-
-<footer><span>Unofficial fan studio. Not affiliated with or endorsed by Supercell. <a href="privacy.html">Privacy &amp; API keys</a></span><a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener noreferrer">Fan content policy</a></footer></main><script type="module" src="visual-export.mjs?v=4"></script><script type="module" src="reveal.mjs?v=2"></script><script type="module" src="media.mjs"></script><script type="module" src="media-frames.mjs"></script><script type="module" src="atelier.mjs"></script><script type="module" src="media-artwork.mjs?v=10"></script></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Media Studio · Builder’s Sketchbook 2.0</title>
+<meta http-equiv="refresh" content="0;url=/#media">
+</head>
+<body style="background:#0d0f14;color:#f4f5f7;font-family:system-ui,sans-serif;padding:24px;">
+<p>Redirecting to <a href="/#media" style="color:#f5a623;">Builder’s Sketchbook 2.0 Media Studio</a>…</p>
+<script>
+const target = location.hash === '#video' ? '/#video' : '/#media';
+location.replace(target + location.search);
+</script>
+</body>
+</html>

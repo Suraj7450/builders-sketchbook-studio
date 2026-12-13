@@ -5,7 +5,7 @@ module.exports=async(req,res)=>{
  try{
   if(req.method!=='POST')return x.json(res,405,{error:'Use POST.'});
   const c=x.config();x.csrf(req,c);
-  const b=x.parseBody(req);
+  const b=x.parseBody(req,3*1024*1024);
   if(b.operation==='image-models')return x.json(res,200,await imageCatalog(fetch));
   const u=await x.requireUser(req,c);
   if(b.operation==='image-quote'||b.operation==='image-generate'){
@@ -16,7 +16,7 @@ module.exports=async(req,res)=>{
    const quote=await imageQuote(fetch,key,b.frame,b.preset);
    if(!rendering)return x.json(res,200,quote);
    if(quote.credits!==b.maxCredits)throw x.err(409,'The price changed. Check the price again before generating.');
-   const {bytes,type}=await renderImage(fetch,key,b.prompt,quote);
+   const {bytes,type}=await renderImage(fetch,key,b.prompt,quote,b.referenceImage||null);
    res.statusCode=200;
    res.setHeader('Content-Type',type);
    res.setHeader('Content-Length',String(bytes.length));
