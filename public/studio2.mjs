@@ -640,21 +640,34 @@ $('m-ref-clear').addEventListener('click', () => {
 
 async function loadImageCatalog() {
  const sel = $('m-model');
- try {
-  const r = await fetch('/api/concept', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ operation: 'image-models' }) });
-  const { models } = await r.json();
-  sel.innerHTML = '';
-  for (const m of (models || [])) {
-   if (!m.enabled || !m.preset) continue;
-   const label = `${m.name} (${m.credits} Pollen${m.supportsImageInput ? ' · Ref OK' : ''})`;
-   sel.add(new Option(label, m.preset));
-  }
-  sel.add(new Option('Local ComfyUI (127.0.0.1:8188 · Free)', 'comfyui'));
-  if ([...sel.options].some(o => o.value === 'detail')) sel.value = 'detail';
-  $('m-model-note').textContent = 'Pollinations Quest-only limits enforced. Local ComfyUI runs free on your GPU.';
- } catch {
-  sel.innerHTML = '<option value="comfyui">Local ComfyUI (127.0.0.1:8188)</option>';
+ const catalog = operation => fetch('/api/concept', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ operation }) })
+  .then(r => r.ok ? r.json() : null).catch(() => null);
+ const [pollinations, cloudflare] = await Promise.all([catalog('image-models'), catalog('cloudflare-status')]);
+ sel.innerHTML = '';
+ for (const m of pollinations?.models || []) {
+  if (!m.enabled || !m.preset) continue;
+  const label = `${m.name} (${m.credits} Pollen${m.supportsImageInput ? ' · Ref OK' : ''})`;
+  sel.add(new Option(label, m.preset));
  }
+ if (cloudflare?.configured) sel.add(new Option('Cloudflare · FLUX.2 Klein 4B (Free quota · Ref OK)', 'cloudflare'));
+ sel.add(new Option('Local ComfyUI (Free · your GPU)', 'comfyui'));
+ if (cloudflare?.configured) sel.value = 'cloudflare';
+ else if ([...sel.options].some(o => o.value === 'detail')) sel.value = 'detail';
+ $('m-model-note').textContent = cloudflare?.configured
+  ? 'Cloudflare uses a shared daily free quota. Pollinations uses Quest Pollen. No paid fallback.'
+  : 'Pollinations uses Quest Pollen. Local ComfyUI runs free on your GPU.';
+}
+async function resizeCloudflareReference(dataUrl) {
+ if (!dataUrl) return undefined;
+ const img = new Image();
+ img.src = dataUrl;
+ await img.decode();
+ const scale = Math.min(1, 496 / Math.max(img.naturalWidth, img.naturalHeight));
+ const canvas = document.createElement('canvas');
+ canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+ canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+ canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+ return canvas.toDataURL('image/png');
 }
 
 function showPreviewImage(url) {
@@ -697,7 +710,18 @@ $('m-generate-btn').addEventListener('click', async () => {
 
  try {
   let blob;
-  if (preset === 'comfyui') {
+  if (preset === 'cloudflare') {
+   const referenceImage = await resizeCloudflareReference(state.referenceDataUrl);
+   const response = await fetch('/api/concept', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ operation: 'cloudflare-generate', frame: ratio, prompt: compiled.positive, referenceImage })
+   });
+   if (!response.ok) {
+    const error = await response.json().catch(() => ({}));
+    throw new Error(error.error || 'Cloudflare could not generate this artwork.');
+   }
+   blob = await response.blob();
+  } else if (preset === 'comfyui') {
    await initialAccount; await localReady;
    const wf = await localImageWorkflow($('s-comfy-url').value,ratio,compiled);
    const out = await runComfyWorkflow($('s-comfy-url').value, wf);
