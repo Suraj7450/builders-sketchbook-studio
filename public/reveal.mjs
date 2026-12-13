@@ -1,3 +1,4 @@
+import {modelFrame} from './models.mjs'
 const el=k=>document.getElementById('mv-'+k)
 const canvas=el('stage'),g=canvas.getContext('2d'),tau=Math.PI*2,art=document.getElementById('artwork-image')
 const mime=typeof MediaRecorder!=='undefined'&&canvas.captureStream&&['video/mp4','video/webm;codecs=vp9','video/webm'].find(x=>MediaRecorder.isTypeSupported(x))
@@ -37,7 +38,12 @@ function draw(t){
  }
  g.strokeStyle=accent;g.lineWidth=9;g.setLineDash([65,18,12,18]);g.lineDashOffset=-t*90;g.beginPath();g.arc(0,0,427,0,tau);g.stroke()
  g.setLineDash([]);g.globalAlpha=pulse;g.lineWidth=13;g.beginPath();g.arc(0,0,290+420*p,0,tau);g.stroke();g.restore()
- if(image){
+ if(el('model').value!=='image'){
+  try{
+   const scene=modelFrame(el('model').value,mode,t,Number(el('angle').value),pulse)
+   g.drawImage(scene,0,242,1080,1080)
+  }catch(e){el('model').value='image';status('3D needs WebGL. Choose artwork or enable hardware acceleration.');el('orbit').hidden=true}
+ }else if(image){
  const sw=image.naturalWidth||image.width,sh=image.naturalHeight||image.height
  const zoom=1+.045*(i%2?p:1-p)-.12*Math.exp(-t*5)
  const scale=Math.min(880/sw,965/sh)*zoom,w=sw*scale,h=sh*scale
@@ -52,7 +58,7 @@ function draw(t){
  g.globalAlpha=1
  function text(str,y,size,color){g.font='900 '+size+'px Arial';g.textAlign='center';g.fillStyle=color;g.fillText(str,540,y,888)}
  text('BUILDER’S SKETCHBOOK   /   FAN CONCEPT',165,34,accent)
- text(el('title').value||'Game reveal',1460,82,'white')
+ text(el('title').value||({tower:'Lantern Tower',guard:'Stone Guardian',flask:'Elixir Flask'})[el('model').value]||'Game reveal',1460,82,'white')
  const rows=[''];g.font='bold 48px Arial'
  for(const word of (s?.text||'').split(/\s+/)){if(rows.at(-1)&&g.measureText(rows.at(-1)+' '+word).width>855)rows.push(word);else rows[rows.length-1]+=' '+word}
  rows.forEach((r,k)=>text(r.trim(),1550+k*56+12*pulse,47,'#fff6e5'))
@@ -66,17 +72,20 @@ function reset(){
  let err=''
  try{shots=parse(el('script').value)}catch(e){err=e.message;shots=[]}
  total=shots.at(-1)?.end||0;el('time').max=total||1
- el('play').disabled=!image||!total;el('save').disabled=el('play').disabled||!mime
- status(err||(!image?'Choose an image or try the sample.':!total?'Add your script.':!mime?'Recording unavailable in this browser.':'1080 × 1920 · '+(el('audio').files.length?'Audio selected':'Silent')+' · Rendered on this device'))
+ const missing=el('model').value==='image'&&!image
+ el('orbit').hidden=el('model').value==='image'
+ el('jpg').disabled=missing
+ el('play').disabled=missing||!total;el('save').disabled=el('play').disabled||!mime
+ status(err||(missing?'Choose an image or try the sample.':!total?'Add your script.':!mime?'Recording unavailable in this browser.':'1080 × 1920 · '+(el('audio').files.length?'Audio selected':'Silent')+' · Rendered on this device'))
  draw(0)
 }
 function lock(on){
- for(const k of ['image','current','demo','title','script','audio','theme','time','play','save'])el(k).disabled=on
+ for(const k of ['model','angle','jpg','image','current','demo','title','script','audio','theme','time','play','save'])el(k).disabled=on
  el('current').disabled=on||!art.naturalWidth;el('stop').hidden=!on
  if(!on)el('save').disabled=!mime
 }
 async function play(exporting){
- if(run||!total||!image)return
+ if(run||!total||(el('model').value==='image'&&!image))return
  const r=run={chunks:[]};lock(true)
  function finish(message){
  if(run!==r)return
@@ -126,20 +135,25 @@ el('time').oninput=()=>draw(Math.min(+el('time').value,Math.max(0,total-.001)))
 for(const k of ['title','script','theme','audio'])el(k).oninput=()=>{edited=true;reset()}
 el('image').onchange=async e=>{
  const f=e.target.files[0];if(!f)return
- try{image=await createImageBitmap(f);edited=true;reset()}catch{status('Choose a readable PNG, JPEG or WebP.')}
+ try{image=await createImageBitmap(f);el('model').value='image';edited=true;reset()}catch{status('Choose a readable PNG, JPEG or WebP.')}
 }
-el('current').onclick=async()=>{if(!art.naturalWidth)return;image=await createImageBitmap(art);edited=true;reset()}
+el('current').onclick=async()=>{if(!art.naturalWidth)return;image=await createImageBitmap(art);el('model').value='image';edited=true;reset()}
 art.addEventListener('load',async()=>{el('current').disabled=!!run;if(!edited&&!run){const original=await createImageBitmap(art);if(!edited&&!run){image=original;reset()}}})
 el('demo').onclick=async()=>{
- const sample=document.querySelector('#artwork-empty img');await sample.decode()
- edited=true;image=sample;el('title').value='Air Lantern'
+ 
+ edited=true;el('model').value='tower';el('title').value='Air Lantern'
  el('script').value='[0:00-0:03] What if your village could spot danger in the sky?\n[0:03-0:06] Meet the Air Lantern.'
  reset()
 }
 window.addEventListener('sketchbook:media-concept',({detail})=>{
  if(edited||run||detail.id==='manual')return
+ el('model').value=/spell|potion/i.test(detail.category)?'flask':/troop|hero/i.test(detail.category)?'guard':'tower'
  el('title').value=detail.name||''
  el('script').value=detail.script||(detail.job?.reel?detail.job.frames.map(f=>f.text).join('\n'):'')
  reset()
 })
 reset()
+
+el('model').onchange=()=>{edited=true;reset()}
+el('angle').oninput=()=>{edited=true;const t=Number(el('time').value);reset();draw(t)}
+el('jpg').onclick=()=>{const a=document.createElement('a');a.href=canvas.toDataURL('image/jpeg',.96);a.download=(el('title').value||el('model').value)+'-reveal.jpg';a.click()}

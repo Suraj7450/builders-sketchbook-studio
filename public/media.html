@@ -12,7 +12,7 @@
 <body class="media-page">
 <a class="skip-link" href="#main-content">Skip to content</a><header class="top"><div class="shell top-inner"><a class="brand" href="/" aria-label="Builder’s Sketchbook home"><img src="badge.png" alt="" width="44" height="44"><span>Builder’s Sketchbook<small>FAN CONCEPT STUDIO</small></span></a><nav aria-label="Studio"><a class="action media-nav" href="/">Create</a><a class="action media-nav" href="/#library">Game Library</a><a class="action media-nav" href="/#drafts">Drafts</a><a class="action media-nav" href="/media.html" aria-current="page">Media Studio</a></nav><div class="nav-auth"><a class="action secondary account-link" href="/?signin=open">Account</a></div></div></header>
 <main class="shell" id="main-content"><div class="simple-head"><h1>Media Studio</h1></div>
-<div class="switcher" id="studio-tabs"><button data-view="art">Artwork</button><button data-view="video">Image to Video</button><button data-view="export">Social export</button><button data-view="frames">Game frames</button><button data-view="extra">More</button></div>
+<div class="switcher" id="studio-tabs"><button data-view="art">Artwork</button><button data-view="video">3D &amp; Video</button><button data-view="export">Social export</button><button data-view="frames">Game frames</button><button data-view="extra">More</button></div>
 <div id="art-pane">
 <section class="panel artwork-panel" aria-labelledby="artwork-heading">
 <div class="artwork-heading"><div><p class="eyebrow">IMAGE STUDIO</p><h2 id="artwork-heading">Concept artwork</h2></div><button id="artwork-sample" type="button" hidden>Try Air Lantern</button></div>
@@ -38,7 +38,7 @@
 <p class="note"><strong>FLUX.1 Schnell</strong> by Black Forest Labs · <a href="https://huggingface.co/black-forest-labs/FLUX.1-schnell" target="_blank" rel="noopener noreferrer">Apache 2.0 model</a>. Copy your prompt, paste it in the external demo, then download the image and import it here. Free quotas, sign-in and queues may apply.</p>
 <div class="media-actions"><button type="button" id="copy-flux">Copy image prompt</button><a href="https://huggingface.co/spaces/black-forest-labs/FLUX.1-schnell" target="_blank" rel="noopener noreferrer">Open FLUX demo</a></div>
 <p role="status" id="flux-note" class="note"></p>
-<p class="note">Free local exports with <a href="https://github.com/mattdesl/gifenc" target="_blank" rel="noopener noreferrer">gifenc</a> by Matt DesLauriers (MIT) and browser video recording. No upload or API key needed for export.</p>
+<p class="note">3D rendering by <a href="https://threejs.org/" target="_blank" rel="noopener">Three.js</a> (MIT). Free local exports with <a href="https://github.com/mattdesl/gifenc" target="_blank" rel="noopener noreferrer">gifenc</a> by Matt DesLauriers (MIT) and browser video recording. No upload or API key needed for export.</p>
 </details>
 </div>
 <div class="artwork-result">
@@ -54,13 +54,15 @@
 </section>
 </div><section id="video-pane" class="panel" hidden>
 <div class="artwork-layout"><div>
-<h2>Game reveal</h2><p class="note">Turn one image into a vertical showcase. Transparent PNGs work best.</p>
+<h2>Game reveal</h2><p class="note">Choose a rotating 3D model or use your own artwork.</p>
+<label for="mv-model">Subject</label><select id="mv-model"><option value="tower">3D · Lantern tower</option><option value="guard">3D · Stone guardian</option><option value="flask">3D · Elixir flask</option><option value="image">My artwork</option></select>
+<div id="mv-orbit"><label for="mv-angle">Viewing angle</label><input style="width:100%" id="mv-angle" type="range" min="-180" max="180" value="24"></div>
 <div class="media-actions"><label class="pick-art">Choose image<input id="mv-image" type="file" accept="image/png,image/jpeg,image/webp"></label><button id="mv-current" disabled>Use artwork</button><button id="mv-demo">Try sample</button></div>
 <label for="mv-title">Concept name</label><input id="mv-title" maxlength="60" placeholder="Air Lantern">
 <label for="mv-script">Script</label><textarea id="mv-script" rows="5" maxlength="6000" placeholder="[0:00-0:04] What if your village could light up the sky?&#10;[0:04-0:08] Meet the Air Lantern."></textarea>
 <p class="note">Paste timed lines or write one shot per line. Untimed lines last four seconds.</p>
 <div class="field-row"><div><label for="mv-theme">Effects</label><select id="mv-theme"><option value="auto">Match script</option><option value="ember">Embers</option><option value="frost">Frost</option><option value="magic">Arcane</option></select></div><div><label for="mv-audio">Voice or music (optional)</label><input type="file" id="mv-audio" accept="audio/*"></div></div>
-<div class="media-actions"><button id="mv-play">Preview</button><button class="primary" id="mv-save">Export video</button><button hidden id="mv-stop">Stop</button><a id="mv-link" hidden>Download video</a></div>
+<div class="media-actions"><button id="mv-play">Preview</button><button id="mv-jpg">Save JPG</button><button class="primary" id="mv-save">Export video</button><button hidden id="mv-stop">Stop</button><a id="mv-link" hidden>Download video</a></div>
 <p id="mv-status" class="note" role="status"></p></div>
 <div style="max-width:340px;width:100%;margin:auto"><canvas id="mv-stage" width="1080" height="1920" style="width:100%;display:block;border-radius:16px"></canvas>
 <input id="mv-time" aria-label="Video timeline" style="width:100%" type="range" min="0" max="1" step="0.05" value="0"><output id="mv-clock"></output></div></div></section><div id="export-pane" hidden><div class="panel import-panel"><div><strong>Choose artwork</strong><p class="note">Choose an image or use the Artwork tab to generate one.</p></div><div class="media-actions"><label class="pick-art">Choose image<input type="file" id="free-art" accept="image/png,image/jpeg,image/webp"></label><button type="button" id="try-art">Try sample</button></div><span id="import-status" role="status"></span></div>
@@ -105,4 +107,4 @@
 </section></div></details>
 </div>
 
-<footer><span>Unofficial fan studio. Not affiliated with or endorsed by Supercell. <a href="privacy.html">Privacy &amp; API keys</a></span><a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener noreferrer">Fan content policy</a></footer></main><script type="module" src="visual-export.mjs?v=4"></script><script type="module" src="reveal.mjs"></script><script type="module" src="media.mjs"></script><script type="module" src="media-frames.mjs"></script><script type="module" src="media-artwork.mjs?v=9"></script></body></html>
+<footer><span>Unofficial fan studio. Not affiliated with or endorsed by Supercell. <a href="privacy.html">Privacy &amp; API keys</a></span><a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener noreferrer">Fan content policy</a></footer></main><script type="module" src="visual-export.mjs?v=4"></script><script type="module" src="reveal.mjs?v=2"></script><script type="module" src="media.mjs"></script><script type="module" src="media-frames.mjs"></script><script type="module" src="media-artwork.mjs?v=9"></script></body></html>
