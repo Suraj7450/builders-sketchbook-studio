@@ -1082,8 +1082,13 @@ async function renderLibrary() {
   if (!src) continue;
   const card = document.createElement('div');
   card.className = 'project-card';
-  card.innerHTML = `<img src="${src}" alt="Asset"><div class="project-card-body"><span class="eyebrow">${a.kind}</span><button type="button" class="btn btn-sm">Open in Media Studio</button></div>`;
-  card.querySelector('button').onclick = () => { showPreviewImage(src); switchView('media'); };
+  card.innerHTML = `<img src="${src}" alt="Asset"><div class="project-card-body"><span class="eyebrow">${a.kind}</span><div style="display:flex;gap:6px;margin-top:auto;"><button type="button" class="btn btn-sm" data-open style="flex:1;">Open in Media Studio</button><button type="button" class="btn btn-sm btn-ghost" data-del>Delete</button></div></div>`;
+  card.querySelector('[data-open]').onclick = () => { showPreviewImage(src); switchView('media'); };
+  card.querySelector('[data-del]').onclick = async () => {
+   await store.deleteAsset(a.id);
+   await renderLibrary();
+   await refreshHistory();
+  };
   libGrid.append(card);
  }
 

@@ -132,6 +132,23 @@ export function createProjectStore(getOwner = () => 'guest') {
   }
  }
 
+ async function deleteAsset(id) {
+  const owner = getOwner() || 'guest';
+  try {
+   const db = await openDB();
+   await new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_ASSETS, 'readwrite');
+    const store = tx.objectStore(STORE_ASSETS);
+    const getReq = store.get(id);
+    getReq.onsuccess = () => {
+     if (getReq.result && getReq.result.owner === owner) store.delete(id);
+    };
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+   });
+  } catch {}
+ }
+
  return {
   readProjects,
   saveProject,
@@ -139,6 +156,7 @@ export function createProjectStore(getOwner = () => 'guest') {
   deleteProject,
   duplicateProject,
   saveAsset,
-  listAssets
+  listAssets,
+  deleteAsset
  };
 }
