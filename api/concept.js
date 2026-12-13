@@ -5,7 +5,7 @@ module.exports=async(req,res)=>{
  try{
   if(req.method!=='POST')return x.json(res,405,{error:'Use POST.'});
   const c=x.config();x.csrf(req,c);
-  const b=x.parseBody(req,3*1024*1024);
+  const b=x.parseBody(req,4*1024*1024);
   if(b.operation==='image-models')return x.json(res,200,await imageCatalog(fetch));
   const u=await x.requireUser(req,c);
   if(b.operation==='image-quote'||b.operation==='image-generate'){

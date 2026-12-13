@@ -416,17 +416,41 @@ $('m-copy-prompt').addEventListener('click', () => {
  $('m-copy-prompt').textContent = 'Copied';
 });
 
-$('m-ref-file').addEventListener('change', e => {
+function compressReferenceImage(file, maxSide = 1024) {
+ return new Promise((resolve, reject) => {
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+   URL.revokeObjectURL(url);
+   const sw = img.naturalWidth || img.width;
+   const sh = img.naturalHeight || img.height;
+   const scale = Math.min(1, maxSide / Math.max(sw, sh));
+   const w = Math.max(1, Math.round(sw * scale));
+   const h = Math.max(1, Math.round(sh * scale));
+   const canvas = document.createElement('canvas');
+   canvas.width = w;
+   canvas.height = h;
+   canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+   const webp = canvas.toDataURL('image/webp', 0.88);
+   resolve(webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/jpeg', 0.88));
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read reference image.')); };
+  img.src = url;
+ });
+}
+
+$('m-ref-file').addEventListener('change', async e => {
  const file = e.target.files?.[0];
  if (!file) return;
- const reader = new FileReader();
- reader.onload = () => {
-  state.referenceDataUrl = reader.result;
-  $('m-ref-thumb').src = reader.result;
+ try {
+  const dataUrl = await compressReferenceImage(file, 1024);
+  state.referenceDataUrl = dataUrl;
+  $('m-ref-thumb').src = dataUrl;
   $('m-ref-preview-wrap').hidden = false;
   updateArtDirection();
- };
- reader.readAsDataURL(file);
+ } catch (err) {
+  $('m-status').textContent = err.message;
+ }
 });
 
 $('m-ref-clear').addEventListener('click', () => {
