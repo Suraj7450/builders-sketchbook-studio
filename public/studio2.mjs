@@ -347,6 +347,12 @@ function updateArtDirection() {
  });
  $('m-compiled-preview').textContent = compiled.positive || 'Enter a concept brief to compile art-direction instructions.';
  $('m-spec-json').textContent = JSON.stringify(spec, null, 2);
+ if ($('m-send-summary')) {
+  const poseLbl = spec.pose ? spec.pose.label : 'Structure';
+  $('m-send-summary').textContent = compiled.positive
+   ? `Sent to AI: ${spec.contentType} · ${poseLbl} · ${spec.camera.angle} · ${spec.lighting.label} (${compiled.positive.length} chars)`
+   : 'Your brief stays clean above; controls compile into the AI prompt automatically.';
+ }
 
  const swatches = $('m-swatches');
  swatches.innerHTML = '';
