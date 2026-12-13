@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://builders-sketchbook.vercel.app/sketchbook-preview.jpg">
 <link rel="icon" href="badge.png">
-<link rel="stylesheet" href="studio2.css">
+<link rel="stylesheet" href="studio2.css?v=cloudflare-1">
 </head>
 <body>
 <header class="studio-header">
@@ -237,7 +237,7 @@
        <button type="button" class="btn btn-sm" id="m-ref-clear">Clear</button>
       </div>
       <p class="muted" id="m-ref-role-hint" style="font-size:11px;margin:0;">Keeps the same face, hair &amp; proportions while changing outfit or scene.</p>
-      <p class="muted" style="font-size:11px;margin:0;">Uses Pollinations <code>FLUX.2 Klein 4B</code> (/v1/images/edits) or Local ComfyUI when a reference is attached.</p>
+      <p class="muted" style="font-size:11px;margin:0;">Choose Pollinations or Cloudflare FLUX.2 Klein 4B to send a reference with your prompt.</p>
      </div>
     </details>
 
@@ -628,22 +628,25 @@
      <button type="button" class="btn btn-primary btn-sm" id="s-save-key">Save encrypted key</button>
      <button type="button" class="btn btn-sm" id="s-del-key">Remove key</button>
     </div>
+    <a class="btn btn-sm" id="s-provider-key-link" href="https://enter.pollinations.ai/keys" target="_blank" rel="noopener noreferrer">Get a Pollinations API key ↗</a>
+    <p id="s-provider-key-hint" class="muted" hidden>Find your Unified API key in the FreeLLMAPI desktop app.</p>
     <p class="status-line" id="s-key-status"></p>
     <div id="s-saved-keys" class="muted" style="font-size:12px;"></div>
    </div>
 
    <div class="panel" style="display:flex;flex-direction:column;gap:14px;">
-    <h2 style="margin:0;font-size:16px;">Local AI Gateways (Free &amp; Unlimited)</h2>
-    <div>
-     <label for="s-fl-url">FreeLLMAPI Local Address</label>
-     <input type="url" id="s-fl-url" value="http://127.0.0.1:31415/v1">
-    </div>
-    <div class="field-2">
-     <div><label for="s-fl-chain">Model chain</label><input type="text" id="s-fl-chain" value="auto:sketchbook-free"></div>
-     <div><label for="s-fl-key">Local key</label><input type="password" id="s-fl-key" placeholder="freellmapi-..."></div>
-    </div>
-    <button type="button" class="btn btn-sm" id="s-test-fl">Test FreeLLMAPI</button>
-    <p class="status-line" id="s-fl-status"></p>
+    <section class="gateway-settings" aria-labelledby="freellmapi-settings-title">
+     <h2 id="freellmapi-settings-title">FreeLLMAPI</h2>
+     <div class="gateway-fields">
+      <div><label for="s-fl-url">Local address</label><input type="url" id="s-fl-url" value="http://127.0.0.1:31415/v1"></div>
+      <div><label for="s-fl-chain">Model chain</label><input type="text" id="s-fl-chain" value="auto:sketchbook-free"></div>
+     </div>
+     <div class="gateway-actions">
+      <div><label for="s-fl-key">Local key</label><input type="password" id="s-fl-key" placeholder="freellmapi-..."></div>
+      <button type="button" class="btn btn-sm" id="s-test-fl">Test FreeLLMAPI</button>
+     </div>
+     <p class="status-line" id="s-fl-status" role="status"></p>
+    </section>
 
     <hr style="border:none;border-top:1px solid var(--border);margin:4px 0;">
     <div>
@@ -692,6 +695,6 @@
  <span><a href="privacy.html">Privacy &amp; API keys</a> · <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener">Supercell Fan Content Policy</a></span>
 </footer>
 
-<script type="module" src="studio2.mjs"></script>
+<script type="module" src="studio2.mjs?v=cloudflare-1"></script>
 </body>
 </html>

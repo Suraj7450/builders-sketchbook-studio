@@ -1,5 +1,6 @@
 'use strict';
 const x=require('../lib/platform');
+const cf=require('../lib/cloudflare-artwork');
 const {generate,imageCatalog,imageQuote,renderImage}=require('../lib/concept-provider');
 module.exports=async(req,res)=>{
  try{
@@ -7,7 +8,22 @@ module.exports=async(req,res)=>{
   const c=x.config();x.csrf(req,c);
   const b=x.parseBody(req,4*1024*1024);
   if(b.operation==='image-models')return x.json(res,200,await imageCatalog(fetch));
+  if(b.operation==='cloudflare-status')return x.json(res,200,{configured:Boolean(cf.config())});
   const u=await x.requireUser(req,c);
+  if(b.operation==='cloudflare-generate'){
+   const account=cf.config();
+   if(!account)throw x.err(503,'Cloudflare is not connected to this studio yet.');
+   const form=cf.formFor(b);
+   await cf.checkFree(fetch,account);
+   await x.consume(c,u);
+   const {bytes,type}=await cf.render(fetch,account,form);
+   res.statusCode=200;
+   res.setHeader('Content-Type',type);
+   res.setHeader('Content-Length',String(bytes.length));
+   res.setHeader('Cache-Control','private, no-store');
+   res.setHeader('X-Content-Type-Options','nosniff');
+   return res.end(bytes);
+  }
   if(b.operation==='image-quote'||b.operation==='image-generate'){
    const rendering=b.operation==='image-generate';
    if(rendering&&(typeof b.prompt!=='string'||!b.prompt.trim()||b.prompt.length>1400||!Number.isFinite(b.maxCredits)))
