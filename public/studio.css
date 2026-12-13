@@ -81,3 +81,9 @@ body{background:radial-gradient(ellipse at 48% 0,#39352266,transparent 42rem),li
 .privacy-content{max-width:800px;margin:0 auto 28px}.privacy-content p{max-width:70ch}.privacy-content p:first-child{margin-top:0}.privacy-content p:last-child{margin-bottom:0}
 
 .artwork-guide{margin:9px 0;color:var(--quiet);font-size:.83rem}.artwork-guide summary{cursor:pointer;width:fit-content;color:var(--gold)}.artwork-guide p{margin:.45rem 0;overflow-wrap:anywhere}
+
+.artwork-prompt-tools{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin:8px 0 0}
+.artwork-prompt-tools button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:7px 11px;font-size:.83rem}
+.artwork-prompt-tools button svg{flex:none;color:var(--gold)}
+.artwork-prompt-tools button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+.artwork-prompt-tools .note{margin:0}

@@ -8,7 +8,9 @@ const storeKey=key=>'sketchbook-public-'+owner+':'+key;
 const message=text=>{ids.status.textContent=text;};
 const artworkType=$('artwork-format'),artworkView=$('artwork-view'),modelControl=$('artwork-model'),background=$('artwork-bg');
 const modelPrices=new Map();
-const modelNote=$('artwork-model-note');
+const modelNote=$('artwork-model-note'),enhanceButton=$('artwork-enhance'),enhanceNote=$('artwork-enhance-note');
+const instructions=$('artwork-instructions');
+let enhanced=false;
 const preset=()=>modelControl?.value||'draft';
 const dimensions=()=>artworkType.value==='turnaround'?'landscape':'portrait';
 function promptPart(value,max){
@@ -18,31 +20,45 @@ function promptPart(value,max){
  const prefix=clean.slice(0,max),end=prefix.lastIndexOf(' ');
  return (end>max*.8?prefix.slice(0,end):prefix).replace(/[,:;]+$/,'')+'.';
 }
-function gamePrompt(brief,entry,style,angle,transparent=false){
+function gamePrompt(brief,entry,style,angle,transparent=false,enhance=false){
  const category=promptPart(entry?.category,35).toLowerCase(),name=entry?.id==='manual'?'':promptPart(entry?.name,70);
- const structure=/building|defen[sc]e|decoration|structure/.test(category)||(!category&&/\b(building|tower|defen[sc]e|hut|trap)\b/i.test(brief));
- const item=/equipment|spell/.test(category);
- const asset=structure?'The full structure sits on one square game tile with trimmed grass, a stone rim and a shallow earth edge. All four corners fit.':
-  item?'Show the single object at inventory scale, with a generous clear margin and one recognizable shape.':
-  'Show one full body, head to toes, in a compact gameplay-ready pose. One primary prop explains the role; large forms read at village scale.';
+ const structure=/building|defen[sc]e|decoration|structure|trap/.test(category)||(!category&&/\b(building|tower|defen[sc]e|hut|trap)\b/i.test(brief));
+ const item=/equipment|spell/.test(category)||(!category&&!structure&&/\b(spell|potion|equipment)\b/i.test(brief)&&!/\b(troop|hero|character|warrior)\b/i.test(brief));
+ const asset=structure?'One square grass tile with stone rim and shallow earth edge. All four corners fit.':
+  item?'Show the single object at inventory scale with a generous clear margin.':
+  'Show one full body, head to toes. Use a compact pose and one primary prop.';
  const camera={village:'Raised 35° three-quarter orthographic village view.',front:'Front orthographic view.',side:'Right-side orthographic view.',rear:'Rear orthographic view.'}[angle]||'Raised 35° three-quarter orthographic village view.';
- const framing=style==='turnaround'?'A clean 2×2 production sheet: village, front, right side, rear. Same silhouette, colors, gear and scale in all four cells; entire asset visible in each.':
+ const framing=style==='turnaround'?'2×2 production sheet: village, front, right side, rear. Same colors, gear, proportions and scale; show the full asset in each cell.':
   camera+' One centered subject with clear margins.';
- const background=transparent?'Uniform flat #FF00FF beyond the asset and between views; keep this key color off the asset and shadows on the tile only.':
+ const background=transparent?'Flat #FF00FF outside the asset and between views. No key color on the asset.':
   'Matte warm ivory studio backdrop; soft contact shadow directly beneath the subject.';
  const mechanic=promptPart(entry?.mechanic,120);
- return [
+ const clarity=structure?'Separate the silhouette into roof, body and footprint; make the working part visibly distinct.':
+  item?'Use the dominant shape to identify the object, with highlights that distinguish its existing materials.':
+  'Separate limbs from the torso and keep the main prop legible at thumbnail size.';
+ const base=[
   name?'Design '+name+', one original '+(category||'game asset')+'.':'Design exactly one original game asset.',
-  'Preserve this design: '+promptPart(brief,470),
-  mechanic?'Gameplay cue, not a scene: '+mechanic+' Express it through the subject’s pose or prop alone.':'Make the role readable through shape, posture and the main prop.',
+  'Preserve this design: ',
+  mechanic?'Gameplay cue, not a scene: '+mechanic+' Show it through pose or prop.':'Show the role through shape, pose or prop.',
   asset,framing,
-  'Stylized 3D mobile village strategy asset: bold sculpted silhouette, broad color blocks, rounded bevels and hand-painted wood, stone or cloth. Warm upper-left light, soft cool fill, crisp readable edges.',
+  'Stylized 3D village strategy asset: bold silhouette, broad color blocks, rounded bevels, hand-painted surfaces. Warm upper-left light, cool fill.',
   background,
-  'Only the designed asset. Plain presentation without lettering, UI, scenery or supporting characters.'
- ].filter(Boolean).join(' ').slice(0,1400);
+  'No lettering, UI, scenery or supporting characters.'
+ ];
+ // Keep the same description budget with enhancement on or off.
+ const shortDetail='Production polish: clarify the existing silhouette and gameplay detail.';
+ const briefLimit=1400-base.join(' ').length-1-shortDetail.length-1;
+ base[1]+=promptPart(brief,Math.max(0,briefLimit));
+ if(enhance){
+  const emphasis=style==='turnaround'?'Keep all four angles aligned to one baseline.':'Make the pose and silhouette read at icon size.';
+  const detail='Production polish: '+clarity+' '+emphasis+' Keep the stated palette and props; do not invent extras.';
+  if(base.join(' ').length+1+detail.length<=1400)base.splice(-1,0,detail);
+  else base.splice(-1,0,shortDetail);
+ }
+ return base.join(' ');
 }
 function renderPrompt(){
- return gamePrompt(ids.prompt.value,concept,artworkType.value,artworkView.value,background?.value==='transparent');
+ return gamePrompt(ids.prompt.value,concept,artworkType.value,artworkView.value,background?.value==='transparent',enhanced);
 }
 for(const control of [artworkType,artworkView,modelControl,background].filter(Boolean))control.onchange=()=>{
  if(owner&&haveKey&&storageOK)message('');
@@ -52,6 +68,12 @@ for(const control of [artworkType,artworkView,modelControl,background].filter(Bo
 function read(key){try{return JSON.parse(localStorage.getItem(key)||'null');}catch{return null;}}
 function persist(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}}
 function sync(){
+ if(enhanceButton){
+  enhanceButton.disabled=!!busy||loading||!ids.prompt.value.trim();
+  enhanceButton.setAttribute('aria-pressed',String(enhanced));
+ }
+ const hint=enhanced?'Enhanced · click again to undo':'Free · keeps your original description';
+ if(enhanceNote&&enhanceNote.textContent!==hint)enhanceNote.textContent=hint;
  const preview=$('artwork-prompt-preview');if(preview)preview.textContent=ids.prompt.value.trim()?renderPrompt():'Add a visual description to preview the render instructions.';
  ids.generate.disabled=!!busy||loading||!owner||!haveKey||!active||!storageOK||!modelPrices.has(preset())||!ids.prompt.value.trim();
  ids.generate.textContent=busy==='render'?'Generating…':versions.some(v=>v.kind==='generated')?'Regenerate image':'Generate image';
@@ -147,6 +169,7 @@ async function loadConcept(entry){
  if(loading||busy)return;loading=true;
  active=entry.id;subject=entry.name||'Untitled concept';concept=entry;
  const pref=read(storeKey('media-prompt:'+active));
+ enhanced=!!owner&&read(storeKey('media-enhance:'+active))===true;
  ids.prompt.value=typeof pref==='string'?pref.slice(0,1400):String(entry.prompt||entry.visual||'').slice(0,1400);
  $('artwork-concept').textContent=entry.id==='manual'?'Write a prompt, or open a saved concept from the Workbench.':subject;
  if(entry.name||entry.id==='manual')window.dispatchEvent(new CustomEvent('sketchbook:media-concept',{detail:entry}));
@@ -157,6 +180,13 @@ async function loadConcept(entry){
  loading=false;setDefaultStatus();sync();
 }
 ids.prompt.addEventListener('input',()=>{if(owner&&active)persist(storeKey('media-prompt:'+active),ids.prompt.value);sync();});
+if(enhanceButton)enhanceButton.onclick=()=>{
+ if(enhanceButton.disabled)return;
+ enhanced=!enhanced;
+ if(owner&&active)persist(storeKey('media-enhance:'+active),enhanced);
+ if(enhanced&&instructions)instructions.open=true;
+ sync();
+};
 $('artwork-sample').onclick=()=>loadConcept(sample);
 // Only clear keyed pixels reachable from the outside, not colors inside the asset.
 function stripMatte(data,w,h){
