@@ -236,7 +236,7 @@ export function buildVisualSpec(input = {}) {
   theme,
   workflow,
   creativeIntent: isSkin ? `Cosmetic ${theme.toLowerCase()} redesign` : `Original ${contentType.toLowerCase()} fan concept`,
-  designDirection: 'Stylized fantasy game CGI (chunky beveled forms, saturated local color, Substance-grade lookdev)',
+  designDirection: 'Clash of Clans inspired 3D cartoon game art, chunky sculpted silhouette, rounded beveled edges, compact 1:4.5 heroic proportions, oversized hands and boots, bold expressive brows, smooth hand-painted matte-satin surfaces, vibrant saturated colors',
   identity: {
    preserveBaseSilhouette: isSkin || workflow === 'skin-redesign',
    preserveRecognizableFeatures: isSkin || workflow === 'skin-redesign',
@@ -289,22 +289,22 @@ export function enhancePrompt(brief, spec, mode = 'smart-auto') {
  if (mode === 'simplify') return `${clean}. Stylized 3D game asset, ${spec.camera.anglePrompt}, ${spec.lighting.key}, clean silhouette, no text.`;
  if (mode === 'preserve') return `${clean}. Preserve exact requested features, ${spec.camera.anglePrompt}, ${spec.lighting.key}, ${spec.lighting.fill}, no text or watermarks.`;
  const blocks = [
-  `Camera viewpoint: ${spec.camera.anglePrompt}, ${spec.camera.framingPrompt}, ${spec.composition.prompt}.`,
+  `Clash-style 3D cartoon mobile game render. Camera: ${spec.camera.anglePrompt}, ${spec.camera.framingPrompt}, ${spec.composition.prompt}.`,
   spec.workflow === 'turnaround'
    ? `2x2 aligned character turnaround sheet (front, three-quarter, side, rear) of ${clean}`
    : spec.workflow === 'blueprint'
     ? `Clean stylized 3D game design blueprint and proportion sheet of ${clean}`
     : `${spec.contentType}: ${clean}`,
-  spec.identity.preserveBaseSilhouette ? `Preserve iconic ${spec.subject} proportions, face, and silhouette; redesign only costume, materials, and signature trim.` : '',
+  spec.identity.preserveBaseSilhouette ? `Preserve iconic ${spec.subject} cartoon proportions, face, and chunky silhouette; redesign only costume, materials, and signature trim.` : '',
   spec.pose ? `Pose & expression: ${spec.pose.summary}, ${spec.pose.expression}.` : '',
+  `Style & proportions: ${spec.designDirection}.`,
   mode === 'materials' || mode === 'smart-auto' || mode === 'professional-detail'
    ? `Materials: ${spec.materials.rules.slice(0, 3).join('; ')}.`
    : '',
   mode === 'lighting' || mode === 'smart-auto' || mode === 'professional-detail'
    ? `Lighting: ${spec.lighting.key}, ${spec.lighting.fill}, ${spec.lighting.rim}, ${spec.lighting.shadow}.`
    : '',
-  `Environment: ${spec.composition.background}.`,
-  `Finish: ${spec.designDirection}.`
+  `Environment: ${spec.composition.background}.`
  ].filter(Boolean);
  return blocks.join(' ');
 }
