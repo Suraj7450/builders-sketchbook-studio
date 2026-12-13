@@ -41,7 +41,7 @@ function gamePrompt(brief,entry,style,angle,transparent=false,enhance=false){
   'Preserve this design: ',
   mechanic?'Gameplay cue, not a scene: '+mechanic+' Show it through pose or prop.':'Show the role through shape, pose or prop.',
   asset,framing,
-  'Stylized 3D village strategy asset: bold silhouette, broad color blocks, rounded bevels, hand-painted surfaces. Warm upper-left light, cool fill.',
+  'Clash of Clans Home Village 3D style unless explicitly restyled. Chunky silhouette, broad saturated paint, soft bevels, distinct matte and glossy planes. Warm upper-left sun, cool violet fill, dark contact seams, crisp rim highlights.',
   background,
   'No lettering, UI, scenery or supporting characters.'
  ];

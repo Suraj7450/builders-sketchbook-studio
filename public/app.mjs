@@ -1,3 +1,4 @@
+import {enhance} from './launch.mjs';import {cards} from './cards.mjs';
 import {localBase,localRoute,checkLocalGateway,generateLocalPack} from './local-gateway.mjs';
 import {catalog,categories,packText,officialLink} from './engine.mjs';
 import {gameCatalog,officialArtCount,fanKit} from './game-catalog.mjs';
@@ -22,7 +23,7 @@ function go(page,{historyEntry=true,focus=false}={}){
 }
 function button(label,fn){const b=node('button',label);b.type='button';b.onclick=fn;return b;}
 function copy(s){navigator.clipboard?.writeText(s).then(()=>message('Copied.'),()=>message('Couldn’t copy here. Select the text or download the pack.'))??message('Copy is unavailable. Download the pack instead.');}
-function show(x){current=x;$('empty').hidden=true;$('pack').hidden=false;$('result-kind').textContent=(x.baseName?'REDESIGN · '+x.baseName:x.category.toUpperCase())+' · '+x.theme+(x.reused?' · REUSED TEMPLATE':' · FAN CONCEPT');$('result-name').textContent=x.name;$('save').disabled=drafts.some(d=>d.id===x.id);const sections=$('sections');sections.replaceChildren();
+function show(x){current=x;$('empty').hidden=true;$('pack').hidden=false;$('result-kind').textContent=(x.baseName?'REDESIGN · '+x.baseName:x.category.toUpperCase())+' · '+x.theme+(x.reused?' · REUSED TEMPLATE':' · FAN CONCEPT');$('result-name').textContent=x.name;$('save').disabled=drafts.some(d=>d.id===x.id);const sections=$('sections');sections.replaceChildren();if(x.beats)cards(x,sections);
 x.sections.forEach(([title,value],j)=>{const d=node('details');d.open=j<2;d.append(node('summary',title));if(title==='Editable AI prompt'){const text=node('textarea');text.rows=8;text.value=value;text.setAttribute('aria-label','Edit generated prompt');text.oninput=()=>{x.sections[j][1]=text.value;x.artEdited=true;$('save').disabled=false;};d.append(text,button('Copy prompt',()=>copy(text.value)));}else{const p=node('p',value);p.className='content';d.append(p,button('Copy '+title.toLowerCase(),()=>copy(value)));}sections.append(d);});}
 function showDrafts(){
  const box=$('draft-list');box.replaceChildren();
@@ -277,7 +278,7 @@ $('settings').onsubmit=async e=>{
   const pack=selected==='freellmapi'?await generateLocalPack($('local-gateway-url').value,$('ai-key').value.trim(),{...request,chain:$('local-gateway-chain').value}):(await api('/api/concept','POST',request)).pack;
   if(!Array.isArray(pack?.sections))throw new Error('The provider did not return a concept.');
   if($('create').hidden)go('create');
-  show({...pack,id:crypto.randomUUID()});
+  show({...enhance(pack,request),id:crypto.randomUUID()});
   note.textContent=pack.partial?'Concept generated. The model skipped some extras, so only its completed sections are shown.':'New concept pack generated.';
   if(matchMedia('(max-width: 740px)').matches)$('pack').scrollIntoView({block:'start'});
  }catch(error){note.textContent=error.message==='Failed to fetch'?'Could not reach the Studio. No retry was sent.':error.message;}
