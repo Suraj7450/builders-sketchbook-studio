@@ -73,4 +73,15 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, '127.0.0.1', () => {
  console.log(`Builder's Sketchbook 2.0 local server running at http://localhost:${PORT}`);
+ try {
+  require('./lib/platform').config();
+  console.log('[env check] All required environment variables are valid.');
+ } catch {
+  const issues = [];
+  if (!/^https:\/\/[-a-z0-9]+\.supabase\.co$/.test(process.env.SKETCHBOOK_SUPABASE_URL || '')) issues.push('SKETCHBOOK_SUPABASE_URL (expected https://<ref>.supabase.co)');
+  if (!/^sb_publishable_[A-Za-z0-9_-]+$/.test(process.env.SKETCHBOOK_SUPABASE_PUBLISHABLE_KEY || '')) issues.push('SKETCHBOOK_SUPABASE_PUBLISHABLE_KEY (expected sb_publishable_...)');
+  const raw = process.env.SKETCHBOOK_VAULT_KEY_BASE64 || '', k = Buffer.from(raw, 'base64');
+  if (k.length !== 32 || k.toString('base64') !== raw) issues.push('SKETCHBOOK_VAULT_KEY_BASE64 (expected 32-byte Base64)');
+  console.warn('[env check] Missing or invalid in .env.local:', issues.join(', ') || 'check SKETCHBOOK_PUBLIC_ORIGIN');
+ }
 });
