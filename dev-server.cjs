@@ -49,7 +49,14 @@ const server = http.createServer(async (req, res) => {
   req.on('data', c => { size += c.length; if (size <= 5 * 1024 * 1024) chunks.push(c); });
   req.on('end', async () => {
    req.body = Buffer.concat(chunks).toString('utf8');
-   try { await handler(req, res); } catch { res.statusCode = 500; res.end('Internal error'); }
+   const origEnd = res.end.bind(res);
+   res.end = (data, ...rest) => {
+    if (res.statusCode >= 400 && typeof data === 'string' && data.startsWith('{')) {
+     try { console.warn(`[API ${res.statusCode}] ${u.pathname}:`, JSON.parse(data).error || ''); } catch {}
+    }
+    return origEnd(data, ...rest);
+   };
+   try { await handler(req, res); } catch (e) { console.error('[API 500]', u.pathname, e?.message); res.statusCode = 500; res.end('Internal error'); }
   });
   return;
  }
