@@ -51,7 +51,7 @@ a:hover { text-decoration: underline; }
  transition: background 0.15s, color 0.15s;
 }
 .nav-tab:hover { background: var(--bg-2); color: var(--text-1); }
-.nav-tab[aria-current="page"] { background: var(--accent-soft); color: var(--accent); border-color: rgba(245, 166, 35, 0.28); }
+.nav-tab[aria-current="page"] { background: rgba(245, 166, 35, 0.07); color: var(--accent); border-color: rgba(245, 166, 35, 0.18); }
 .nav-badge { background: var(--bg-3); color: var(--text-2); font-size: 11px; padding: 1px 6px; border-radius: 999px; }
 
 .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
