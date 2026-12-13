@@ -32,9 +32,11 @@ async function request(base,key,endpoint,payload,fetcher){
  if(payload)headers['Content-Type']='application/json';
  let response;
  try{
-  response=await fetcher(localBase(base)+endpoint,{method:payload?'POST':'GET',headers,body:payload?JSON.stringify(payload):undefined,
+  const opts={method:payload?'POST':'GET',headers,body:payload?JSON.stringify(payload):undefined,
    mode:'cors',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',
-   targetAddressSpace:'loopback',signal:AbortSignal.timeout(payload?90000:7000)});
+   signal:AbortSignal.timeout(payload?90000:7000)};
+  if(typeof location==='undefined'||location.protocol==='https:')opts.targetAddressSpace='loopback';
+  response=await fetcher(localBase(base)+endpoint,opts);
  }catch{
   throw Error('Cannot reach your local gateway. Check it is running, the browser’s local-network permission is allowed, and Sketchbook is an allowed origin. No retry was sent.');
  }
