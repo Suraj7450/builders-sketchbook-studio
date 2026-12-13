@@ -119,7 +119,7 @@ function pane(id){
 }
 for(const b of by('studio-tabs').children)b.onclick=()=>pane(b.dataset.view)
 const hash=location.hash.slice(1)
-pane(hash==='game-frames-heading'?'frames':['make-reference','local-tools'].includes(hash)?'extra':hash==='social-output'?'export':'art')
+pane(hash==='video'?'video':hash==='game-frames-heading'?'frames':['make-reference','local-tools'].includes(hash)?'extra':hash==='social-output'?'export':'art')
 if(['make-reference','local-tools'].includes(hash))by(hash).open=true
 by('free-art').onchange=e=>{importArt(e.target.files[0]);e.target.value=''}
 by('try-art').onclick=async()=>{
@@ -132,5 +132,5 @@ img.addEventListener('load',()=>{by('use-current').hidden=false})
 new MutationObserver(()=>{if(!img.hasAttribute('src'))by('use-current').hidden=true}).observe(img,{attributes:true,attributeFilter:['src']})
 by('use-current').onclick=()=>{pane('export');importArt(img)}
 window.addEventListener('sketchbook:media-concept',e=>{
- if(e.detail.job?.reel||/stories|instagram|whatsapp|youtube/i.test(e.detail.job?.title||''))pane('export')
+ if(e.detail.job?.reel)pane('video');else if(/stories|instagram|whatsapp|youtube/i.test(e.detail.job?.title||''))pane('export')
 })

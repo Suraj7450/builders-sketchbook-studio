@@ -322,6 +322,7 @@ function openMedia(concept,section){
  const visual=concept.visual||legacyVisual;
  const entry={id,name:concept.name,category:concept.category,theme:concept.theme,mechanic:concept.mechanic,tradeoff:concept.tradeoff,
   prompt:concept.artEdited?sketch:visual||sketch||sections.find(([title])=>title==='Storyboard & image prompt')?.[1]?.split(/Image prompt:\s*/i).pop()||''};
+ entry.script=sections.find(([t])=>/script|reel/i.test(t))?.[1]||'';
  if(section){entry.job=visualJob(section,entry);entry.prompt=entry.job.prompt;}
  try{localStorage.setItem(accountStorage('media-concept:'+id),JSON.stringify(entry));}
  catch{message('Could not open Media Studio. Check this browser’s storage settings and try again.');return;}
