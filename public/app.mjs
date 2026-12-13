@@ -10,12 +10,36 @@ let drafts=read('sketchbook-drafts-v1'),current=null,base=null;
 const gamePageSize=24;let gameLimit=gamePageSize;
 function node(tag,t){const e=document.createElement(tag);if(t!==undefined)e.textContent=t;return e;}
 function message(s){$('status').textContent=s;}
-function go(page){for(const id of ['create','library','drafts'])$(id).hidden=id!==page;for(const b of document.querySelectorAll('nav button')){if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}message('');if(page==='library')showGame();if(page==='drafts')showDrafts();}
+const pages=['create','library','drafts'];
+function pageFromLocation(){return pages.includes(location.hash.slice(1))?location.hash.slice(1):'create';}
+function go(page,{historyEntry=true,focus=false}={}){
+ if(!pages.includes(page))return;
+ for(const id of pages)$(id).hidden=id!==page;
+ for(const b of document.querySelectorAll('nav button[data-page]')){if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
+ if(historyEntry){const url=new URL(location.href);url.hash=page==='create'?'':page;if(url.href!==location.href)history.pushState(null,'',url);}
+ message('');if(page==='library')showGame();if(page==='drafts')showDrafts();
+ if(focus){$(page+'-title').focus({preventScroll:true});window.scrollTo(0,0);}
+}
 function button(label,fn){const b=node('button',label);b.type='button';b.onclick=fn;return b;}
 function copy(s){navigator.clipboard?.writeText(s).then(()=>message('Copied.'),()=>message('Couldn’t copy here. Select the text or download the pack.'))??message('Copy is unavailable. Download the pack instead.');}
 function show(x){current=x;$('empty').hidden=true;$('pack').hidden=false;$('result-kind').textContent=(x.baseName?'REDESIGN · '+x.baseName:x.category.toUpperCase())+' · '+x.theme+(x.reused?' · REUSED TEMPLATE':' · FAN CONCEPT');$('result-name').textContent=x.name;$('save').disabled=drafts.some(d=>d.id===x.id);const sections=$('sections');sections.replaceChildren();
 x.sections.forEach(([title,value],j)=>{const d=node('details');d.open=j<2;d.append(node('summary',title));if(title==='Editable AI prompt'){const text=node('textarea');text.rows=8;text.value=value;text.setAttribute('aria-label','Edit generated prompt');text.oninput=()=>{x.sections[j][1]=text.value;x.artEdited=true;$('save').disabled=false;};d.append(text,button('Copy prompt',()=>copy(text.value)));}else{const p=node('p',value);p.className='content';d.append(p,button('Copy '+title.toLowerCase(),()=>copy(value)));}sections.append(d);});}
-function showDrafts(){let box=$('draft-list');box.replaceChildren();if(!drafts.length){box.append(node('p','No drafts yet. Generate a concept, then choose Save to drafts.'));return;}for(const d of drafts){const card=node('article');card.className='draft-card';card.append(node('h3',d.name),node('p',d.category+' · '+d.theme),button('Open draft',()=>{go('create');show(d);}),button('Open in Media Studio',()=>openMedia(d)),button('Download',()=>download(d)));box.append(card);}}
+function showDrafts(){
+ const box=$('draft-list');box.replaceChildren();
+ if(!drafts.length){
+  const empty=node('div'),action=button('Start a concept',()=>{go('create');$('settings').scrollIntoView({block:'start'});$('brief').focus({preventScroll:true});});
+  empty.className='draft-empty';action.className='primary';
+  empty.append(glyph('book'),node('h2','No drafts yet'),node('p','Save a concept from the Workbench to pick it up here.'),action);
+  box.append(empty);return;
+ }
+ for(const d of drafts){
+  const card=node('article'),kind=node('p',d.category+' · '+d.theme),actions=node('div');
+  const open=button('Open draft',()=>{go('create');show(d);$('result-name').scrollIntoView({block:'start'});$('result-name').focus({preventScroll:true});});
+  card.className='draft-card';kind.className='eyebrow';actions.className='draft-actions';open.className='primary';
+  actions.append(open,button('Media Studio',()=>openMedia(d)),button('Download',()=>download(d)));
+  card.append(kind,node('h3',d.name),actions);box.append(card);
+ }
+}
 function glyph(icon){const e=document.createElementNS('http://www.w3.org/2000/svg','svg');e.setAttribute('aria-hidden','true');const u=document.createElementNS(e.namespaceURI,'use');u.setAttribute('href','#i-'+icon);e.append(u);return e;}
 const iconMap={'Building':'castle','Merged defense':'castle','Troop':'shield','Spell':'flask','Hero':'crown','Hero equipment':'bolt','Game mode':'mountain','Event':'spark','Hero skin':'crown','Decoration':'spark'};
 const searchKey=v=>v.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,' ').trim();
@@ -84,7 +108,11 @@ $('clear-base').onclick=()=>{setBase(null);$('category').value='auto';$('categor
 $('category').onchange=()=>{if(base&&$('category').value!==base.conceptCategory)setBase(null);};
 function download(x){const u=URL.createObjectURL(new Blob([packText(x)],{type:'text/plain;charset=utf-8'}));const a=node('a');a.href=u;a.download=x.name.replace(/[^a-z0-9]+/gi,'-')+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);message('Pack downloaded.');}
 for(let cat of categories){const o=node('option',cat);$('category').append(o);}
-for(let b of document.querySelectorAll('[data-page]'))b.onclick=()=>go(b.dataset.page);
+for(const b of document.querySelectorAll('[data-page]'))b.onclick=()=>go(b.dataset.page,{focus:true});
+function restorePage(){const page=pageFromLocation();if($(page).hidden)go(page,{historyEntry:false});}
+window.addEventListener('popstate',restorePage);
+window.addEventListener('hashchange',restorePage);
+restorePage();
 let pending=false,keyBusy=false,localChecking=false;
 const providers={
  openrouter:{label:'OpenRouter',url:'https://openrouter.ai/keys',hint:'Free models only.',pattern:/^sk-or-[-A-Za-z0-9_.]{10,}$/},
@@ -164,29 +192,36 @@ let signUpMode=false,emailPending=false;
 function loginNotice(message){
  $('login-status').textContent=message;$('login-status').hidden=!message;
 }
+function showPassword(visible){
+ $('login-password').type=visible?'text':'password';
+ $('login-password-toggle').textContent=visible?'Hide':'Show';
+ $('login-password-toggle').setAttribute('aria-label',visible?'Hide password':'Show password');
+}
+$('login-password-toggle').onclick=()=>showPassword($('login-password').type==='password');
 function updateLoginMode(){
  const locked=signUpMode&&!account?.emailSignup;
  $('login-title').textContent=signUpMode?'Create your account':'Sign in to Sketchbook';
+ $('login-intro').textContent=signUpMode?'Start a workspace for your fan concepts.':'Pick up your drafts and connect your providers.';
  $('mode-sign-in').setAttribute('aria-pressed',String(!signUpMode));
  $('mode-sign-up').setAttribute('aria-pressed',String(signUpMode));
  $('login-password').autocomplete=signUpMode?'new-password':'current-password';
  $('login-password').minLength=signUpMode?10:1;
  $('email-auth-submit').textContent=emailPending?'Please wait…':signUpMode?'Create email account':'Sign in with email';
- for(const id of ['login-email','login-password','email-auth-submit'])$(id).disabled=emailPending||locked;
+ for(const id of ['login-email','login-password','email-auth-submit','login-password-toggle'])$(id).disabled=emailPending||locked;
  $('mode-sign-in').disabled=$('mode-sign-up').disabled=emailPending;
  $('email-auth-hint').hidden=!signUpMode;
  $('email-auth-hint').textContent=locked?'Email registration is not available yet. You can create an account with a provider above.':'Use at least 10 characters. Open the confirmation link in this browser.';
 }
 function openLogin(){
  if(loginDialog.open)return;
- signUpMode=false;loginNotice('');updateLoginMode();loginDialog.showModal();
+ signUpMode=false;showPassword(false);loginNotice('');updateLoginMode();loginDialog.showModal();$('login-title').focus({preventScroll:true});
 }
 $('nav-login').onclick=$('workbench-sign-in').onclick=openLogin;
 $('close-login').onclick=()=>loginDialog.close();
-loginDialog.addEventListener('close',()=>{$('login-password').value='';loginNotice('');});
+loginDialog.addEventListener('close',()=>{$('login-password').value='';showPassword(false);loginNotice('');});
 for(const [id,signup] of [['mode-sign-in',false],['mode-sign-up',true]])$(id).onclick=()=>{
  if(emailPending||signUpMode===signup)return;
- signUpMode=signup;$('login-password').value='';loginNotice('');updateLoginMode();
+ signUpMode=signup;$('login-password').value='';showPassword(false);loginNotice('');updateLoginMode();
 };
 $('email-auth-form').onsubmit=async e=>{
  e.preventDefault();
@@ -201,7 +236,7 @@ $('email-auth-form').onsubmit=async e=>{
    await checkAccount();loginDialog.close();$('login-email').value='';$('nav-account').querySelector('summary').focus();
   }
  }catch(ex){loginNotice(ex.message);}
- finally{$('login-password').value='';emailPending=false;updateLoginMode();}
+ finally{$('login-password').value='';showPassword(false);emailPending=false;updateLoginMode();}
 };
 $('nav-account').addEventListener('keydown',e=>{if(e.key==='Escape'&&$('nav-account').open){$('nav-account').open=false;$('nav-account').querySelector('summary').focus();}});
 document.addEventListener('click',e=>{const menu=$('nav-account');if(menu.open&&!menu.contains(e.target)&&!$('workbench-sign-in').contains(e.target))menu.open=false;});
@@ -226,7 +261,11 @@ $('remove-ai-key').onclick=async()=>{
  finally{keyBusy=false;syncKey();}
 };
 providerChanged();
-checkAccount().then(()=>{const result=new URLSearchParams(location.search).get('signin');if(result==='failed'){openLogin();loginNotice('Sign-in did not complete. Try again.');}if(result==='unavailable'){openLogin();loginNotice('Google sign-in is not available yet. Choose another option.');}}).catch(error=>{$('account-status').textContent=error.message;});
+checkAccount().then(()=>{const result=new URLSearchParams(location.search).get('signin');if(result==='open'){
+ if(!account?.signedIn)openLogin();
+ else { $('nav-account').open=true;$('nav-account').querySelector('summary').focus(); }
+ const url=new URL(location.href);url.searchParams.delete('signin');history.replaceState(null,'',url);
+ }if(result==='failed'){openLogin();loginNotice('Sign-in did not complete. Try again.');}if(result==='unavailable'){openLogin();loginNotice('Google sign-in is not available yet. Choose another option.');}}).catch(error=>{$('account-status').textContent=error.message;});
 $('settings').onsubmit=async e=>{
  e.preventDefault();
  if($('generate-pack').disabled)return;

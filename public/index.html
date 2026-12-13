@@ -17,8 +17,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="badge.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="media.css">
 <link rel="stylesheet" href="studio.css?v=1">
+<link rel="stylesheet" href="workshop.css?v=1">
 </head>
-<body>
+<body class="workbench-page">
+<a class="skip-link" href="#main-content">Skip to content</a>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <symbol id="i-hammer" viewBox="0 0 24 24"><path d="m15 12-8 9-4-4 9-8m-2-3 3-3a4 4 0 0 1 6 0l2 2-2 2 2 2-4 4-7-7Z"/></symbol>
 <symbol id="i-castle" viewBox="0 0 24 24"><path d="M3 21V7h3v3h4V4h4v6h4V7h3v14H3Zm7 0v-4a2 2 0 1 1 4 0v4"/></symbol>
@@ -35,7 +37,7 @@
 <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></symbol>
 </svg>
 <header class="top"><div class="shell top-inner">
-<div class="brand"><img src="badge.png" alt="" width="44" height="44"><span>Builder’s Sketchbook<small>CREATOR STUDIO</small></span></div>
+<a class="brand" href="/" aria-label="Builder’s Sketchbook home"><img src="badge.png" alt="" width="44" height="44"><span>Builder’s Sketchbook<small>FAN CONCEPT STUDIO</small></span></a>
 <nav aria-label="Studio">
 <button type="button" data-page="create" aria-current="page"><svg><use href="#i-hammer"/></svg>Create</button>
 <button type="button" data-page="library"><svg><use href="#i-castle"/></svg>Game Library</button>
@@ -55,8 +57,11 @@
 </div></header>
 <dialog class="login-dialog" id="login-dialog" aria-labelledby="login-title">
 <div class="login-card">
+<div class="login-illustration" aria-hidden="true"><div class="login-illustration-caption"><span class="eyebrow">THE WORKSHOP</span><strong>Every village<br>starts with a sketch.</strong></div></div>
+<div class="login-fields">
 <button type="button" class="login-close" id="close-login" aria-label="Close sign-in">×</button>
-<div class="login-brand"><img src="badge.png" alt="" width="48" height="48"><div><p class="eyebrow">BUILDER’S SKETCHBOOK</p><h2 id="login-title">Sign in to Sketchbook</h2></div></div>
+<div class="login-brand"><img src="badge.png" alt="" width="48" height="48"><div><p class="eyebrow">BUILDER’S SKETCHBOOK</p><h2 id="login-title" tabindex="-1">Sign in to Sketchbook</h2></div></div>
+<p class="login-intro note" id="login-intro">Pick up your drafts and connect your providers.</p>
 <div class="login-modes" aria-label="Account action">
 <button type="button" id="mode-sign-in" aria-pressed="true">Sign in</button>
 <button type="button" id="mode-sign-up" aria-pressed="false">Create account</button>
@@ -70,22 +75,22 @@
 <label for="login-email">Email</label>
 <input id="login-email" type="email" name="email" autocomplete="username" placeholder="you@example.com" required maxlength="254">
 <label for="login-password">Password</label>
-<input id="login-password" type="password" name="password" autocomplete="current-password" required maxlength="128">
+<div class="login-password-row"><input id="login-password" type="password" name="password" autocomplete="current-password" required maxlength="128"><button id="login-password-toggle" type="button" aria-controls="login-password">Show<span class="visually-hidden"> password</span></button></div>
 <p class="note" id="email-auth-hint" hidden></p>
 <button class="primary" id="email-auth-submit" type="submit">Sign in with email</button>
 </form>
 <p id="login-status" role="status" aria-live="polite" hidden></p>
 <p class="note login-footer"><a href="privacy.html">Privacy and API keys</a></p>
-</div>
+</div></div>
 </dialog>
-<main class="shell">
+<main class="shell" id="main-content">
 <section id="create">
 <div class="intro hero home-hero studio-hero">
 <div class="hero-content">
 <p class="eyebrow"><span></span> CLASH OF CLANS · UNOFFICIAL FAN STUDIO</p>
-<h1>Build a concept.<br><em>Show it off.</em></h1>
-<p>Start with a troop, spell, or defense. Give it one new mechanic, work out the counterplay, then reveal it like a new village unit.</p>
-<div class="hero-actions"><a class="action primary" href="#settings">Build a concept <svg aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="action secondary" href="#troop-hall">Explore the troop hall</a></div>
+<h1 id="create-title" tabindex="-1">Sketch the next<br><em>village idea.</em></h1>
+<p>Invent a troop, spell, or defense. Give it one clever ability, then turn your idea into artwork and a reveal.</p>
+<div class="hero-actions"><a class="action primary" href="#settings">Build a concept <svg aria-hidden="true"><use href="#i-arrow"/></svg></a><button class="secondary" type="button" data-page="library">Browse the game library</button></div>
 </div>
 <figure class="hero-reveal">
 <div class="reveal-label"><span>FEATURED CONCEPT</span><span>01 / DEFENSE</span></div>
@@ -93,18 +98,6 @@
 <figcaption><div><strong>Air Lantern</strong><span>Unofficial fan concept</span></div><a class="reveal-link" href="media.html?concept=air-lantern" aria-label="Open Air Lantern in Media Studio">View in Studio <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></figcaption>
 </figure>
 </div>
-<section class="panel troop-hall" id="troop-hall" aria-labelledby="troop-hall-title">
-<div class="troop-top"><div><p class="eyebrow">GAME REFERENCES</p><h2 id="troop-hall-title">Troop Hall</h2></div><a class="studio-text-link" href="https://fankit.supercell.com/d/vkEdmkUCngKw/game-assets?q=troop" rel="noopener noreferrer" target="_blank">Latest official Fan Kit ↗</a></div>
-<div class="troop-showcase">
-<div class="troop-stage" id="troop-stage"><img id="troop-art" src="coc-render-home-village-troop-barbarian.png" alt="Barbarian full-body render from the Supercell Fan Kit" width="800" height="800" loading="lazy"></div>
-<div class="troop-info"><p class="eyebrow">HOME VILLAGE · OFFICIAL REFERENCE</p><h3 id="troop-name">Barbarian</h3><p id="troop-summary">A close-range fighter with a bold silhouette that reads at village scale.</p>
-<dl class="troop-facts"><div><dt>Attack</dt><dd id="troop-attack">Melee</dd></div><div><dt>Targets</dt><dd id="troop-target">Ground</dd></div><div><dt>Housing space</dt><dd id="troop-space">1</dd></div></dl>
-<div class="troop-picker" role="group" aria-label="Choose a troop reference">
-<button type="button" data-troop="barbarian" aria-pressed="true">Barbarian</button><button type="button" data-troop="archer" aria-pressed="false">Archer</button><button type="button" data-troop="goblin" aria-pressed="false">Goblin</button><button type="button" data-troop="wizard" aria-pressed="false">Wizard</button>
-</div>
-<button type="button" data-page="library" class="troop-library">Browse the Game Library <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
-</div></div><p class="troop-credit">Original in-game renders © Supercell, shown unmodified for reference. This studio is unofficial and not endorsed by Supercell.</p>
-</section>
 <div class="workspace">
 <form id="settings" class="panel workpanel" aria-labelledby="settings-title">
 <div class="panel-title"><span class="crest amber"><svg><use href="#i-hammer"/></svg></span><div><p class="eyebrow">WORKBENCH</p><h2 id="settings-title">Build a concept</h2></div></div>
@@ -165,9 +158,22 @@
 <div id="empty" class="empty"><div class="blueprint"><svg viewBox="0 0 160 128" fill="none" aria-hidden="true"><path d="M80 14v100M28 64h104M80 21l63 44-63 44-63-44Z" stroke="currentColor" stroke-dasharray="3 5"/><path d="m80 38 35 23v29l-35 20-35-20V61l35-23Z M45 61l35 21 35-21M80 82v28M57 68V51l23-14 23 14v17M57 51l23 14 23-14M80 65v16" stroke="currentColor" stroke-width="2"/><path d="M37 49v-9h9m68 0h9v9M37 92v9h9m68 0h9v-9" stroke="currentColor" stroke-width="2"/></svg></div>
 <p class="eyebrow">SKETCHBOARD</p><h2>Your concept pack</h2><p>Generate a concept to see its mechanics, counterplay, video script, and art prompts here.</p></div>
 <div id="pack" hidden><div class="result-head"><div><p class="eyebrow" id="result-kind"></p><h2 id="result-name" tabindex="-1"></h2></div><button type="button" id="save">Save to drafts</button></div><div id="sections"></div><div class="tools"><button type="button" id="open-media">Open in Media Studio</button><button type="button" id="download">Download pack</button><button type="button" id="copy-all">Copy pack</button></div></div>
-</section></div></section>
+</section></div>
+<section class="panel troop-hall" id="troop-hall" aria-labelledby="troop-hall-title">
+<div class="troop-top"><div><p class="eyebrow">GAME REFERENCES</p><h2 id="troop-hall-title">Troop Hall</h2></div><a class="studio-text-link" href="https://fankit.supercell.com/d/vkEdmkUCngKw/game-assets?q=troop" rel="noopener noreferrer" target="_blank">Latest official Fan Kit ↗</a></div>
+<div class="troop-showcase">
+<div class="troop-stage" id="troop-stage"><img id="troop-art" src="coc-render-home-village-troop-barbarian.png" alt="Barbarian full-body render from the Supercell Fan Kit" width="800" height="800" loading="lazy"></div>
+<div class="troop-info"><p class="eyebrow">HOME VILLAGE · OFFICIAL REFERENCE</p><h3 id="troop-name">Barbarian</h3><p id="troop-summary">A close-range fighter with a bold silhouette that reads at village scale.</p>
+<dl class="troop-facts"><div><dt>Attack</dt><dd id="troop-attack">Melee</dd></div><div><dt>Targets</dt><dd id="troop-target">Ground</dd></div><div><dt>Housing space</dt><dd id="troop-space">1</dd></div></dl>
+<div class="troop-picker" role="group" aria-label="Choose a troop reference">
+<button type="button" data-troop="barbarian" aria-pressed="true">Barbarian</button><button type="button" data-troop="archer" aria-pressed="false">Archer</button><button type="button" data-troop="goblin" aria-pressed="false">Goblin</button><button type="button" data-troop="wizard" aria-pressed="false">Wizard</button>
+</div>
+<button type="button" data-page="library" class="troop-library">Browse the Game Library <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+</div></div><p class="troop-credit">Original in-game renders © Supercell, shown unmodified for reference. This studio is unofficial and not endorsed by Supercell.</p>
+</section>
+</section>
 <section id="library" hidden>
-<div class="intro subhero"><p class="eyebrow"><span></span> VILLAGE COLLECTION</p><h1>Game <em>Library.</em></h1><p>Browse official game references, then take the gameplay idea in a new direction.</p></div>
+<div class="intro subhero"><p class="eyebrow"><span></span> VILLAGE COLLECTION</p><h1 id="library-title" tabindex="-1">Game <em>Library.</em></h1><p>Browse official game references, then take the gameplay idea in a new direction.</p></div>
 <section class="panel library-panel" aria-labelledby="catalog-heading">
 <div class="panel-title"><span class="crest green"><svg aria-hidden="true"><use href="#i-castle"/></svg></span><div><p class="eyebrow">GAME REFERENCES</p><h2 id="catalog-heading">Browse game items</h2><p class="note" id="catalog-coverage"></p></div></div>
 <details class="game-update-panel" id="game-updates-details">
@@ -194,7 +200,7 @@
 <p class="note">Checked against Supercell sources on December 12, 2026. This is a reference catalog, not a complete archive of cosmetics or limited events. Unattached artwork can be searched in the <a href="https://fankit.supercell.com/d/vkEdmkUCngKw/game-assets" target="_blank" rel="noopener noreferrer">official Fan Kit</a>. In-game artwork is shown for reference only.</p>
 </section>
 </section>
-<section id="drafts" hidden><div class="intro subhero"><p class="eyebrow"><span></span> IDEA ARCHIVE</p><h1>Your <em>drafts.</em></h1><p>Pick up a concept where you left it. Drafts stay in this browser.</p></div><section class="panel"><div id="draft-list"></div></section></section>
+<section id="drafts" hidden><div class="intro subhero"><p class="eyebrow"><span></span> IDEA ARCHIVE</p><h1 id="drafts-title" tabindex="-1">Your <em>drafts.</em></h1><p>Pick up a concept where you left it. Drafts stay in this browser.</p></div><section class="panel draft-shelf" aria-label="Saved concepts"><div id="draft-list"></div></section></section>
 <p role="status" class="status" id="status"></p>
 <footer><span>Unofficial fan studio. Not affiliated with or endorsed by Supercell. <a href="privacy.html">Privacy &amp; API keys</a></span><a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener noreferrer">Fan content policy</a></footer>
-</main><script type="module" src="app.mjs?v=3"></script><script type="module" src="troop-showcase.mjs"></script></body></html>
+</main><script type="module" src="app.mjs?v=4"></script><script type="module" src="troop-showcase.mjs"></script></body></html>

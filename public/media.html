@@ -8,10 +8,10 @@
 <meta property="og:site_name" content="Builder’s Sketchbook">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://builders-sketchbook.vercel.app/media.html">
-<link rel="icon" href="badge.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="media.css?v=2"><link rel="stylesheet" href="studio.css?v=3"></head>
-<body>
-<header class="top"><div class="shell top-inner"><div class="brand"><img src="badge.png" alt="" width="44" height="44"><span>Builder’s Sketchbook<small>CREATOR STUDIO</small></span></div><nav aria-label="Studio"><a class="action media-nav" href="index.html">← Workbench</a><a class="action media-nav" href="media.html" aria-current="page">Media Studio</a></nav></div></header>
-<main class="shell"><div class="intro subhero studio-subhero"><div><p class="eyebrow"><span></span> THE REVEAL WORKSHOP</p><h1>Media <em>Studio.</em></h1><p>One concept, from the first pose to a complete reveal pack.</p></div><nav class="studio-tracks" aria-label="Studio sections"><a href="#artwork-heading"><b>01</b> Artwork</a><a href="#game-frames-heading"><b>02</b> Game frames</a><a href="#make-reference"><b>03</b> Troop guide</a></nav></div>
+<link rel="icon" href="badge.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="media.css?v=2"><link rel="stylesheet" href="studio.css?v=3"><link rel="stylesheet" href="workshop.css?v=1"></head>
+<body class="media-page">
+<a class="skip-link" href="#main-content">Skip to content</a><header class="top"><div class="shell top-inner"><a class="brand" href="/" aria-label="Builder’s Sketchbook home"><img src="badge.png" alt="" width="44" height="44"><span>Builder’s Sketchbook<small>FAN CONCEPT STUDIO</small></span></a><nav aria-label="Studio"><a class="action media-nav" href="/">Create</a><a class="action media-nav" href="/#library">Game Library</a><a class="action media-nav" href="/#drafts">Drafts</a><a class="action media-nav" href="/media.html" aria-current="page">Media Studio</a></nav><div class="nav-auth"><a class="action secondary account-link" href="/?signin=open">Account</a></div></div></header>
+<main class="shell" id="main-content"><div class="intro subhero studio-subhero"><div><p class="eyebrow"><span></span> THE REVEAL WORKSHOP</p><h1>Media <em>Studio.</em></h1><p>Create artwork, make a game-style reveal, or export a local turntable and 3D blockout.</p></div><nav class="studio-tracks" aria-label="Studio sections"><a href="#artwork-heading"><b>01</b> Artwork</a><a href="#game-frames-heading"><b>02</b> Game frames</a><a href="#make-reference"><b>03</b> Troop guide</a><a href="#local-tools"><b>04</b> Local exports</a></nav></div>
 <section class="panel artwork-panel" aria-labelledby="artwork-heading">
 <div class="artwork-heading"><div><p class="eyebrow">IMAGE STUDIO</p><h2 id="artwork-heading">Concept artwork</h2></div><button id="artwork-sample" type="button" hidden>Try Air Lantern</button></div>
 <div class="artwork-layout">
@@ -26,7 +26,7 @@
 <p id="artwork-enhance-note" class="note" role="status">Free · keeps your original description</p>
 </div>
 <details id="artwork-instructions" class="artwork-guide"><summary>Preview render instructions</summary><p id="artwork-prompt-preview" class="note"></p></details>
-<div class="media-actions"><button id="artwork-generate" type="button" class="primary" disabled>Generate image</button><a href="/#settings" id="artwork-config" class="action secondary" hidden>Set up Pollinations</a></div>
+<div class="media-actions"><button id="artwork-generate" type="button" class="primary" disabled>Generate image</button><a href="/?signin=open#settings" id="artwork-config" class="action secondary" hidden>Set up Pollinations</a></div>
 <p id="artwork-model-note" class="note" aria-live="polite"></p>
 <p id="artwork-status" class="note" role="status">Checking your account…</p>
 </div>
@@ -54,7 +54,7 @@
 <div class="make-grid"><div><b>01 · Start with gameplay</b><p>Give an existing troop role one twist. Show what changes in play, not just how the outfit looks.</p></div><div><b>02 · Check the village view</b><p>Keep the silhouette simple and readable from above. Use a full-body action pose for the main reveal; turnarounds can sit in the gallery.</p></div><div><b>03 · Present the unit</b><p>Pair the 16:10 concept art with a clean portrait thumbnail and a short ability description.</p></div></div>
 <p class="note">This is a fan showcase, not a submission tool. The campaign guide explicitly excludes AI-generated submissions.</p>
 <p class="make-links"><a href="https://make.supercell.com/en/create/clash-of-clans/troop-design/submission-guidelines" target="_blank" rel="noopener noreferrer">Read Supercell Make’s guide ↗</a><a href="https://fankit.supercell.com/d/vkEdmkUCngKw/game-assets?q=troop" target="_blank" rel="noopener noreferrer">Browse official troop art ↗</a></p>
-</details><details class="local-tools"><summary>Local design sheet, turntable &amp; 3D blockout</summary>
+</details><details class="panel local-tools" id="local-tools"><summary>Local design sheet, turntable &amp; 3D blockout</summary>
 <div class="media-layout">
 <section class="panel media-settings" aria-labelledby="media-title"><p class="eyebrow">SET THE SCENE</p><h2 id="media-title">Your concept</h2><p id="media-imported" class="note" hidden></p>
 <label for="media-name">Title</label><input id="media-name" value="Workshop Watchtower" maxlength="72">
@@ -70,4 +70,4 @@
 <p id="media-status" class="status" role="status"></p><video id="media-video" controls playsinline hidden></video><a id="media-video-download" class="action" hidden download>Download clip</a>
 </section></div></details>
 
-<footer><span>Unofficial fan studio. Not affiliated with or endorsed by Supercell.</span><a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener noreferrer">Fan content policy</a></footer></main><script type="module" src="media.mjs"></script><script type="module" src="media-frames.mjs"></script><script type="module" src="media-artwork.mjs?v=6"></script></body></html>
+<footer><span>Unofficial fan studio. Not affiliated with or endorsed by Supercell. <a href="privacy.html">Privacy &amp; API keys</a></span><a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener noreferrer">Fan content policy</a></footer></main><script type="module" src="media.mjs"></script><script type="module" src="media-frames.mjs"></script><script type="module" src="media-artwork.mjs?v=7"></script></body></html>

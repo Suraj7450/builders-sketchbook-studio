@@ -81,7 +81,8 @@ function sync(){
  $('artwork-upload-label').disabled=!!busy||!active||!storageOK;
  $('artwork-upload-label').hidden=!owner||!active;
  $('artwork-config').hidden=!!owner&&haveKey;
- $('artwork-config').textContent=owner?'Set up Pollinations':'Sign in from the Workbench';
+ $('artwork-config').textContent=owner?'Set up Pollinations':'Sign in to generate';
+ $('artwork-config').href=owner?'/#settings':'/?signin=open#settings';
 }
 async function request(body){
  const r=await fetch('/api/concept',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',credentials:'same-origin',redirect:'error'});
