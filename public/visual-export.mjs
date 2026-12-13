@@ -34,6 +34,7 @@ function refresh(){
  clearFile();draw(0);sync()
 }
 window.addEventListener('sketchbook:media-concept',({detail})=>{
+ if(detail.id==='manual'&&local)return
  if(rec)rec.stop()
  local=null;job=detail.job;ready=false;clearFile();$('output').hidden=!job
  if(!job)return
@@ -51,7 +52,7 @@ $('png').onclick=()=>{const a=document.createElement('a');a.download=name+'-'+(1
 $('video').onclick=()=>{
  if(rec||!ready)return
  clearFile()
- const still=document.createElement('canvas');still.width=local?.width||img.naturalWidth;still.height=local?.height||img.naturalHeight;still.getContext('2d').drawImage(local||img,0,0)
+ const still=document.createElement('canvas');still.width=local?.naturalWidth||local?.width||img.naturalWidth;still.height=local?.naturalHeight||local?.height||img.naturalHeight;still.getContext('2d').drawImage(local||img,0,0)
  let stream,timer,failed=false
  const chunks=[],original=job
  function finish(){clearTimeout(timer);stream?.getTracks().forEach(t=>t.stop());rec=null;sync()}
