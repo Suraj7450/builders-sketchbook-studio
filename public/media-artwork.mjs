@@ -12,7 +12,7 @@ const modelNote=$('artwork-model-note'),enhanceButton=$('artwork-enhance'),enhan
 const instructions=$('artwork-instructions');
 let enhanced=false;
 const preset=()=>modelControl?.value||'draft';
-const dimensions=()=>artworkType.value==='turnaround'?'landscape':'portrait';
+const dimensions=()=>artworkType.value==='turnaround'?'landscape':window.atelier?.ratio()||'portrait';
 function promptPart(value,max){
  if(typeof value!=='string')return '';
  const clean=value.replace(/\s+/g,' ').trim();
@@ -94,6 +94,7 @@ function gamePrompt(brief,entry,style,angle,transparent=false,enhance=false){
  return base.join(' ');
 }
 function renderPrompt(){
+ if(window.atelier)return window.atelier.compose(ids.prompt.value,concept,enhanced,artNotes);
  return gamePrompt(ids.prompt.value,concept,artworkType.value,artworkView.value,background?.value==='transparent',enhanced);
 }
 for(const control of [artworkType,artworkView,modelControl,background].filter(Boolean))control.onchange=()=>{
@@ -104,16 +105,17 @@ for(const control of [artworkType,artworkView,modelControl,background].filter(Bo
 function read(key){try{return JSON.parse(localStorage.getItem(key)||'null');}catch{return null;}}
 function persist(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}}
 function sync(){
+ window.atelier?.update(concept,!!busy||loading);
  if(enhanceButton){
   enhanceButton.disabled=!!busy||loading||!ids.prompt.value.trim();
   enhanceButton.setAttribute('aria-pressed',String(enhanced));
  }
- const hint=enhanced?'Enhanced · review below or click to undo':'Free · keeps your original description';
+ const hint=enhanced?'Detail pass on · click to undo':'Style applied automatically';
  if(enhanceNote&&enhanceNote.textContent!==hint)enhanceNote.textContent=hint;
  const preview=$('artwork-prompt-preview');if(preview)preview.textContent=ids.prompt.value.trim()?renderPrompt():'Add a visual description to preview the render instructions.';
  ids.generate.disabled=!!busy||loading||!owner||!haveKey||!active||!storageOK||!modelPrices.has(preset())||!ids.prompt.value.trim();
  ids.generate.textContent=busy==='render'?'Generating…':versions.some(v=>v.kind==='generated')?'Regenerate image':'Generate image';
- ids.prompt.disabled=!!busy;artworkType.disabled=!!busy;if(modelControl)modelControl.disabled=!!busy;if(background)background.disabled=!!busy;artworkView.disabled=!!busy||dimensions()==='landscape';$('artwork-sample').disabled=!!busy||loading;
+ ids.prompt.disabled=!!busy;artworkType.disabled=!!busy;if(modelControl)modelControl.disabled=!!busy;if(background)background.disabled=!!busy;artworkView.disabled=!!busy||artworkType.value==='turnaround';$('artwork-sample').disabled=!!busy||loading;
  $('artwork-upload-label').disabled=!!busy||!active||!storageOK;
  $('artwork-upload-label').hidden=!owner||!active;
  $('artwork-config').hidden=!!owner&&haveKey;
