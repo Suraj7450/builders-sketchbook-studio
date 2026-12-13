@@ -298,9 +298,17 @@ export function compileProviderPrompt(brief, spec, options = {}) {
   };
  }
 
+ const MAX_PROMPT = provider === 'comfyui' ? 2400 : 1350;
  const enhanced = enhancePrompt(brief, spec, enhanceMode);
+ const suffix = ' No text, logos, or watermarks.';
+ let positive = enhanced + suffix;
+ if (positive.length > MAX_PROMPT) {
+  // Compact materials/finish if needed so camera, framing, and guardrails are never cut off mid-sentence
+  const compact = enhancePrompt(brief, spec, 'preserve');
+  positive = (compact.length + suffix.length <= MAX_PROMPT ? compact : compact.slice(0, MAX_PROMPT - suffix.length).replace(/\s+\S*$/, '')) + suffix;
+ }
  return {
-  positive: `${enhanced} No text, logos, or watermarks.`.slice(0, 900),
+  positive,
   negative: spec.constraints.avoid
  };
 }
