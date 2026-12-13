@@ -1,4 +1,21 @@
-// Modular Art-Direction Engine for Builder's Sketchbook 2.0 (Browser ESM)
+export function describeCustomCamera(yaw = 32, pitch = 10) {
+ const y = Math.max(-180, Math.min(180, Number(yaw) || 0));
+ const p = Math.max(-35, Math.min(75, Number(pitch) || 0));
+ const ay = Math.abs(y);
+ const side = y === 0 ? '' : y > 0 ? 'right ' : 'left ';
+ const hDesc = ay <= 15 ? 'straight-on front view'
+  : ay <= 65 ? `${side}three-quarter view (${Math.round(ay)}° orbit)`
+   : ay <= 115 ? `${side}profile view (${Math.round(ay)}°)`
+    : ay <= 160 ? `${side}rear three-quarter view (${Math.round(ay)}°)`
+     : 'straight-on rear view (180°)';
+ const vDesc = p <= -18 ? `dramatic low angle (${Math.round(p)}°)`
+  : p <= -5 ? `low hero angle (${Math.round(p)}°)`
+   : p <= 10 ? 'eye-level'
+    : p <= 28 ? `elevated angle (${Math.round(p)}°)`
+     : p <= 45 ? `elevated isometric village angle (${Math.round(p)}°)`
+      : `high overhead angle (${Math.round(p)}°)`;
+ return `${vDesc}, ${hDesc}`;
+}
 export const CONTENT_TYPES = [
  'Troop skin', 'Hero skin', 'Troop', 'Hero', 'Building', 'Merged defense',
  'Decoration', 'Spell', 'Hero equipment', 'Pet', 'Siege machine', 'Scenery'
@@ -194,7 +211,12 @@ export function buildVisualSpec(input = {}) {
  const defaultLighting = theme === 'Emberworks' ? 'volcanic' : theme === 'Frostforge' ? 'frost' : theme === 'Moonvale' ? 'moonlight' : 'warm-daylight';
  const lightingId = input.lighting && LIGHTING_PRESETS[input.lighting] ? input.lighting : defaultLighting;
  const poseObj = POSE_LIBRARY.find(p => p.id === input.pose) || (isStructure ? null : POSE_LIBRARY.find(p => p.id === (/cast|magic|spell/.test(brief.toLowerCase()) ? 'magical-casting' : /run|rush|sprint|courier/.test(brief.toLowerCase()) ? 'running' : 'confident-stance')));
- const angleId = input.cameraAngle && CAMERA_ANGLES[input.cameraAngle] ? input.cameraAngle : (workflow === 'turnaround' ? 'orthographic' : isStructure ? 'village-isometric' : 'low-three-quarter');
+ const angleId = input.cameraAngle === 'custom'
+  ? 'custom'
+  : (input.cameraAngle && CAMERA_ANGLES[input.cameraAngle] ? input.cameraAngle : (workflow === 'turnaround' ? 'orthographic' : isStructure ? 'village-isometric' : 'low-three-quarter'));
+ const camYaw = angleId === 'custom' ? Number(input.customYaw ?? 32) : CAMERA_ANGLES[angleId].yaw;
+ const camPitch = angleId === 'custom' ? Number(input.customPitch ?? 10) : CAMERA_ANGLES[angleId].pitch;
+ const anglePrompt = angleId === 'custom' ? describeCustomCamera(camYaw, camPitch) : CAMERA_ANGLES[angleId].prompt;
  const framingId = input.framing && FRAMING_PRESETS[input.framing] ? input.framing : (isStructure ? 'product-showcase' : 'full-body');
  const compId = input.composition && COMPOSITION_PRESETS[input.composition] ? input.composition : 'centered';
 
@@ -226,9 +248,9 @@ export function buildVisualSpec(input = {}) {
   },
   camera: {
    angle: angleId,
-   anglePrompt: CAMERA_ANGLES[angleId].prompt,
-   pitch: CAMERA_ANGLES[angleId].pitch,
-   yaw: CAMERA_ANGLES[angleId].yaw,
+   anglePrompt,
+   pitch: camPitch,
+   yaw: camYaw,
    lens: input.lens || (isStructure ? 'orthographic-35deg' : '50mm'),
    framing: framingId,
    framingPrompt: FRAMING_PRESETS[framingId].prompt,

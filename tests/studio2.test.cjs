@@ -23,6 +23,10 @@ test('art-direction engine classifies skin, building, decoration, and character 
 
  const courier = buildVisualSpec({ brief: 'Original cheerful village courier with oversized leather backpack, copper bell and confident running pose' });
  assert.equal(courier.pose.preset, 'running');
+
+ const customCam = buildVisualSpec({ brief: 'Emberfang Barbarian', cameraAngle: 'custom', customYaw: -90, customPitch: 35 });
+ assert.equal(customCam.camera.angle, 'custom');
+ assert.match(customCam.camera.anglePrompt, /elevated isometric village angle \(35°\), left profile view \(90°\)/);
 });
 
 test('prompt enhancer and provider compiler adapt cleanly to mode and reference image', () => {

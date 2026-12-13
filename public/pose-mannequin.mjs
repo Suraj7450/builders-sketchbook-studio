@@ -2,7 +2,7 @@
 // Provides real-time visual feedback for Pose Presets and Camera Angles in Media Studio.
 import * as THREE from './three.mjs';
 
-export function createPoseMannequin(container) {
+export function createPoseMannequin(container, onOrbitChange = null) {
  if (!container) return null;
  let renderer, scene, camera, root, torso, head, lArm, rArm, lLeg, rLeg;
  let rafId = 0, yaw = 0.55, pitch = 0.15, distance = 4.2, dragging = false, lastX = 0, lastY = 0;
@@ -107,9 +107,16 @@ export function createPoseMannequin(container) {
  window.addEventListener('pointermove', e => {
   if (!dragging) return;
   yaw -= (e.clientX - lastX) * 0.01;
-  pitch = Math.max(-0.6, Math.min(1.1, pitch + (e.clientY - lastY) * 0.01));
+  pitch = Math.max(-0.6, Math.min(1.25, pitch + (e.clientY - lastY) * 0.01));
   lastX = e.clientX; lastY = e.clientY;
   updateCamera();
+  if (onOrbitChange) {
+   let degYaw = Math.round((yaw * 180) / Math.PI) % 360;
+   if (degYaw > 180) degYaw -= 360;
+   if (degYaw < -180) degYaw += 360;
+   const degPitch = Math.round((pitch * 180) / Math.PI);
+   onOrbitChange(degYaw, degPitch);
+  }
  });
 
  function tick() {

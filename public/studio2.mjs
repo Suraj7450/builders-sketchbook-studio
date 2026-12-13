@@ -94,6 +94,11 @@ const keyProviders = {
  gemini: ['Google Gemini','G','AQ.… or AIza…'],
  freellmapi: ['FreeLLMAPI','FL','freellmapi-… · Managed gateway']
 };
+const providerKeyPages = {
+ pollinations: 'https://enter.pollinations.ai/keys',
+ openrouter: 'https://openrouter.ai/keys',
+ gemini: 'https://aistudio.google.com/api-keys'
+};
 const editor = $('key-editor');
 let selection, savingKey = false, accountVersion = 0;
 function renderKeys(managed) {
@@ -131,6 +136,16 @@ function renderKeys(managed) {
     (remove?$('key-cancel'):input).focus();
    };
    row.lastChild.append(b);
+  }
+  if(providerKeyPages[provider]) {
+   const link=document.createElement('a');
+   link.className='btn btn-sm btn-ghost';
+   link.href=providerKeyPages[provider];
+   link.target='_blank';
+   link.rel='noopener noreferrer';
+   link.textContent='Get key';
+   link.setAttribute('aria-label','Get a '+name+' API key (opens in a new tab)');
+   row.lastChild.append(link);
   }
   if(provider!=='freellmapi'||managed) action(saved?'Replace':'Add');
   if(saved) action('Remove',true);
@@ -482,6 +497,7 @@ function populateMediaControls() {
  }
 
  $('m-camera').add(new Option('Auto · Art director', 'auto'));
+ $('m-camera').add(new Option('Custom · 3D orbit', 'custom'));
  for (const [k, v] of Object.entries(CAMERA_ANGLES)) $('m-camera').add(new Option(v.label, k));
  $('m-framing').add(new Option('Auto', 'auto'));
  for (const [k, v] of Object.entries(FRAMING_PRESETS)) $('m-framing').add(new Option(v.label, k));
@@ -492,19 +508,29 @@ function populateMediaControls() {
 }
 
 function initMannequin() {
- state.mannequin = createPoseMannequin($('m-mannequin-box'));
+ state.mannequin = createPoseMannequin($('m-mannequin-box'), (degYaw, degPitch) => {
+  $('m-cam-yaw').value = String(degYaw);
+  $('m-cam-pitch').value = String(degPitch);
+  $('m-cam-yaw-val').textContent = `${degYaw}°`;
+  $('m-cam-pitch-val').textContent = `${degPitch}°`;
+  $('m-camera').value = 'custom';
+  updateArtDirection({ fromMannequin: true });
+ });
  const p = POSE_LIBRARY.find(x => x.id === state.selectedPose);
  if (state.mannequin && p) state.mannequin.setPose(p.joints);
 }
 
-function updateArtDirection() {
+function updateArtDirection(opts = {}) {
  const brief = $('m-prompt').value.trim();
+ const camSelect = $('m-camera').value;
  const spec = buildVisualSpec({
   brief,
   workflow: $('m-workflow').value,
   theme: $('m-theme').value,
   pose: state.selectedPose,
-  cameraAngle: $('m-camera').value === 'auto' ? undefined : $('m-camera').value,
+  cameraAngle: camSelect === 'auto' ? undefined : camSelect,
+  customYaw: Number($('m-cam-yaw').value),
+  customPitch: Number($('m-cam-pitch').value),
   framing: $('m-framing').value === 'auto' ? undefined : $('m-framing').value,
   composition: $('m-comp').value === 'auto' ? undefined : $('m-comp').value,
   lighting: $('m-lighting').value === 'auto' ? undefined : $('m-lighting').value,
@@ -535,10 +561,24 @@ function updateArtDirection() {
   s.title = hex;
   swatches.append(s);
  }
- if (state.mannequin && spec.camera) {
-  state.mannequin.setCameraAngle(spec.camera.pitch, spec.camera.yaw);
+ if (!opts.fromMannequin && spec.camera) {
+  $('m-cam-yaw').value = String(spec.camera.yaw);
+  $('m-cam-pitch').value = String(spec.camera.pitch);
+  $('m-cam-yaw-val').textContent = `${spec.camera.yaw}°`;
+  $('m-cam-pitch-val').textContent = `${spec.camera.pitch}°`;
+  if (state.mannequin) state.mannequin.setCameraAngle(spec.camera.pitch, spec.camera.yaw);
  }
  return { spec, compiled };
+}
+
+for (const sId of ['m-cam-yaw', 'm-cam-pitch']) {
+ $(sId).addEventListener('input', () => {
+  $('m-cam-yaw-val').textContent = `${$('m-cam-yaw').value}°`;
+  $('m-cam-pitch-val').textContent = `${$('m-cam-pitch').value}°`;
+  $('m-camera').value = 'custom';
+  if (state.mannequin) state.mannequin.setCameraAngle(Number($('m-cam-pitch').value), Number($('m-cam-yaw').value));
+  updateArtDirection({ fromMannequin: true });
+ });
 }
 
 const ROLE_HINTS = {

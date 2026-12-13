@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://builders-sketchbook.vercel.app/sketchbook-preview.jpg">
 <link rel="icon" href="badge.png">
-<link rel="stylesheet" href="studio2.css?v=cloudflare-1">
+<link rel="stylesheet" href="studio2.css?v=settings-2">
 </head>
 <body>
 <header class="studio-header">
@@ -358,6 +358,16 @@
       <div class="mannequin-box" id="m-mannequin-box">
        <span class="mannequin-badge">Drag to orbit · 3D pose guide</span>
       </div>
+      <div class="field-2" style="margin-bottom:0;">
+       <div>
+        <label for="m-cam-yaw">Horizontal orbit (<span id="m-cam-yaw-val">32°</span>)</label>
+        <input type="range" id="m-cam-yaw" min="-180" max="180" value="32" step="1">
+       </div>
+       <div>
+        <label for="m-cam-pitch">Vertical angle (<span id="m-cam-pitch-val">-12°</span>)</label>
+        <input type="range" id="m-cam-pitch" min="-35" max="75" value="-12" step="1">
+       </div>
+      </div>
       <div class="pose-pills" id="m-pose-pills"></div>
      </div>
     </details>
@@ -609,15 +619,15 @@
   <div class="panel pref-tools">
    <h2>Local connections</h2><p class="muted">Saved on this browser only. Guest settings are shared with other guests here.</p>
    <details><summary>FreeLLMAPI <small class="connection-badge" id="s-fl-badge"></small></summary>
-    <div class="pref-fields"><p class="muted">Saved keys are encrypted in this browser. Only save on a trusted device.</p><div><label for="s-fl-url">FreeLLMAPI Local Address</label>
+    <div class="pref-fields gateway-settings"><div class="gateway-fields"><div><label for="s-fl-url">Local address</label>
      <input type="url" id="s-fl-url" value="http://127.0.0.1:31415/v1">
     </div>
-    <div class="field-2">
      <div><label for="s-fl-chain">Model chain</label><input type="text" id="s-fl-chain" value="auto:sketchbook-free"></div>
-     <div id="local-field"><label for="s-fl-key">Local key</label><input type="password" id="s-fl-key" autocomplete="new-password" placeholder="freellmapi-..."></div>
     </div>
+    <div id="local-field"><label for="s-fl-key">Local key</label><input type="password" id="s-fl-key" autocomplete="new-password" placeholder="freellmapi-..."></div>
     <div class="connection-actions"><button class="btn btn-sm btn-primary" disabled id="save-fl">Save connection</button><button class="btn btn-sm" hidden id="edit-local-key">Replace key</button><button type="button" class="btn btn-sm" id="s-test-fl">Test FreeLLMAPI</button>
     <button hidden class="btn btn-sm pref-remove" id="forget-fl">Forget</button></div><p role="status" class="status-line" id="s-fl-status"></p>
+    <p class="muted gateway-key-note">Only save your key on a trusted device.</p>
 
     </div>
    </details>
@@ -673,6 +683,6 @@
  <span><a href="privacy.html">Privacy &amp; API keys</a> · <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener">Supercell Fan Content Policy</a></span>
 </footer>
 
-<script type="module" src="studio2.mjs?v=cloudflare-1"></script>
+<script type="module" src="studio2.mjs?v=settings-2"></script>
 </body>
 </html>
