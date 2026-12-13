@@ -12,6 +12,7 @@ import { PUBLISH_FORMATS, renderPublishCanvas, buildZipBlob } from './publish-st
 import { parseTimedScript, getSupportedVideoMime, drawVideoFrame, exportCanvasGif } from './video-studio.mjs';
 import { checkComfyStatus, localImageWorkflow, runComfyWorkflow } from './comfy-bridge.mjs';
 import { checkLocalGateway, generateLocalPack } from './local-gateway.mjs';
+import { REFERENCE_CATEGORIES, REFERENCE_STACKS, ARTSTATION_STUDIES } from './reference-gallery.mjs';
 
 const $ = id => document.getElementById(id);
 
@@ -58,7 +59,8 @@ const state = {
  videoImage: null,
  videoPlaying: false,
  videoRaf: 0,
- mannequin: null
+ mannequin: null,
+ refCategory: 'all'
 };
 
 const store = createProjectStore(() => state.user?.id || 'guest');
@@ -1085,14 +1087,71 @@ async function renderLibrary() {
   libGrid.append(card);
  }
 
- const fk = $('lib-fankit-grid');
- if (!fk.children.length) {
-  for (const [file, label] of FANKIT_REFS) {
+ const tabs = $('lib-ref-tabs');
+ if (tabs && !tabs.children.length) {
+  for (const cat of REFERENCE_CATEGORIES) {
+   const b = document.createElement('button');
+   b.type = 'button';
+   b.className = 'chip';
+   b.textContent = cat.label;
+   b.dataset.refcat = cat.id;
+   b.onclick = () => { state.refCategory = cat.id; renderReferenceStacks(); };
+   tabs.append(b);
+  }
+ }
+ renderReferenceStacks();
+
+ const asGrid = $('lib-artstation-grid');
+ if (asGrid && !asGrid.children.length) {
+  for (const item of ARTSTATION_STUDIES) {
    const card = document.createElement('div');
    card.className = 'project-card';
-   card.innerHTML = `<img src="${file}" alt="${label}" style="object-fit:contain;padding:8px;"><div class="project-card-body"><strong style="font-size:12px;">${label}</strong><span class="muted" style="font-size:10px;">Official Fan Kit © Supercell</span></div>`;
-   fk.append(card);
+   card.innerHTML = `<div class="project-card-body"><span class="eyebrow">${item.category}</span><strong style="font-size:14px;">${item.title}</strong><p class="muted" style="margin:0;font-size:12px;">${item.desc}</p><a class="btn btn-sm" style="margin-top:auto;" href="${item.url}" target="_blank" rel="noopener noreferrer">Open on ${item.category === 'Official Fan Kit' ? 'Supercell Fan Kit' : 'ArtStation'} ↗</a></div>`;
+   asGrid.append(card);
   }
+ }
+}
+
+function renderReferenceStacks() {
+ const fk = $('lib-fankit-grid');
+ if (!fk) return;
+ for (const b of $('lib-ref-tabs').children) {
+  const active = b.dataset.refcat === state.refCategory;
+  b.style.borderColor = active ? 'var(--accent)' : '';
+  b.style.color = active ? 'var(--accent)' : '';
+ }
+ fk.innerHTML = '';
+ const list = REFERENCE_STACKS.filter(s => state.refCategory === 'all' || s.category === state.refCategory);
+ for (const stack of list) {
+  const card = document.createElement('div');
+  card.className = 'stack-card';
+  card.innerHTML = `<div class="stack-stage"><img src="${stack.items[0].src}" alt="${stack.name}"><span class="stack-count">${stack.items.length} ${stack.items.length === 1 ? 'asset' : 'in stack'}</span></div><div class="stack-thumbs"></div><div class="project-card-body"><strong style="font-size:13px;">${stack.name}</strong><span class="muted" style="font-size:11px;">${stack.items[0].label}</span><p class="muted" style="margin:0;font-size:11px;">${stack.studyNote}</p><button type="button" class="btn btn-sm" style="margin-top:auto;">Draft original fan concept</button></div>`;
+  const mainImg = card.querySelector('.stack-stage img');
+  const subLbl = card.querySelector('.project-card-body span');
+  const thumbs = card.querySelector('.stack-thumbs');
+  if (stack.items.length > 1) {
+   stack.items.forEach((it, i) => {
+    const tb = document.createElement('button');
+    tb.type = 'button';
+    tb.className = 'stack-thumb-btn' + (i === 0 ? ' active' : '');
+    tb.title = it.label;
+    tb.innerHTML = `<img src="${it.src}" alt="${it.label}">`;
+    tb.onclick = () => {
+     mainImg.src = it.src;
+     subLbl.textContent = it.label;
+     for (const el of thumbs.children) el.classList.remove('active');
+     tb.classList.add('active');
+    };
+    thumbs.append(tb);
+   });
+  } else {
+   thumbs.hidden = true;
+  }
+  card.querySelector('.project-card-body button').onclick = () => {
+   $('c-brief').value = `Original fan concept inspired by ${stack.name}: `;
+   switchView('create');
+  };
+  fk.append(card);
  }
 }
 
