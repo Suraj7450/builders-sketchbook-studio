@@ -105,7 +105,19 @@
 <div id="selected-base" class="base-note" hidden><div><small>REDESIGNING</small><strong id="base-name"></strong></div><button type="button" id="clear-base">Clear</button></div>
 <div class="field-row"><div><label for="category">Category</label><select id="category"><option value="auto">Auto · choose a category</option></select></div>
 <div><label for="theme">Theme <span>optional</span></label><select id="theme"><option value="auto">Auto · choose a theme</option><option>Emberworks</option><option>Frostforge</option><option>Moonvale</option><option>Verdant Reach</option></select></div></div>
-<label for="brief">Creative brief <span>optional</span></label><textarea id="brief" rows="3" maxlength="350" placeholder="Example: A lantern that draws in air troops"></textarea>
+<details id="pitch-example"><summary>Preview an Emberfang Reel</summary><p style="white-space:pre-line">🔥 Emberfang Barbarian · Fan concept
+
+0–4s · What if your Barbarians could wear troop skins?
+
+4–9s · Meet the Emberfang Barbarian. He walked straight out of the village forge.
+
+9–17s · Look at the charcoal wraps, the glowing orange seams and that golden fang on his belt.
+
+17–23s · Drop him on the grass and sparks scatter from his shoulders.
+
+23–29s · Same health, same damage, still running straight at the nearest wall.
+
+29–35s · Would you spend 500 gems on him? Which troop gets the next skin?</p><button type="button" id="use-ember">Use this idea</button></details><label for="brief">Creative brief <span>optional</span></label><textarea id="brief" rows="3" maxlength="350" placeholder="Example: Emberfang Barbarian skin with glowing seams and a 500-gem unlock"></textarea>
 <section class="account-bar" aria-label="Sketchbook account">
  <p id="account-status" role="status">Checking your account…</p>
  <button type="button" class="account-jump" id="workbench-sign-in">Sign in</button>
@@ -157,7 +169,7 @@
 </form>
 <section class="panel output" aria-label="Concept output">
 <div id="empty" class="empty"><div class="blueprint"><svg viewBox="0 0 160 128" fill="none" aria-hidden="true"><path d="M80 14v100M28 64h104M80 21l63 44-63 44-63-44Z" stroke="currentColor" stroke-dasharray="3 5"/><path d="m80 38 35 23v29l-35 20-35-20V61l35-23Z M45 61l35 21 35-21M80 82v28M57 68V51l23-14 23 14v17M57 51l23 14 23-14M80 65v16" stroke="currentColor" stroke-width="2"/><path d="M37 49v-9h9m68 0h9v9M37 92v9h9m68 0h9v-9" stroke="currentColor" stroke-width="2"/></svg></div>
-<p class="eyebrow">SKETCHBOARD</p><h2>Your concept pack</h2><p>Generate a concept to see its mechanics, counterplay, video script, and art prompts here.</p></div>
+<p class="eyebrow">SKETCHBOARD</p><h2>Your concept pack</h2><p>Get a 35-second Reel, shot list, Instagram caption and four-choice WhatsApp poll with your concept.</p></div>
 <div id="pack" hidden><div class="result-head"><div><p class="eyebrow" id="result-kind"></p><h2 id="result-name" tabindex="-1"></h2></div><button type="button" id="save">Save to drafts</button></div><div id="sections"></div><div class="tools"><button type="button" id="open-media">Open in Media Studio</button><button type="button" id="download">Download pack</button><button type="button" id="copy-all">Copy pack</button></div></div>
 </section></div>
 <section class="panel troop-hall" id="troop-hall" aria-labelledby="troop-hall-title">
@@ -204,4 +216,4 @@
 <section id="drafts" hidden><div class="intro subhero"><p class="eyebrow"><span></span> IDEA ARCHIVE</p><h1 id="drafts-title" tabindex="-1">Your <em>drafts.</em></h1><p>Pick up a concept where you left it. Drafts stay in this browser.</p></div><section class="panel draft-shelf" aria-label="Saved concepts"><div id="draft-list"></div></section></section>
 <p role="status" class="status" id="status"></p>
 <footer><span>Unofficial fan studio. Not affiliated with or endorsed by Supercell. <a href="privacy.html">Privacy &amp; API keys</a></span><a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener noreferrer">Fan content policy</a></footer>
-</main><script type="module" src="app.mjs?v=5"></script><script type="module" src="troop-showcase.mjs"></script></body></html>
+</main><script type="module" src="app.mjs?v=6"></script><script type="module" src="troop-showcase.mjs"></script></body></html>

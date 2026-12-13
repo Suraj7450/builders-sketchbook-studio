@@ -55,6 +55,21 @@ export function enhance(pack,request){
  const original=pack.visual||pack.sections.find(s=>s[0]==='Editable AI prompt')?.[1]||''
  const x=buildPack({...pack,name:n,category:pack.category||request.category||'Building',mechanic:m,theme:pack.theme||request.theme},{limit:pack.tradeoff,style:/anime|watercolor|pixel art|photoreal|custom style/i.test(request.brief)?'Custom':undefined,custom:[original,request.brief].filter(Boolean).join('\n')},request.brief,request.reference||{note:'',url:'',title:''},false)
  const visual=(original||m).slice(0,1150)
- const extras=x.sections.filter(([title])=>!['Concept & balance','Editable AI prompt','Source context'].includes(title)&&!pack.sections.some(s=>s[0]===title))
- return {...pack,visual,beats:x.beats,sections:[...pack.sections,...extras]}
+ const find=title=>pack.sections.find(row=>row[0]===title)?.[1]
+ const social=find('WhatsApp update & poll')||''
+ const parts=social.split(/\n+\s*(?:📊\s*)?\*{0,2}poll\s*:\s*\*{0,2}/i)
+ const poll=parts[1]?.split(/\n\s*\n/)[0]?.trim().split(/\n+/).filter(Boolean)
+ const split=poll?.length===5
+ const beats=[x.beats[0],x.beats[1],split?poll[0]:x.beats[2]]
+ const sections=pack.sections.filter(([title])=>!split||title!=='WhatsApp update & poll')
+ if(split){
+ const suffix=social.slice(social.indexOf(poll[4])+poll[4].length)
+ sections.push(['WhatsApp Channel',parts[0].trim()+suffix],['WhatsApp poll',poll.join('\n')])
+ }
+ sections.push(['Stories · three frames',beats.join('\n')+'\nPoll sticker · '+(split?poll.slice(1,3).join(' / '):'Yes / Pass')])
+ for(const row of x.sections){
+ const title=row[0]
+ if(['Image prompt · main reveal','Image prompts · matching stills','Posting plan'].includes(title)||title==='Instagram caption'&&!find(title)||title==='YouTube Shorts title'&&!find('YouTube title')||title.startsWith('WhatsApp')&&!social)sections.push(row)
+ }
+ return {...pack,visual,beats,sections}
 }

@@ -1,5 +1,5 @@
-import {enhance} from './launch.mjs';import {cards} from './cards.mjs';
-import {localBase,localRoute,checkLocalGateway,generateLocalPack} from './local-gateway.mjs';
+import {enhance} from './launch.mjs?v=6';import {cards} from './cards.mjs';
+import {localBase,localRoute,checkLocalGateway,generateLocalPack} from './local-gateway.mjs?v=6';
 import {catalog,categories,packText,officialLink} from './engine.mjs';
 import {gameCatalog,officialArtCount,fanKit} from './game-catalog.mjs';
 const $=id=>document.getElementById(id);
@@ -304,3 +304,10 @@ $('copy-all').onclick=()=>{if(current)copy(packText(current));};
 $('count').textContent=drafts.length;
 
 if (location.hash === "#library") go("library");
+
+$('use-ember').onclick=()=>{
+ $('brief').value='Emberfang Barbarian troop skin. Charcoal wraps, orange seams, golden fang buckle, sparks on deployment. Proposed price 500 gems. Cosmetic only.';
+ for(const [id,value] of [['category','Troop skin'],['theme','Emberworks']]){
+ const el=$(id);if([...el.options].some(o=>o.value===value)){el.value=value;el.dispatchEvent(new Event('change',{bubbles:true}))}}
+ $('brief').dispatchEvent(new Event('input',{bubbles:true}));$('brief').focus()
+}
