@@ -204,27 +204,63 @@ export const REFERENCE_STACKS = [
 
 export const ARTSTATION_STUDIES = [
  {
-  category: 'Ocellus Studio Breakdowns',
-  title: 'Ocellus × Clash of Clans 3D LookDev',
-  desc: 'Official studio 3D sculpts, Substance Painter materials, and lighting breakdowns for Clash skins & troops.',
-  url: 'https://www.artstation.com/search?sort_by=relevance&query=Ocellus%20Clash%20of%20Clans'
+  category: 'Ocellus · Primal Set',
+  title: 'Primal King, Queen & Warden (3D LookDev)',
+  desc: 'Chunky stone-and-bone armor, fur sculpting, warm skin bounce, and three-point hero lighting by Ocellus Services.',
+  url: 'https://www.artstation.com/search?sort_by=relevance&query=Ocellus%20Primal%20Clash%20of%20Clans'
  },
  {
-  category: 'Heroes & Skins',
-  title: 'Clash of Clans Hero & Skin Sculpting',
-  desc: 'ZBrush blockouts, topology, facial expressions, and three-point rim lighting studies.',
-  url: 'https://www.artstation.com/search?sort_by=relevance&query=Clash%20of%20Clans%20skin%203D'
+  category: 'Ocellus · Party Set',
+  title: 'Party King & Festive Skins',
+  desc: 'Stylized cloth folds, vibrant neon-gold accents, expressive facial rigs, and promotional posing.',
+  url: 'https://www.artstation.com/search?sort_by=relevance&query=Ocellus%20Party%20King%20Clash%20of%20Clans'
  },
  {
-  category: 'Buildings & Defenses',
-  title: 'Stylized Village Buildings & Props',
-  desc: 'Isometric 3D buildings, chunky beveled stone, hand-painted wood, and stylized metal.',
+  category: 'Ocellus · Clockwork Set',
+  title: 'Clockwork King & Queen',
+  desc: 'Brass gearwork, painted wood, beveled iron plates, and mechanical joint readability at mobile zoom.',
+  url: 'https://www.artstation.com/search?sort_by=relevance&query=Ocellus%20Clockwork%20Clash%20of%20Clans'
+ },
+ {
+  category: 'Ocellus · Pirate Set',
+  title: 'Pirate King, Queen & Warden',
+  desc: 'Nautical leather, weathered timber, gold trim, and dynamic character turnarounds.',
+  url: 'https://www.artstation.com/search?sort_by=relevance&query=Ocellus%20Pirate%20Clash%20of%20Clans'
+ },
+ {
+  category: 'Ocellus · Super Troops',
+  title: 'Super Wizard, Super Witch, Super Minion & Ice Hound',
+  desc: 'High-poly ZBrush sculpts, Substance Painter matte-satin textures, and controlled magical emissives.',
+  url: 'https://www.artstation.com/search?sort_by=relevance&query=Ocellus%20Super%20Clash%20of%20Clans'
+ },
+ {
+  category: 'Characters & Rigs',
+  title: 'Clash of Clans 3D Character Sculpting',
+  desc: '1:4.5 heroic proportions, oversized hands/boots, and bold eyebrow sculpting studies.',
+  url: 'https://www.artstation.com/search?sort_by=relevance&query=Clash%20of%20Clans%20character%203D'
+ },
+ {
+  category: 'Buildings & Props',
+  title: 'Isometric Village Buildings & Defenses',
+  desc: '35° village camera footprints, rounded stone masonry, and timber A-frame construction.',
   url: 'https://www.artstation.com/search?sort_by=relevance&query=Clash%20of%20Clans%20building%203D'
+ },
+ {
+  category: 'Environments',
+  title: 'Seasonal Sceneries & Village Obstacles',
+  desc: 'Color-grouped village environments, atmospheric depth, and focal silhouette separation.',
+  url: 'https://www.artstation.com/search?sort_by=relevance&query=Clash%20of%20Clans%20scenery%20environment'
  },
  {
   category: 'Official Fan Kit',
   title: 'Supercell Official Clash of Clans Fan Kit',
-  desc: 'Browse the full unmodified official asset library directly on Supercell’s Fan Kit portal.',
+  desc: 'Browse the complete unmodified official asset library directly on Supercell’s Fan Kit portal.',
   url: 'https://fankit.supercell.com/d/vkEdmkUCngKw/game-assets'
+ },
+ {
+  category: 'Design Guidelines',
+  title: 'Supercell Make · Troop Design Checklist',
+  desc: 'Official silhouette, village-view readability, and presentation guidelines for fan creators.',
+  url: 'https://make.supercell.com/en/create/clash-of-clans/troop-design/submission-guidelines'
  }
 ];

@@ -1106,11 +1106,31 @@ async function renderLibrary() {
   for (const item of ARTSTATION_STUDIES) {
    const card = document.createElement('div');
    card.className = 'project-card';
-   card.innerHTML = `<div class="project-card-body"><span class="eyebrow">${item.category}</span><strong style="font-size:14px;">${item.title}</strong><p class="muted" style="margin:0;font-size:12px;">${item.desc}</p><a class="btn btn-sm" style="margin-top:auto;" href="${item.url}" target="_blank" rel="noopener noreferrer">Open on ${item.category === 'Official Fan Kit' ? 'Supercell Fan Kit' : 'ArtStation'} ↗</a></div>`;
+   const btnLbl = item.category === 'Official Fan Kit' ? 'Supercell Fan Kit' : item.category === 'Design Guidelines' ? 'Supercell Make' : 'ArtStation';
+   card.innerHTML = `<div class="project-card-body"><span class="eyebrow">${item.category}</span><strong style="font-size:14px;">${item.title}</strong><p class="muted" style="margin:0;font-size:12px;">${item.desc}</p><a class="btn btn-sm" style="margin-top:auto;" href="${item.url}" target="_blank" rel="noopener noreferrer">Open on ${btnLbl} ↗</a></div>`;
    asGrid.append(card);
   }
  }
+
+ const palGrid = $('lib-palettes-grid');
+ if (palGrid && !palGrid.children.length) {
+  for (const [name, pal] of Object.entries(THEME_PALETTES)) {
+   const card = document.createElement('div');
+   card.className = 'project-card';
+   const dots = [pal.primary, pal.secondary, pal.accent, pal.highlight, pal.shadow, pal.environment, pal.magicEffect]
+    .map(hex => `<span class="swatch" style="background:${hex}" title="${hex}"></span>`).join('');
+   card.innerHTML = `<div class="project-card-body"><strong style="font-size:14px;">${name}</strong><div class="swatch-row">${dots}</div><p class="muted" style="margin:0;font-size:11px;">${pal.summary}</p><button type="button" class="btn btn-sm" style="margin-top:auto;">Apply in Media Studio</button></div>`;
+   card.querySelector('button').onclick = () => {
+    $('m-theme').value = name;
+    updateArtDirection();
+    switchView('media');
+   };
+   palGrid.append(card);
+  }
+ }
 }
+
+$('lib-ref-search')?.addEventListener('input', renderReferenceStacks);
 
 function renderReferenceStacks() {
  const fk = $('lib-fankit-grid');
@@ -1121,7 +1141,8 @@ function renderReferenceStacks() {
   b.style.color = active ? 'var(--accent)' : '';
  }
  fk.innerHTML = '';
- const list = REFERENCE_STACKS.filter(s => state.refCategory === 'all' || s.category === state.refCategory);
+ const q = ($('lib-ref-search')?.value || '').trim().toLowerCase();
+ const list = REFERENCE_STACKS.filter(s => (state.refCategory === 'all' || s.category === state.refCategory) && (!q || s.name.toLowerCase().includes(q) || s.studyNote.toLowerCase().includes(q)));
  for (const stack of list) {
   const card = document.createElement('div');
   card.className = 'stack-card';
