@@ -363,10 +363,27 @@ function updateArtDirection() {
  return { spec, compiled };
 }
 
+const ROLE_HINTS = {
+ character: 'Keeps the same face, hair & proportions while changing outfit or scene.',
+ pose: 'Copies the exact body stance & limb positions onto a new character or outfit.',
+ style: 'Applies the 3D shading, bevels & lighting feel of the reference to your brief.',
+ material: 'Borrows colors, textures & surface materials as the primary visual anchor.'
+};
+
 for (const id of ['m-prompt', 'm-workflow', 'm-theme', 'm-camera', 'm-framing', 'm-comp', 'm-lighting', 'm-bg', 'm-avoid', 'm-enhance-mode', 'm-ref-role']) {
  $(id).addEventListener('input', updateArtDirection);
  $(id).addEventListener('change', updateArtDirection);
 }
+
+$('m-ref-role').addEventListener('change', () => {
+ $('m-ref-role-hint').textContent = ROLE_HINTS[$('m-ref-role').value] || '';
+});
+$('m-role-help-btn').addEventListener('click', () => {
+ const wrap = $('m-role-help');
+ const open = wrap.getAttribute('data-open') === 'true';
+ wrap.setAttribute('data-open', String(!open));
+ $('m-role-help-btn').setAttribute('aria-expanded', String(!open));
+});
 
 $('m-load-ember').addEventListener('click', () => {
  $('m-prompt').value = EXAMPLES.emberfang.brief;

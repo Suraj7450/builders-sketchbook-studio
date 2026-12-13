@@ -207,14 +207,36 @@
       <input type="file" id="m-ref-file" accept="image/png,image/jpeg,image/webp">
       <div id="m-ref-preview-wrap" hidden style="display:flex;gap:8px;align-items:center;">
        <img id="m-ref-thumb" alt="Reference thumbnail" style="width:48px;height:48px;object-fit:cover;border-radius:6px;">
-       <select id="m-ref-role" style="flex:1;">
-        <option value="character">Character identity lock</option>
-        <option value="pose">Pose reference</option>
-        <option value="style">Style &amp; finish</option>
-        <option value="material">Material / palette</option>
+       <select id="m-ref-role" style="flex:1;" aria-label="Reference role">
+        <option value="character" title="Keep the same face, hair, and build; change outfit or scene">Character identity lock</option>
+        <option value="pose" title="Keep the same body stance and limb positions; change character or outfit">Pose reference</option>
+        <option value="style" title="Copy the 3D shading, bevels, and lighting finish onto your brief">Style &amp; finish</option>
+        <option value="material" title="Borrow colors, textures, and materials for your new design">Material / palette</option>
        </select>
+       <div class="role-help-wrap" id="m-role-help">
+        <button type="button" class="role-help-btn" id="m-role-help-btn" aria-label="Compare reference roles" aria-expanded="false">?</button>
+        <div class="role-popover" role="tooltip">
+         <div class="role-tip-item">
+          <div class="role-tip-thumb"><svg viewBox="0 0 52 40" width="52" height="40"><circle cx="15" cy="14" r="6" fill="#f5a623"/><path d="M8 34c0-6 14-6 14 0" fill="#6e7689"/><path d="M24 20h5" stroke="#a9b0c0" stroke-width="1.5"/><circle cx="38" cy="14" r="6" fill="#f5a623"/><path d="M31 34c0-6 14-6 14 0" fill="#ff6a1a"/></svg></div>
+          <div><span class="role-tip-title">Character identity lock</span><span class="role-tip-desc">Same face, hair &amp; proportions; only outfit or scene changes.</span></div>
+         </div>
+         <div class="role-tip-item">
+          <div class="role-tip-thumb"><svg viewBox="0 0 52 40" width="52" height="40"><circle cx="14" cy="10" r="3.5" fill="#a9b0c0"/><path d="M14 14v10l-5 9m5-9l5 9m-9-6l4-3 5 2" stroke="#a9b0c0" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M24 20h5" stroke="#a9b0c0" stroke-width="1.5"/><circle cx="38" cy="10" r="3.5" fill="#f5a623"/><path d="M38 14v10l-5 9m5-9l5 9m-9-6l4-3 5 2" stroke="#f5a623" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
+          <div><span class="role-tip-title">Pose reference</span><span class="role-tip-desc">Copies the body stance &amp; limb positions onto a new design.</span></div>
+         </div>
+         <div class="role-tip-item">
+          <div class="role-tip-thumb"><svg viewBox="0 0 52 40" width="52" height="40"><rect x="7" y="10" width="14" height="20" rx="3" fill="none" stroke="#6e7689" stroke-width="1.5" stroke-dasharray="3 2"/><path d="M24 20h5" stroke="#a9b0c0" stroke-width="1.5"/><rect x="31" y="10" width="14" height="20" rx="4" fill="#3b82f6" stroke="#93c5fd" stroke-width="1.5"/></svg></div>
+          <div><span class="role-tip-title">Style &amp; finish</span><span class="role-tip-desc">Applies the 3D shading, bevels &amp; lighting feel to your brief.</span></div>
+         </div>
+         <div class="role-tip-item">
+          <div class="role-tip-thumb"><svg viewBox="0 0 52 40" width="52" height="40"><circle cx="12" cy="14" r="4" fill="#322b29"/><circle cx="19" cy="14" r="4" fill="#ff8428"/><circle cx="15" cy="24" r="4" fill="#ffd579"/><path d="M24 20h5" stroke="#a9b0c0" stroke-width="1.5"/><polygon points="38,9 46,20 38,31 30,20" fill="#ff8428" stroke="#ffd579" stroke-width="1.5"/></svg></div>
+          <div><span class="role-tip-title">Material / palette</span><span class="role-tip-desc">Borrows colors &amp; surface textures as the visual anchor.</span></div>
+         </div>
+        </div>
+       </div>
        <button type="button" class="btn btn-sm" id="m-ref-clear">Clear</button>
       </div>
+      <p class="muted" id="m-ref-role-hint" style="font-size:11px;margin:0;">Keeps the same face, hair &amp; proportions while changing outfit or scene.</p>
       <p class="muted" style="font-size:11px;margin:0;">Uses Pollinations <code>FLUX.2 Klein 4B</code> (/v1/images/edits) or Local ComfyUI when a reference is attached.</p>
      </div>
     </details>
