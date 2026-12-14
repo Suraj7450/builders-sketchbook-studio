@@ -15,7 +15,6 @@ module.exports=async(req,res)=>{
    if(!account)throw x.err(503,'Cloudflare is not connected to this studio yet.');
    const form=cf.formFor(b);
    await cf.checkFree(fetch,account);
-   await x.consume(c,u);
    const {bytes,type}=await cf.render(fetch,account,form);
    res.statusCode=200;
    res.setHeader('Content-Type',type);

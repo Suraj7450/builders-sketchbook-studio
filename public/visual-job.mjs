@@ -7,7 +7,7 @@ export function visualAction(title){
  if(/storyboard|stills/i.test(title))return 'Generate stills'
  return 'Generate image'
 }
-const timing=/^\s*\[?(?:0+:)?(\d{1,3})\s*[-–—]\s*(?:0+:)?(\d{1,3})\s*s?\]?\s*[·:—-]?\s*/i
+const timing=/^\s*\[?(?:(\d{1,3}):)?(\d{1,3})\s*[-\u2013\u2014]\s*(?:(\d{1,3}):)?(\d{1,3})(?![\d:])\s*s?\]?\s*[\u00b7:\u2014-]?\s*/i
 export function visualJob({title,value},entry){
  const reel=/script|reel/i.test(title),story=/stories/i.test(title)
  const format=/whatsapp/i.test(title)?'square':/instagram/i.test(title)?'post':/youtube/i.test(title)&&!/short/i.test(title)?'wide':'vertical'
@@ -18,7 +18,9 @@ export function visualJob({title,value},entry){
   frames=(timed.length?timed:lines).flatMap(l=>{
    const match=l.match(timing),text=l.replace(timing,'')
    const parts=text.match(/.{1,94}(?:\s|$)|\S+/g)||[text]
-   const duration=match?Math.max(1,Math.min(15,+match[2]-match[1])):5
+   const start=match ? Number(match[1] || 0)*60+Number(match[2]) : 0
+   const end=match ? Number(match[3] || 0)*60+Number(match[4]) : 5
+   const duration=Math.max(1,Math.min(15,end-start))
    return parts.map(t=>({text:t.trim(),seconds:duration/parts.length}))
   }).slice(0,24)
  }else frames=(story?lines.slice(0,3):[/prompt|concept|storyboard|stills/i.test(title)?entry.category:lines.slice(0,2).join(' ')]).map(text=>({text:text.slice(0,150)}))

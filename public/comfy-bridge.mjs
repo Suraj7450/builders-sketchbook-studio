@@ -76,7 +76,7 @@ export async function localImageWorkflow(origin,ratio,compiled,fetcher=fetch){
  const sd='v1-5-pruned-emaonly-fp16.safetensors';
  const small=names.includes(sd);
  if(!small&&!names.includes('flux1-schnell-fp8.safetensors'))throw Error('Install '+sd+' in ComfyUI/models/checkpoints, then refresh ComfyUI.');
- const [width,height]=({square:[512,512],portrait:[360,640],landscape:[640,360],feed:[448,560]})[ratio]||[512,512];
+ const [width,height]=({square:[448,448],portrait:[288,512],landscape:[512,288],feed:[384,480]})[ratio]||[512,512];
  const workflow=buildFluxComfyWorkflow({positive:compiled.positive,negative:compiled.negative,width,height});
  if(small){
   workflow['4'].inputs.ckpt_name=sd;
@@ -86,3 +86,4 @@ export async function localImageWorkflow(origin,ratio,compiled,fetcher=fetch){
  }
  return workflow;
 }
+
