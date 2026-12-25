@@ -12,6 +12,7 @@
 <meta property="og:image" content="https://builders-sketchbook.vercel.app/sketchbook-preview.jpg">
 <link rel="icon" href="badge.png">
 <link rel="stylesheet" href="studio2.css?v=3">
+<link rel="stylesheet" href="release-calendar.css?v=1">
 </head>
 <body>
 <header class="studio-header">
@@ -25,6 +26,7 @@
   <button type="button" class="nav-tab" data-view="media">Media Studio</button>
   <button type="button" class="nav-tab" data-view="video">Video Studio</button>
   <button type="button" class="nav-tab" data-view="publish">Publish</button>
+  <button type="button" class="nav-tab" data-view="calendar">Calendar</button>
   <button type="button" class="nav-tab" data-view="library">Library</button>
   <button type="button" class="nav-tab" data-view="settings">Settings</button>
  </nav>
@@ -574,6 +576,23 @@
    <div class="panel" style="display:flex;flex-direction:column;align-items:center;gap:12px;">
     <canvas id="p-canvas" style="max-width:100%;max-height:68vh;border-radius:12px;background:#090b10;"></canvas>
    </div>
+  </div>
+ </section>
+
+ <!-- PRIVATE RELEASE CALENDAR -->
+ <section id="view-calendar" data-section="calendar" hidden>
+  <div class="view-header cal-heading"><div><p class="eyebrow">Publishing / Content Planner</p><h1>Release calendar</h1><p class="muted">One concept, two formats, both platforms.</p></div><button type="button" class="btn btn-sm" id="cal-refresh">Refresh</button></div>
+  <div class="panel cal-message" id="cal-message" role="status">Checking calendar access…</div>
+  <div id="cal-content" hidden>
+   <div class="cal-overview">
+    <div class="panel cal-feature"><span class="cal-tag"><i></i> AUTO MODE</span><p class="eyebrow">NEXT PLANNED RELEASE</p><h2 id="cal-next"></h2><p class="muted" id="cal-next-date"></p><div class="cal-slots"><div><b>10:00 AM</b><span>Short + Reel</span></div><div><b>7:00 PM</b><span>Artwork × 2</span></div></div></div>
+    <div class="panel cal-metric"><span>Themed sets</span><strong id="cal-count-sets"></strong><small>Three concepts per upcoming set</small></div>
+    <div class="panel cal-metric"><span>Planned days</span><strong id="cal-count-days"></strong><small>One matched concept per day</small></div>
+    <div class="panel cal-metric"><span>Verified posts</span><strong id="cal-count-posts"></strong><small>Only confirmed publications</small></div>
+   </div>
+   <div class="cal-toolbar"><div><h2>Release roadmap</h2><p class="muted" id="cal-range"></p></div><div class="cal-controls"><label class="cal-sr" for="cal-search">Search sets or concepts</label><input type="search" id="cal-search" placeholder="Search sets or concepts"><label class="cal-sr" for="cal-filter">Filter status</label><select id="cal-filter"><option value="all">All sets</option><option value="planned">Upcoming</option><option value="complete">Completed</option></select></div></div>
+   <div id="cal-list" class="cal-list"></div>
+   <p class="cal-note muted">All times are IST. Target dates are not confirmed platform reservations. Releases wait for both asset formats to pass quality checks.</p>
   </div>
  </section>
 
