@@ -1,3 +1,4 @@
+import { loadReleaseCalendar, clearReleaseCalendar } from './release-calendar.mjs';
 import {localProfile} from './local-profile.mjs';
 // Builder's Sketchbook 2.0 — Unified Studio Controller
 import {
@@ -66,7 +67,7 @@ const state = {
 const store = createProjectStore(() => state.user?.id || 'guest');
 
 // ---------- NAVIGATION ----------
-const VIEWS = ['create', 'projects', 'media', 'video', 'publish', 'library', 'settings'];
+const VIEWS = ['create', 'projects', 'media', 'video', 'publish', 'calendar', 'library', 'settings'];
 function switchView(view) {
  const target = VIEWS.includes(view) ? view : 'create';
  for (const v of VIEWS) {
@@ -80,6 +81,7 @@ function switchView(view) {
  if (target === 'projects') renderProjects();
  if (target === 'library') renderLibrary();
  if (target === 'publish') renderPublishPreview();
+ if (target === 'calendar') loadReleaseCalendar();
  if (target === 'video') renderVideoPreview(0);
  if (target === 'media' && !state.mannequin) initMannequin();
 }
@@ -274,7 +276,9 @@ async function refreshAccount() {
   $('s-fl-key').value='';$('s-fl-status').textContent='';$('s-key-status').textContent='';
   editor.close();
  }
+ clearReleaseCalendar();
  state.user=signed?data.user:null;
+ if (!$('view-calendar').hidden) loadReleaseCalendar();
  localReady=restoreConnections(state.user?.id || (guest?'guest':null));
  state.keys=signed?data.keys||[]:[];
  const display=signed?data.user.display||'My account':guest?'Guest':'Account unavailable';
